@@ -1226,6 +1226,8 @@ class TvPlayerViewModel(
     private var seekSequence = 0L
     private var activeSeekId: Long? = null
     private var hasRenderedFirstFrame = false
+    /** The On Deck row waits for the first frame so it never competes with startup. */
+    private var pendingOnDeckLoad = false
     // Mounted-transport extent reported by the screen's position poll: whether
     // the current Media3 window is seekable and how far it reaches in
     // player-local time (-1 = unknown/unset). Feeds
@@ -2910,7 +2912,13 @@ class TvPlayerViewModel(
             try {
                 exitSessionId?.let(playbackSessionManager::interruptReplanRetriesForSession)
                 if (!subtitleTransactions.invalidateAndAwaitSettlement()) return@launch
-                runCatching { playerSettingsStore.refreshFromServer() }
+                try {
+                    playerSettingsStore.refreshBeforePlaybackStart(viewModelScope)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // The start reads the values stored here.
+                }
                 if (!loadOwners.owns(loadOwner)) return@launch
                 episodeSelectionHandoffLease = episodeSelectionHandoffSlot.leaseForStart(
                     ownerGeneration = loadOwner.generation,
@@ -3322,7 +3330,7 @@ class TvPlayerViewModel(
                         startIntroAutoSkipObserver()
                         if (!nextUpTransitionGate.isActive) {
                             resolveNextEpisode()
-                            loadOnDeckItems()
+                            pendingOnDeckLoad = true
                         }
                     }
                     is VideoPlayerUiState.Error -> {
@@ -4112,6 +4120,10 @@ class TvPlayerViewModel(
     fun onAudioOnlyPlaybackStarted(transportMountNonce: Long) {
         if (transportMountNonce != _uiState.value.transportMountNonce) return
         _uiState.update { it.copy(startedContentId = it.contentId) }
+        if (pendingOnDeckLoad) {
+            pendingOnDeckLoad = false
+            loadOnDeckItems()
+        }
     }
 
     fun onFirstVideoFrameRendered(transportMountNonce: Long?) {
@@ -4130,7 +4142,11 @@ class TvPlayerViewModel(
                     nextUpCountdownTotalSeconds = NEXT_UP_COUNTDOWN_SECONDS,
                 )
             }
+            pendingOnDeckLoad = false
             resolveNextEpisode()
+            loadOnDeckItems()
+        } else if (pendingOnDeckLoad) {
+            pendingOnDeckLoad = false
             loadOnDeckItems()
         }
     }

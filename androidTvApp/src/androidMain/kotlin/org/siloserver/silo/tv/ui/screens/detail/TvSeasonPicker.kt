@@ -241,6 +241,36 @@ private fun TvSeriesModeTab(
     modifier: Modifier = Modifier,
     onLongPress: (() -> Unit)? = null,
 ) {
+    TvModeTab(
+        isSelected = isSelected,
+        onActivated = onActivated,
+        modifier = modifier,
+    ) { labelColor ->
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 14.sp,
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+            color = labelColor,
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * The Series mode tab's pill: white when focused, a soft fill when selected.
+ * With [selectsOnFocus] moving focus onto it activates it, as tvOS does for
+ * seasons; otherwise only Select does.
+ */
+@Composable
+internal fun TvModeTab(
+    isSelected: Boolean,
+    onActivated: () -> Unit,
+    modifier: Modifier = Modifier,
+    selectsOnFocus: Boolean = true,
+    content: @Composable (labelColor: Color) -> Unit,
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isPressed by interactionSource.collectIsPressedAsState()
@@ -325,7 +355,7 @@ private fun TvSeriesModeTab(
             // guards quick successive loads while the existing selectedIndex
             // effect keeps the newly focused tab centered.
             .onFocusChanged { focusState ->
-                if (focusState.isFocused && !isSelected) onActivated()
+                if (selectsOnFocus && focusState.isFocused && !isSelected) onActivated()
             }
             .clickable(
                 interactionSource = interactionSource,
@@ -335,15 +365,7 @@ private fun TvSeriesModeTab(
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium.copy(
-                fontSize = 14.sp,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-            ),
-            color = labelColor,
-            maxLines = 1,
-        )
+        content(labelColor)
     }
 }
 
