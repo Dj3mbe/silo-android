@@ -245,6 +245,7 @@ private fun TvSeriesModeTab(
         isSelected = isSelected,
         onActivated = onActivated,
         modifier = modifier,
+        onLongPress = onLongPress,
     ) { labelColor ->
         Text(
             text = title,
@@ -269,6 +270,7 @@ internal fun TvModeTab(
     onActivated: () -> Unit,
     modifier: Modifier = Modifier,
     selectsOnFocus: Boolean = true,
+    onLongPress: (() -> Unit)? = null,
     content: @Composable (labelColor: Color) -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
