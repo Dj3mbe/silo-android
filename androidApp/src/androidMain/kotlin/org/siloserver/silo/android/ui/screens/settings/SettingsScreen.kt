@@ -58,6 +58,7 @@ import org.siloserver.silo.android.ui.theme.SiloOnSurface
 import org.siloserver.silo.android.ui.theme.SiloSecondaryText
 import org.siloserver.silo.android.ui.theme.SiloSettingsBackground
 import org.siloserver.silo.common.R as CommonR
+import org.siloserver.silo.android.R
 import org.siloserver.silo.common.diagnostics.DiagnosticsAvailabilityUi
 import org.siloserver.silo.common.i18n.stringResourceWithNames
 import org.siloserver.silo.common.network.clientVersionLabel
@@ -130,7 +131,7 @@ fun SettingsScreen(
     }
 
     val search = SettingsSearch(query)
-    val versionLabel = clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER)
+    val versionLabel = "${stringResource(R.string.bk_release)} · ${clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER)}"
     val serverLabel = state.serverName.ifBlank { serverHost(state.serverUrl) ?: stringResource(CommonR.string.settings_overview_notConnected) }
     val showDiagnostics = shouldShowDiagnosticsEntry(diagnosticsState) &&
         search.matches(*searchTerms(CommonR.string.settings_search_terms_diagnostics, "diagnostics", "support", "reports", "debug", "crash"))

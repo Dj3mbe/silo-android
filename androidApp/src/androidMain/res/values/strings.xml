@@ -2,4 +2,6 @@
 <!-- BK's own text. Names here must not repeat a name in the generated catalog (docs/i18n.md). -->
 <resources>
     <string name="bk_app_name" translatable="false">BK</string>
+    <!-- The release this APK came from, e.g. "BK Dec 6 v1". CI writes it at build time. -->
+    <string name="bk_release" translatable="false">BK dev</string>
 </resources>

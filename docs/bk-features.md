@@ -13,3 +13,4 @@ better one. Never drop a BK feature without testing its replacement.
 | TV logo and setup mark (PNGs) | `androidTvApp/src/androidMain/res/drawable/silo_mark.png`, `silo_wordmark.png` | Upstream ships vectors with the same names. The sync script drops the vectors. |
 | BK app label and TV manifest | `androidTvApp/src/androidMain/AndroidManifest.xml` (`bk_app_name`) | Keep BK's label, keep upstream's `largeHeap` |
 | TV player subtitle imports | `androidTvApp/.../screens/player/TvPlayerHud.kt` (`EpisodeLabel`, `EpisodeCodeStyle`) | Dropped by `keep_ours` merges. Check the imports after each merge. |
+| Release name in Settings | BK `strings.xml` (`bk_release`, written by CI), `TvSettingsScreen.kt` footer and About row, phone `SettingsScreen.kt` `versionLabel` | Upstream edits to the About rows |
