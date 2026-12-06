@@ -43,8 +43,6 @@ jobs:
           if [ "$BUILD" -gt 999 ]; then BUILD=999; fi
           echo "build=$BUILD" >> $GITHUB_OUTPUT
           echo "code=$((130001000 + BUILD))" >> $GITHUB_OUTPUT
-          # Shown in Settings, and the same stamp as the lab-latest release title.
-          echo "day=$(TZ=America/Toronto date '+%b %-d %H:%M')" >> $GITHUB_OUTPUT
       - name: Turn the code into BK Lab (app id, name, updater) at build time only
         run: |
           sed -i 's/applicationId = "com.bingekings.app"/applicationId = "com.bingekings.lab"/' androidApp/build.gradle.kts androidTvApp/build.gradle.kts
@@ -64,13 +62,13 @@ jobs:
       - name: Build phone APK
         run: |
           ./gradlew :androidApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName=1.0.1 -PsiloBuildNumber="Lab ${{ steps.chk.outputs.day }}" -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName=1.0.1 -PsiloBuildNumber=${{ steps.chk.outputs.build }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Build TV APK
         run: |
           ./gradlew :androidTvApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName=1.0.1 -PsiloBuildNumber="Lab ${{ steps.chk.outputs.day }}" -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName=1.0.1 -PsiloBuildNumber=${{ steps.chk.outputs.build }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Sign with the BK key
@@ -87,7 +85,7 @@ jobs:
       - name: Publish to the lab-latest pre-release
         run: |
           gh release delete lab-latest --yes --cleanup-tag >/dev/null 2>&1 || true
-          DAY="${{ steps.chk.outputs.day }}"
+          DAY=$(TZ=America/Toronto date '+%b %-d %H:%M')
           gh release create lab-latest out/BK-phone.apk out/BK-tv.apk \
             --title "BK Lab $DAY" \
             --notes "BK Lab build of $BRANCH at ${{ steps.chk.outputs.sha }} (build ${{ steps.chk.outputs.build }}; code ${{ steps.chk.outputs.code }}). Test build, not for everyone." \

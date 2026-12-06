@@ -45,13 +45,6 @@ jobs:
           # deliberately not tied to Silo's version so updates never go backwards.
           echo "code=$((110001000 + BUILD))" >> $GITHUB_OUTPUT
           echo "Silo $VER build $SILO_BUILD; BK build $BUILD"
-          # Release name, worked out before the build so the app shows it in Settings:
-          # the short date (Toronto time) plus v1, v2, v3 for each release that day.
-          # A rerun of the same commit keeps its number.
-          DAY=$(TZ=America/Toronto date '+%b %-d')
-          N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name != \"build-$SHA\") | .name" | grep -c "^BK $DAY v" || true)
-          echo "label=BK $DAY v$((N + 1))" >> $GITHUB_OUTPUT
-          echo "applabel=$DAY v$((N + 1))" >> $GITHUB_OUTPUT
           if [ "${{ github.event_name }}" = "workflow_run" ] && gh release view "build-$SHA" >/dev/null 2>&1; then
             echo "skip=true" >> $GITHUB_OUTPUT
             echo "Nothing new since build-$SHA, skipping."
@@ -67,14 +60,14 @@ jobs:
         if: steps.chk.outputs.skip != 'true'
         run: |
           ./gradlew :androidApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName=${{ steps.chk.outputs.ver }} -PsiloBuildNumber="${{ steps.chk.outputs.applabel }}" -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName=${{ steps.chk.outputs.ver }} -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Build TV APK
         if: steps.chk.outputs.skip != 'true'
         run: |
           ./gradlew :androidTvApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName=${{ steps.chk.outputs.ver }} -PsiloBuildNumber="${{ steps.chk.outputs.applabel }}" -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName=${{ steps.chk.outputs.ver }} -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Sign with the permanent BK key
@@ -95,7 +88,10 @@ jobs:
         run: |
           TAG=${{ steps.chk.outputs.tag }}
           gh release delete "$TAG" --yes --cleanup-tag >/dev/null 2>&1 || true
-          LABEL="${{ steps.chk.outputs.label }}"
+          # Friendly name: the short date (Toronto time) plus v1, v2, v3 for each release that day, e.g. "BK Nov 5 v2".
+          DAY=$(TZ=America/Toronto date '+%b %-d')
+          N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].name' | grep -c "^BK $DAY v" || true)
+          LABEL="BK $DAY v$((N + 1))"
           echo "label=$LABEL" >> $GITHUB_OUTPUT
           gh release create "$TAG" out/BK-phone.apk out/BK-tv.apk \
             --title "$LABEL" \
