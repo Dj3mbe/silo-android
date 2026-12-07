@@ -45,8 +45,9 @@ jobs:
           # deliberately not tied to Silo's version so updates never go backwards.
           echo "code=$((110001000 + BUILD))" >> $GITHUB_OUTPUT
           echo "Silo $VER build $SILO_BUILD; BK build $BUILD"
-          # Release name: the short date (Toronto time) plus v1, v2, v3 for each
-          # release that day, e.g. "BK Nov 5 v2". A rerun of the same commit keeps its number.
+          # Release name, needed before the build because it goes into the app's
+          # version: the short date (Toronto time) plus v1, v2, v3 for each release
+          # that day, e.g. "BK Nov 5 v2". A rerun of the same commit keeps its number.
           DAY=$(TZ=America/Toronto date '+%b %-d')
           N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name != \"build-$SHA\") | .name" | grep -c "^BK $DAY v" || true)
           echo "label=BK $DAY v$((N + 1))" >> $GITHUB_OUTPUT
@@ -54,15 +55,6 @@ jobs:
             echo "skip=true" >> $GITHUB_OUTPUT
             echo "Nothing new since build-$SHA, skipping."
           fi
-      - name: Show the release name in Settings (build time only)
-        if: steps.chk.outputs.skip != 'true'
-        env:
-          LABEL: ${{ steps.chk.outputs.label }}
-        run: |
-          for f in androidApp/src/androidMain/res/values/strings.xml androidTvApp/src/androidMain/res/values/strings.xml; do
-            sed -i "s#\(<string name=\"bk_release\"[^>]*>\)[^<]*#\1$LABEL#" "$f"
-            grep -q ">$LABEL</string>" "$f"
-          done
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         if: steps.chk.outputs.skip != 'true'
         with:
@@ -74,14 +66,14 @@ jobs:
         if: steps.chk.outputs.skip != 'true'
         run: |
           ./gradlew :androidApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName=${{ steps.chk.outputs.ver }} -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName="${{ steps.chk.outputs.ver }} - ${{ steps.chk.outputs.label }}" -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Build TV APK
         if: steps.chk.outputs.skip != 'true'
         run: |
           ./gradlew :androidTvApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName=${{ steps.chk.outputs.ver }} -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName="${{ steps.chk.outputs.ver }} - ${{ steps.chk.outputs.label }}" -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Sign with the permanent BK key
