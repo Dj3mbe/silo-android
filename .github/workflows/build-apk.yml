@@ -51,6 +51,7 @@ jobs:
           DAY=$(TZ=America/Toronto date '+%b %-d')
           N=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.tag_name != \"build-$SHA\") | .name" | grep -c "^BK $DAY v" || true)
           echo "label=BK $DAY v$((N + 1))" >> $GITHUB_OUTPUT
+          echo "short=$DAY v$((N + 1))" >> $GITHUB_OUTPUT
           if [ "${{ github.event_name }}" = "workflow_run" ] && gh release view "build-$SHA" >/dev/null 2>&1; then
             echo "skip=true" >> $GITHUB_OUTPUT
             echo "Nothing new since build-$SHA, skipping."
@@ -66,14 +67,14 @@ jobs:
         if: steps.chk.outputs.skip != 'true'
         run: |
           ./gradlew :androidApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName="${{ steps.chk.outputs.ver }} - ${{ steps.chk.outputs.label }}" -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName="${{ steps.chk.outputs.ver }} - ${{ steps.chk.outputs.short }}" -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Build TV APK
         if: steps.chk.outputs.skip != 'true'
         run: |
           ./gradlew :androidTvApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName="${{ steps.chk.outputs.ver }} - ${{ steps.chk.outputs.label }}" -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName="${{ steps.chk.outputs.ver }} - ${{ steps.chk.outputs.short }}" -PsiloBuildNumber=${{ steps.chk.outputs.silobuild }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Sign with the permanent BK key

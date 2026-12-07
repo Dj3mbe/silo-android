@@ -64,13 +64,13 @@ jobs:
       - name: Build phone APK
         run: |
           ./gradlew :androidApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName="1.0.1 - BK Lab ${{ steps.chk.outputs.day }}" -PsiloBuildNumber=${{ steps.chk.outputs.build }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName="1.0.1 - Lab ${{ steps.chk.outputs.day }}" -PsiloBuildNumber=${{ steps.chk.outputs.build }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Build TV APK
         run: |
           ./gradlew :androidTvApp:assemble${VARIANT^} --max-workers=2 \
-            -PsiloVersionName="1.0.1 - BK Lab ${{ steps.chk.outputs.day }}" -PsiloBuildNumber=${{ steps.chk.outputs.build }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
+            -PsiloVersionName="1.0.1 - Lab ${{ steps.chk.outputs.day }}" -PsiloBuildNumber=${{ steps.chk.outputs.build }} -PsiloVersionCode=${{ steps.chk.outputs.code }} \
             -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g" \
             -Pkotlin.daemon.jvmargs="-Xmx4g"
       - name: Sign with the BK key
