@@ -1,6 +1,5 @@
 package org.siloserver.silo.tv.ui.screens.settings
 
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -17,48 +16,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import org.siloserver.silo.common.network.clientVersionLabel
 import org.siloserver.silo.common.ui.BkConfig
-import org.siloserver.silo.tv.BuildConfig
 import org.siloserver.silo.tv.R
 import org.siloserver.silo.tv.ui.screens.auth.QrCodePanel
 import org.siloserver.silo.tv.ui.theme.FocusAccent
 
 /**
- * BK Settings › Help: the support link as a QR code for a phone, beside the
- * details a support request needs. Nothing here is interactive; the code is the
- * pane's one focus stop, outlined while focused, and Left goes straight back to
- * the Help row.
+ * BK: the support link as a QR code for a phone, at the top of Diagnostics.
+ * The code is a focus stop, outlined while focused, so Up from the first
+ * Diagnostics row scrolls it back into view.
  */
 @Composable
-internal fun TvBkHelpPane(firstFocusRequester: FocusRequester, railFocusRequester: FocusRequester) {
+internal fun TvBkSupportGroup() {
     val config by BkConfig.config.collectAsState()
     var codeFocused by remember { mutableStateOf(false) }
-    val device = remember {
-        val model = Build.MODEL.orEmpty()
-        val maker = Build.MANUFACTURER.orEmpty()
-        if (model.startsWith(maker, ignoreCase = true)) model else "$maker $model".trim()
-    }
-    SettingsGroup(title = stringResource(R.string.bk_help_group)) {
+    SettingsGroup(title = stringResource(R.string.bk_support_group)) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(start = 12.dp, top = 4.dp),
         ) {
             val shape = RoundedCornerShape(12.dp)
             Box(
                 modifier = Modifier
-                    .focusRequester(firstFocusRequester)
-                    .focusProperties { left = railFocusRequester }
                     .onFocusChanged { codeFocused = it.isFocused }
                     .focusable()
                     .background(Color.White, shape)
@@ -67,30 +55,24 @@ internal fun TvBkHelpPane(firstFocusRequester: FocusRequester, railFocusRequeste
             ) {
                 QrCodePanel(
                     content = config.supportUrl,
-                    size = 168.dp,
-                    description = stringResource(R.string.bk_help_scan),
+                    size = 140.dp,
+                    description = stringResource(R.string.bk_support_scan),
                 )
             }
             Column(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.widthIn(max = 380.dp),
+                modifier = Modifier.widthIn(max = 420.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.bk_help_heading),
-                    style = MaterialTheme.typography.titleLarge,
+                    text = stringResource(R.string.bk_support_scan),
+                    style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onBackground,
                 )
                 Text(
-                    text = stringResource(R.string.bk_help_scan),
+                    text = stringResource(R.string.bk_support_report),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                SettingsInfoRow(
-                    label = stringResource(R.string.bk_help_app_version),
-                    value = clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER),
-                )
-                SettingsInfoRow(label = stringResource(R.string.bk_help_device), value = device)
-                SettingsInfoRow(label = stringResource(R.string.bk_help_android), value = Build.VERSION.RELEASE.orEmpty())
             }
         }
     }

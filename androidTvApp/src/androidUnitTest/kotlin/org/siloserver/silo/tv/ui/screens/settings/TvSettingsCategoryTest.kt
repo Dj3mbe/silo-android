@@ -15,7 +15,6 @@ class TvSettingsCategoryTest {
                 TvSettingsCategory.Subtitles,
                 TvSettingsCategory.Diagnostics,
                 TvSettingsCategory.Server,
-                TvSettingsCategory.Help,
             ),
             TvSettingsCategory.entries,
         )
@@ -29,7 +28,6 @@ class TvSettingsCategoryTest {
                 TvSettingsCategory.Playback,
                 TvSettingsCategory.Subtitles,
                 TvSettingsCategory.Server,
-                TvSettingsCategory.Help,
             ),
             tvSettingsVisibleCategories(diagnosticsEligible = false),
         )

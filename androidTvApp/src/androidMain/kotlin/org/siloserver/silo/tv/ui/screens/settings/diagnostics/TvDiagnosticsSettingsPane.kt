@@ -62,6 +62,7 @@ import org.siloserver.silo.tv.ui.screens.settings.SettingsToggleRow
 import org.siloserver.silo.tv.ui.screens.settings.SettingsValueRow
 import org.siloserver.silo.tv.ui.screens.settings.TvSettingsConfirmDialog
 import org.siloserver.silo.tv.ui.screens.settings.TvSettingsPickerSheet
+import org.siloserver.silo.tv.ui.screens.settings.TvBkSupportGroup
 import org.siloserver.silo.tv.ui.theme.Spacing
 
 /**
@@ -166,6 +167,7 @@ internal fun TvDiagnosticsSettingsPane(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = Spacing.xxxl),
     ) {
+        item { TvBkSupportGroup() } // BK: support QR code
         item {
             SettingsGroup(title = stringResource(CommonR.string.diagnostics_section_featureState)) {
                 SettingsInfoRow(

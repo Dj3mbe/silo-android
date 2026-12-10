@@ -39,7 +39,6 @@ import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.MonitorHeart
@@ -141,7 +140,6 @@ import org.siloserver.silo.model.settings.SubtitleFontSizePreset
 import org.siloserver.silo.model.settings.SubtitlePositionPreset
 import org.siloserver.silo.model.settings.pointSize
 import org.siloserver.silo.tv.BuildConfig
-import org.siloserver.silo.tv.R
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvPrivacyPolicyDialog
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
@@ -423,13 +421,6 @@ internal enum class TvSettingsCategory(
         blurb = CommonR.string.settings_blurb_server,
         icon = Icons.Outlined.Dns,
     ),
-    // BK: support link and app details.
-    Help(
-        title = R.string.bk_help_title,
-        railDescription = R.string.bk_help_rail,
-        blurb = R.string.bk_help_blurb,
-        icon = Icons.AutoMirrored.Outlined.HelpOutline,
-    ),
 }
 
 /**
@@ -602,7 +593,6 @@ private fun SettingsSplitLayout(
             selectedCategory = selectedCategory,
             detailFocusRequester = detailFocusRequester,
             detailPaneFocusRequester = detailPaneFocusRequester,
-            helpRailFocusRequester = categoryFocusRequesters.getValue(TvSettingsCategory.Help),
             onDetailFocusChanged = onDetailFocusChanged,
             onShowAudiobooksTabChanged = onShowAudiobooksTabChanged,
             onProfileLaunchBehaviorChanged = onProfileLaunchBehaviorChanged,
@@ -732,7 +722,7 @@ private fun SettingsRail(
             onFocused = { railActionHasFocus = true },
         )
         Text(
-            text = "BingeKings ${clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER)}", // i18n-ignore
+            text = "BingeKings", // i18n-ignore
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 18.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
             modifier = Modifier.padding(start = 12.dp, top = 6.dp),
@@ -894,7 +884,6 @@ private fun SettingsDetailPane(
     selectedCategory: TvSettingsCategory,
     detailFocusRequester: FocusRequester,
     detailPaneFocusRequester: FocusRequester,
-    helpRailFocusRequester: FocusRequester,
     onDetailFocusChanged: (Boolean) -> Unit,
     onShowAudiobooksTabChanged: (Boolean) -> Unit,
     onProfileLaunchBehaviorChanged: (ProfileLaunchBehavior) -> Unit,
@@ -1045,10 +1034,6 @@ private fun SettingsDetailPane(
                 state = state,
                 firstFocusRequester = detailFocusRequester,
                 onManageServers = onManageServers,
-            )
-            TvSettingsCategory.Help -> TvBkHelpPane(
-                firstFocusRequester = detailFocusRequester,
-                railFocusRequester = helpRailFocusRequester,
             )
         }
       }
