@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.ArrowCircleDown
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.koin.compose.viewmodel.koinViewModel
 import org.siloserver.silo.android.BuildConfig
+import org.siloserver.silo.android.R
 import org.siloserver.silo.android.ui.components.SignOutConfirmDialog
 import org.siloserver.silo.android.ui.components.SiloTopBar
 import org.siloserver.silo.android.ui.screens.settings.diagnostics.DiagnosticsViewModel
@@ -56,6 +58,7 @@ import org.siloserver.silo.android.ui.theme.SettingsDimens
 import org.siloserver.silo.android.ui.theme.SettingsTextStyles
 import org.siloserver.silo.android.ui.theme.SiloOnSurface
 import org.siloserver.silo.android.ui.theme.SiloSecondaryText
+import org.siloserver.silo.common.ui.BkConfig
 import org.siloserver.silo.android.ui.theme.SiloSettingsBackground
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.diagnostics.DiagnosticsAvailabilityUi
@@ -394,6 +397,12 @@ fun SettingsScreen(
                             label = stringResource(CommonR.string.settings_about_privacyPolicy),
                             icon = Icons.Filled.PanTool,
                             onClick = { uriHandler.openUri(SILO_PRIVACY_POLICY_URL) },
+                        )
+                        // BK: the support link from the BK config file.
+                        SettingsNavigationRow(
+                            label = stringResource(R.string.bk_get_help),
+                            icon = Icons.AutoMirrored.Filled.HelpOutline,
+                            onClick = { uriHandler.openUri(BkConfig.config.value.supportUrl) },
                         )
                     }
                 }

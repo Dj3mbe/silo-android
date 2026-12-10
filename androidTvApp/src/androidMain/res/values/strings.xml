@@ -2,4 +2,13 @@
 <!-- BK's own text. Names here must not repeat a name in the generated catalog (docs/i18n.md). -->
 <resources>
     <string name="bk_app_name" translatable="false">BK</string>
+    <string name="bk_help_title" translatable="false">Help</string>
+    <string name="bk_help_rail" translatable="false">Support and contact</string>
+    <string name="bk_help_blurb" translatable="false">Get support from the BK team.</string>
+    <string name="bk_help_group" translatable="false">Scan with your phone</string>
+    <string name="bk_help_heading" translatable="false">Need help?</string>
+    <string name="bk_help_scan" translatable="false">Scan the code to open BK support on your phone.</string>
+    <string name="bk_help_app_version" translatable="false">App version</string>
+    <string name="bk_help_device" translatable="false">Device</string>
+    <string name="bk_help_android" translatable="false">Android</string>
 </resources>

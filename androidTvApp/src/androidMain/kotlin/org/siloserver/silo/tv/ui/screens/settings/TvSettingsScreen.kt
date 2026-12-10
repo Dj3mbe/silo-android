@@ -39,6 +39,7 @@ import androidx.compose.foundation.border
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.MonitorHeart
@@ -140,6 +141,7 @@ import org.siloserver.silo.model.settings.SubtitleFontSizePreset
 import org.siloserver.silo.model.settings.SubtitlePositionPreset
 import org.siloserver.silo.model.settings.pointSize
 import org.siloserver.silo.tv.BuildConfig
+import org.siloserver.silo.tv.R
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvPrivacyPolicyDialog
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
@@ -420,6 +422,13 @@ internal enum class TvSettingsCategory(
         railDescription = CommonR.string.settings_rail_server,
         blurb = CommonR.string.settings_blurb_server,
         icon = Icons.Outlined.Dns,
+    ),
+    // BK: support link and app details.
+    Help(
+        title = R.string.bk_help_title,
+        railDescription = R.string.bk_help_rail,
+        blurb = R.string.bk_help_blurb,
+        icon = Icons.AutoMirrored.Outlined.HelpOutline,
     ),
 }
 
@@ -1035,6 +1044,7 @@ private fun SettingsDetailPane(
                 firstFocusRequester = detailFocusRequester,
                 onManageServers = onManageServers,
             )
+            TvSettingsCategory.Help -> TvBkHelpPane(firstFocusRequester = detailFocusRequester)
         }
       }
     }

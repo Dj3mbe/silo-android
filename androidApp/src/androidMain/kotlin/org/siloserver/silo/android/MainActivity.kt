@@ -80,6 +80,7 @@ import org.siloserver.silo.common.startup.StartupArtworkPlan
 import org.siloserver.silo.common.startup.warmAuthenticatedStartup
 import org.siloserver.silo.common.startup.warmPlaybackStartup
 import org.siloserver.silo.common.startup.warmProfileSelectionStartup
+import org.siloserver.silo.common.ui.BkConfig
 import org.siloserver.silo.common.ui.BkUpdater
 import org.siloserver.silo.common.ui.components.StartupSplashVideo
 import org.siloserver.silo.network.ServerRegistry
@@ -176,6 +177,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         // BK: offer an in-app update when a newer BK build is published.
         BkUpdater.checkOnLaunch(this, BuildConfig.VERSION_CODE, "BK-phone.apk")
+        // BK: support link and Home announcement, read once per launch.
+        BkConfig.load()
         consumedExternalRoute = savedInstanceState?.getString(STATE_CONSUMED_EXTERNAL_ROUTE)
         enableEdgeToEdge()
         maybeRequestNotificationPermission()

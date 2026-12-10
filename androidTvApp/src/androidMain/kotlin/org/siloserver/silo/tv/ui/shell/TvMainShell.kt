@@ -74,6 +74,7 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.findRootCoordinates
@@ -1783,6 +1784,15 @@ fun TvMainShell(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(top = 92.dp)
+                    .zIndex(1.5f),
+            )
+        } else if (currentRoute == TvMainRoute.Home.route) {
+            // BK: Home announcement under the tabs; the offline pill takes this spot when shown.
+            TvBkAnnouncementPill(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = TvSkyline.barTopInset + TvSkyline.barHeight + 10.dp)
+                    .graphicsLayer { alpha = menuVisibility.value }
                     .zIndex(1.5f),
             )
         }

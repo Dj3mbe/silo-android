@@ -350,6 +350,7 @@ fun HomeScreen(
                 // Feed-scoped: unloaded images hold their thumbhash until the
                 // vertical fling settles (rows add their own horizontal gate).
                 DeferImagePresentationWhileScrolling(listState) {
+                    val bkAnnouncement = rememberBkAnnouncement()
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -375,6 +376,17 @@ fun HomeScreen(
                                 ) {
                                     SiloWordmark()
                                 }
+                            }
+                        }
+
+                        // BK: Home announcement, only while one is showing.
+                        bkAnnouncement.value?.let { announcement ->
+                            item(key = "bkAnnouncement") {
+                                BkPhoneAnnouncement(
+                                    announcement = announcement,
+                                    onClose = { bkAnnouncement.value = null },
+                                    modifier = Modifier.animateItem(),
+                                )
                             }
                         }
 
