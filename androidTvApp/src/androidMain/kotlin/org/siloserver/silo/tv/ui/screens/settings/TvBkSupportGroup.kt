@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -31,11 +33,11 @@ import org.siloserver.silo.tv.ui.theme.FocusAccent
 
 /**
  * BK: the support link as a QR code for a phone, at the top of Diagnostics.
- * The code is a focus stop, outlined while focused, so Up from the first
- * Diagnostics row scrolls it back into view.
+ * The code is the pane's entry stop ([focusRequester]), outlined while focused,
+ * so entering the pane does not scroll it away.
  */
 @Composable
-internal fun TvBkSupportGroup() {
+internal fun TvBkSupportGroup(focusRequester: FocusRequester) {
     val config by BkConfig.config.collectAsState()
     var codeFocused by remember { mutableStateOf(false) }
     SettingsGroup(title = stringResource(R.string.bk_support_group)) {
@@ -47,6 +49,7 @@ internal fun TvBkSupportGroup() {
             val shape = RoundedCornerShape(12.dp)
             Box(
                 modifier = Modifier
+                    .focusRequester(focusRequester)
                     .onFocusChanged { codeFocused = it.isFocused }
                     .focusable()
                     .background(Color.White, shape)

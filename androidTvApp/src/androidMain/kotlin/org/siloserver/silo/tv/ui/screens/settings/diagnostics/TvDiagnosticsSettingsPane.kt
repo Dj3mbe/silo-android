@@ -167,7 +167,7 @@ internal fun TvDiagnosticsSettingsPane(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = Spacing.xxxl),
     ) {
-        item { TvBkSupportGroup() } // BK: support QR code
+        item { TvBkSupportGroup(firstFocusRequester) } // BK: support QR code, the pane's first stop
         item {
             SettingsGroup(title = stringResource(CommonR.string.diagnostics_section_featureState)) {
                 SettingsInfoRow(
@@ -198,7 +198,7 @@ internal fun TvDiagnosticsSettingsPane(
                             onClick = { onReportSelected(report.id) },
                             // A waiting report is the most actionable thing in
                             // the pane, so it owns entry focus while it exists.
-                            focusRequester = if (index == 0) firstFocusRequester else null,
+                            focusRequester = null, // BK: the support QR code holds entry focus
                             modifier = if (index == 0) {
                                 Modifier.tvRevealsListContext(viewportPx, abovePx = viewportPx)
                             } else {
@@ -215,7 +215,7 @@ internal fun TvDiagnosticsSettingsPane(
                     label = stringResource(CommonR.string.diagnostics_row_sendReportsTo),
                     value = stringResource(tvDiagnosticsDestinationTitle(state.destinationKind)),
                     onClick = { activePicker = TvDiagnosticsPicker.Destination },
-                    focusRequester = if (pendingOwnsFirstFocus) null else firstFocusRequester,
+                    focusRequester = null, // BK: the support QR code holds entry focus
                     // The pane's first focus stop with no pending report, so it
                     // is the one that has to drag FEATURE STATE back into view
                     // (tvOS `.focused(detailFocus, .top)`).
