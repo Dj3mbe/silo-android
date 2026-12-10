@@ -3,8 +3,8 @@
 <resources>
     <string name="bk_app_name" translatable="false">BK</string>
     <string name="bk_support_group" translatable="false">Need help?</string>
-    <string name="bk_support_scan" translatable="false">Scan with your phone to reach BK support on Discord.</string>
-    <string name="bk_support_report" translatable="false">If something isn\'t working, you can also send a report below.</string>
+    <string name="bk_support_scan" translatable="false">Scan for BK support</string>
+    <string name="bk_support_opens" translatable="false">Opens our Discord on your phone.</string>
     <string name="bk_whats_new_title" translatable="false">What\'s new</string>
     <string name="bk_whats_new_ok" translatable="false">Got it</string>
     <string name="bk_recent_searches" translatable="false">Recent searches</string>
