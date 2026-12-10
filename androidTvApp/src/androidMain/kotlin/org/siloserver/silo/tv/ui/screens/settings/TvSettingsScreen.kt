@@ -602,6 +602,7 @@ private fun SettingsSplitLayout(
             selectedCategory = selectedCategory,
             detailFocusRequester = detailFocusRequester,
             detailPaneFocusRequester = detailPaneFocusRequester,
+            helpRailFocusRequester = categoryFocusRequesters.getValue(TvSettingsCategory.Help),
             onDetailFocusChanged = onDetailFocusChanged,
             onShowAudiobooksTabChanged = onShowAudiobooksTabChanged,
             onProfileLaunchBehaviorChanged = onProfileLaunchBehaviorChanged,
@@ -893,6 +894,7 @@ private fun SettingsDetailPane(
     selectedCategory: TvSettingsCategory,
     detailFocusRequester: FocusRequester,
     detailPaneFocusRequester: FocusRequester,
+    helpRailFocusRequester: FocusRequester,
     onDetailFocusChanged: (Boolean) -> Unit,
     onShowAudiobooksTabChanged: (Boolean) -> Unit,
     onProfileLaunchBehaviorChanged: (ProfileLaunchBehavior) -> Unit,
@@ -1044,7 +1046,10 @@ private fun SettingsDetailPane(
                 firstFocusRequester = detailFocusRequester,
                 onManageServers = onManageServers,
             )
-            TvSettingsCategory.Help -> TvBkHelpPane(firstFocusRequester = detailFocusRequester)
+            TvSettingsCategory.Help -> TvBkHelpPane(
+                firstFocusRequester = detailFocusRequester,
+                railFocusRequester = helpRailFocusRequester,
+            )
         }
       }
     }
