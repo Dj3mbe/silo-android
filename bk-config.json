@@ -2,10 +2,12 @@
   "support_url": "https://discord.gg/pDKYwffvX3",
   "announcement": null,
   "whats_new": {
-    "BK Lab Dec 10 13:52": [
-      "New Help page in Settings. Scan the code to reach us on Discord.",
-      "Live AI subtitles now follow your subtitle size and style.",
-      "Recent searches: your last searches show under the filters."
+    "BK Dec 10 v1": [
+      "New Help page in Settings: scan the QR code with your phone to reach BK support on Discord.",
+      "Recent searches: your last 5 searches show on the Search screen. Pick one to search again.",
+      "Live AI subtitles now match your subtitle size, style and brightness.",
+      "Large 4K HEVC and AV1 files now play directly on more devices instead of being converted.",
+      "Fixed casting and phone pairing on some Android 14 TVs."
     ]
   }
 }
