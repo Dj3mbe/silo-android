@@ -24,4 +24,17 @@ The BK app reads `bk-config.json` once each time it opens. Nothing here is part 
 - `seconds`: how long it shows, 5 to 600.
 - `repeat`: `once` (first launch only on each device) or `every_launch`.
 
+- `whats_new`: notes shown once after an update, keyed by release name. Leave it out, or use `{}`, for none:
+
+```json
+"whats_new": {
+  "BK Dec 10 v1": [
+    "New Help page in Settings. Scan the code to reach us on Discord.",
+    "Live AI subtitles now follow your subtitle size and style."
+  ]
+}
+```
+
+  The key must match the GitHub release name exactly. Up to 6 lines, about 120 characters each. Each device shows the note for the release it updates to, once. A new install shows nothing. Add the note before unticking the release.
+
 The file can take a few minutes to update for everyone after an edit.
