@@ -2642,6 +2642,8 @@ fun TvPlayerScreen(
                         },
                         bottomLiftPx = cueReachPx,
                         hidden = state.hudOpen,
+                        appearance = subtitleAppearance,
+                        brightnessPercent = subtitleBrightness,
                     )
                 }
 
