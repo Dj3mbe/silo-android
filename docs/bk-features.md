@@ -18,3 +18,12 @@ better one. Never drop a BK feature without testing its replacement.
 | Home announcement banner | TV `TvBkAnnouncementPill.kt`, placed in `TvMainShell.kt` after the offline pill; phone `BkPhoneAnnouncement.kt`, item in `HomeScreen.kt` | Upstream edits around the offline pill in `TvMainShell.kt` or the phone Home header item |
 | Help (support QR on TV, Get help on phone) | `TvBkHelpPane.kt`; `Help` in `TvSettingsCategory` and its pane branch in `TvSettingsScreen.kt`; `TvSettingsCategoryTest.kt`; phone `SettingsScreen.kt` About row | Upstream changes to the settings categories or the phone About rows |
 | Live AI subtitles follow subtitle appearance and SDR/HDR/DV brightness | `TvLiveSubtitleOverlay.kt` (`LiveSubtitleLook`), its call in `TvPlayerScreen.kt` | Upstream changes to `SubtitleAppearance` or `SubtitleBrightness` |
+| What's new after an update | `BkConfig.whatsNewToShow`; TV `TvBkWhatsNew.kt`, called in `TvMainShell.kt` beside the announcement; phone `BkPhoneWhatsNew.kt`, called in `HomeScreen.kt`; notes under `whats_new` in `bk-config.json` | None upstream yet |
+| Recent searches | `android-shared/.../common/ui/BkRecentSearches.kt`; TV `TvBkRecentSearches.kt`, wired in `TvSearchScreen.kt` (idle empty state, `recordReturn`, `submitQuery`, content focus); phone `BkRecentSearchesRow.kt`, wired in `SearchScreen.kt` | Any upstream recent-search or search-history feature. Silora has one. |
+
+## Release routine
+
+When a `custom` build finishes and before its release is unticked: write its
+What's new note under `whats_new` in `bk-config.json` (key: the release name,
+e.g. "BK Dec 10 v1"). Skip it for releases with nothing worth telling people;
+the update then installs with no note.

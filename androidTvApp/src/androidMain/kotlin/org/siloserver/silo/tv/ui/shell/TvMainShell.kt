@@ -1787,7 +1787,8 @@ fun TvMainShell(
                     .zIndex(1.5f),
             )
         } else if (currentRoute == TvMainRoute.Home.route) {
-            // BK: Home announcement under the tabs; the offline pill takes this spot when shown.
+            // BK: Home announcement under the tabs (the offline pill takes this spot when
+            // shown) and the What's new note after an update.
             TvBkAnnouncementPill(
                 modifier = Modifier
                     .align(Alignment.TopCenter)
@@ -1795,6 +1796,7 @@ fun TvMainShell(
                     .graphicsLayer { alpha = menuVisibility.value }
                     .zIndex(1.5f),
             )
+            TvBkWhatsNew()
         }
 
         // Persistent cascade overlays (tvOS `persistentPanels`): one Box per

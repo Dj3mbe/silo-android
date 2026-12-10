@@ -107,6 +107,7 @@ import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.viewmodel.RequestSearchViewModel
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
+import org.siloserver.silo.common.ui.rememberBkRecentSearches
 import org.siloserver.silo.common.ui.OnViewerAccessChanged
 import org.siloserver.silo.network.AccessChangeSignals
 import org.koin.compose.viewmodel.koinViewModel
@@ -144,6 +145,10 @@ fun TvSearchScreen(
     val requestState by requestSearchViewModel.uiState.collectAsState()
     val requestsFeatureStore: RequestsFeatureStore = koinInject()
     val requestsEnabled by requestsFeatureStore.isEnabled.collectAsState()
+    // BK: recent searches fill the idle screen under the filters.
+    val bkRecentSearches = rememberBkRecentSearches()
+    val showBkRecentSearches = state.query.isBlank() && bkRecentSearches.queries.isNotEmpty()
+    val bkRecentSearchFocusRequester = remember { FocusRequester() }
     val firstResultFocusRequester = remember { FocusRequester() }
     val firstRequestResultFocusRequester = remember { FocusRequester() }
     val firstPersonFocusRequester = remember { FocusRequester() }
@@ -186,6 +191,7 @@ fun TvSearchScreen(
         // clears returnPending — and then steals focus off the card that was
         // just restored. Opening something ends that handoff's claim outright.
         pendingSearchFocus = false
+        bkRecentSearches.record(state.query)
         returnTarget = TvReturnTarget(
             sectionId = sectionId,
             itemId = itemId,
@@ -281,9 +287,11 @@ fun TvSearchScreen(
         libraryItems.isNotEmpty() -> firstResultFocusRequester
         showsLibraryError -> feedbackActionFocusRequester
         visibleRequestResults.isNotEmpty() -> firstRequestResultFocusRequester
+        showBkRecentSearches -> bkRecentSearchFocusRequester
         else -> firstFilterChipFocusRequester
     }
-    val hasContentFocusTarget = libraryItems.isNotEmpty() ||
+    val hasContentFocusTarget = showBkRecentSearches ||
+        libraryItems.isNotEmpty() ||
         libraryPeople.isNotEmpty() ||
         visibleRequestResults.isNotEmpty() ||
         showsLibraryError
@@ -293,6 +301,7 @@ fun TvSearchScreen(
     val submitQuery: (String) -> Unit = { rawQuery ->
         pendingSearchFocus = true
         val query = rawQuery.trim()
+        bkRecentSearches.record(query)
         if (requestsEnabled && query.length >= 2) {
             requestSearchViewModel.onMediaTypeChanged(requestMediaType)
             requestSearchViewModel.onQueryChanged(query)
@@ -884,7 +893,29 @@ fun TvSearchScreen(
             emptyState = {
                 when {
                     // BK: the search box already says "Search movies and series",
-                    // so the idle screen shows nothing rather than repeat it.
+                    // so the idle screen shows only the recent searches, if any.
+                    showBkRecentSearches -> TvBkRecentSearchesRow(
+                        queries = bkRecentSearches.queries,
+                        firstItemFocusRequester = bkRecentSearchFocusRequester,
+                        upFocusRequester = firstFilterChipFocusRequester,
+                        onSelect = { query ->
+                            // The row goes with the empty query: park focus on
+                            // the filters, then the submit handoff moves it on.
+                            firstFilterChipFocusRequester.claimFocusOrReport(
+                                target = "search_filter_chips",
+                                action = "bk_recent_search",
+                            )
+                            viewModel.onQueryChanged(query)
+                            submitQuery(query)
+                        },
+                        onClearAll = {
+                            firstFilterChipFocusRequester.claimFocusOrReport(
+                                target = "search_filter_chips",
+                                action = "bk_recent_searches_cleared",
+                            )
+                            bkRecentSearches.clear()
+                        },
+                    )
                     state.query.isBlank() -> Box(modifier = Modifier.height(64.dp))
                     state.isLoading -> Box(modifier = Modifier.height(64.dp))
                     state.error != null -> SearchFeedbackMessage(

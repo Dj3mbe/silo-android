@@ -351,6 +351,7 @@ fun HomeScreen(
                 // vertical fling settles (rows add their own horizontal gate).
                 DeferImagePresentationWhileScrolling(listState) {
                     val bkAnnouncement = rememberBkAnnouncement()
+                    BkPhoneWhatsNew()
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),

@@ -17,8 +17,9 @@ import java.time.LocalDate
 
 /**
  * BK settings kept in `bk-config.json` on the repo's `bk-config` branch, so the
- * support link and Home announcements change without a new build. Read once per
- * launch; a slow or failed read leaves the defaults (built-in link, no announcement).
+ * support link, Home announcements and What's new notes change without a new build.
+ * Read once per launch; a slow or failed read leaves the defaults (built-in link,
+ * no announcement, no notes).
  */
 object BkConfig {
     const val DEFAULT_SUPPORT_URL = "https://discord.gg/pDKYwffvX3"
@@ -26,6 +27,7 @@ object BkConfig {
         "https://raw.githubusercontent.com/Dj3mbe/silo-android/bk-config/bk-config.json"
     private const val PREFS = "bk_config"
     private const val SEEN_KEY = "seen_announcements"
+    private const val WHATS_NEW_KEY = "whats_new_seen"
     private const val TIMEOUT_MS = 5_000
 
     enum class Icon(val vector: ImageVector?) {
@@ -46,9 +48,13 @@ object BkConfig {
         val everyLaunch: Boolean,
     )
 
+    /** What's new for [release], the GitHub release name ("BK Dec 10 v1"). */
+    data class WhatsNew(val release: String, val lines: List<String>)
+
     data class Config(
         val supportUrl: String = DEFAULT_SUPPORT_URL,
         val announcement: Announcement? = null,
+        val whatsNew: Map<String, List<String>> = emptyMap(),
     )
 
     private val state = MutableStateFlow(Config())
@@ -80,6 +86,32 @@ object BkConfig {
         }
     }
 
+    /**
+     * The notes for this install's release, once: shown on the first launch after an
+     * update whose release has notes. A fresh install counts its release as seen.
+     */
+    fun whatsNewToShow(context: Context): WhatsNew? {
+        val info = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0)
+        }.getOrNull() ?: return null
+        val label = info.versionName?.substringAfter(" - ", "")?.trim().orEmpty()
+        if (label.isEmpty()) return null
+        val release = "BK $label"
+        val prefs = prefs(context)
+        val seen = prefs.getString(WHATS_NEW_KEY, null)
+        if (seen == null && info.firstInstallTime == info.lastUpdateTime) {
+            prefs.edit().putString(WHATS_NEW_KEY, release).apply()
+            return null
+        }
+        if (seen == release) return null
+        val lines = state.value.whatsNew[release] ?: return null
+        return WhatsNew(release, lines)
+    }
+
+    fun markWhatsNewSeen(context: Context, whatsNew: WhatsNew) {
+        prefs(context).edit().putString(WHATS_NEW_KEY, whatsNew.release).apply()
+    }
+
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -107,8 +139,22 @@ object BkConfig {
         val json = JSONObject(body)
         val supportUrl = json.optString("support_url").trim()
             .takeIf { it.startsWith("https://") } ?: DEFAULT_SUPPORT_URL
-        return Config(supportUrl, json.optJSONObject("announcement")?.let(::parseAnnouncement))
+        return Config(
+            supportUrl = supportUrl,
+            announcement = json.optJSONObject("announcement")?.let(::parseAnnouncement),
+            whatsNew = json.optJSONObject("whats_new")?.let(::parseWhatsNew).orEmpty(),
+        )
     }
+
+    private fun parseWhatsNew(json: JSONObject): Map<String, List<String>> =
+        json.keys().asSequence().mapNotNull { release ->
+            val array = json.optJSONArray(release) ?: return@mapNotNull null
+            val lines = (0 until array.length())
+                .map { array.optString(it).trim().take(120) }
+                .filter { it.isNotEmpty() }
+                .take(6)
+            if (lines.isEmpty()) null else release.trim() to lines
+        }.toMap()
 
     private fun parseAnnouncement(json: JSONObject): Announcement? {
         val text = json.optString("text").trim().take(80)

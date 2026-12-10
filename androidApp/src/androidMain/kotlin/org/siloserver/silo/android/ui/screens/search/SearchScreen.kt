@@ -25,12 +25,14 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -46,6 +48,7 @@ import org.siloserver.silo.network.ApiResult
 import org.siloserver.silo.repository.PersonalDataRepository
 import org.koin.compose.koinInject
 import org.siloserver.silo.common.ui.OnViewerAccessChanged
+import org.siloserver.silo.common.ui.rememberBkRecentSearches
 import org.siloserver.silo.common.ui.rememberViewerAccessKey
 import org.siloserver.silo.network.AccessChangeSignals
 
@@ -72,6 +75,16 @@ fun SearchScreen(
     initialMediaType: MobileSearchMediaType? = null,
 ) {
     val state by viewModel.uiState.collectAsState()
+    // BK: a query is remembered when search is cleared or left with results on screen.
+    val bkRecentSearches = rememberBkRecentSearches()
+    val bkKeyboard = LocalSoftwareKeyboardController.current
+    val bkRememberQuery = {
+        val current = viewModel.uiState.value
+        if (current.results.isNotEmpty() || current.people.isNotEmpty() || current.boxSets.isNotEmpty()) {
+            bkRecentSearches.record(current.query)
+        }
+    }
+    DisposableEffect(bkRecentSearches) { onDispose(bkRememberQuery) }
     val voiceAvailableState = rememberVoiceSearchAvailability()
     val voiceAvailable = voiceAvailableState.value
     val personalDataRepository: PersonalDataRepository = koinInject()
@@ -129,7 +142,10 @@ fun SearchScreen(
             SearchBar(
                 query = state.query,
                 onQueryChanged = { viewModel.onQueryChanged(it) },
-                onClear = { viewModel.clearSearch() },
+                onClear = {
+                    bkRememberQuery()
+                    viewModel.clearSearch()
+                },
                 onVoiceQuery = { viewModel.onVoiceQuery(it) },
                 voiceAvailable = voiceAvailable,
                 onVoiceUnavailable = { voiceAvailableState.value = false },
@@ -237,7 +253,18 @@ fun SearchScreen(
                         )
                     }
                 }
-                !state.hasSearched && state.query.isBlank() -> {
+                !state.hasSearched && state.query.isBlank() -> Column {
+                    if (bkRecentSearches.queries.isNotEmpty()) {
+                        BkRecentSearchesRow(
+                            queries = bkRecentSearches.queries,
+                            onSelect = { query ->
+                                bkKeyboard?.hide()
+                                viewModel.onVoiceQuery(query)
+                            },
+                            onClearAll = bkRecentSearches::clear,
+                            modifier = Modifier.padding(top = 8.dp),
+                        )
+                    }
                     SearchEmptyState(
                         text = stringResource(CommonR.string.search_initial),
                         subtitle = if (voiceAvailable) {
