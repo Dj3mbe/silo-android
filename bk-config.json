@@ -1,4 +1,12 @@
 {
   "support_url": "https://discord.gg/pDKYwffvX3",
-  "announcement": null
+  "announcement": {
+    "id": "lab-test-1",
+    "text": "Merry Christmas from BK",
+    "icon": "tree",
+    "from": "2026-12-10",
+    "to": "2026-12-10",
+    "seconds": 60,
+    "repeat": "every_launch"
+  }
 }
