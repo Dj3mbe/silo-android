@@ -1,4 +1,11 @@
 {
   "support_url": "https://discord.gg/pDKYwffvX3",
-  "announcement": null
+  "announcement": null,
+  "whats_new": {
+    "BK Lab Dec 10 13:52": [
+      "New Help page in Settings. Scan the code to reach us on Discord.",
+      "Live AI subtitles now follow your subtitle size and style.",
+      "Recent searches: your last searches show under the filters."
+    ]
+  }
 }
