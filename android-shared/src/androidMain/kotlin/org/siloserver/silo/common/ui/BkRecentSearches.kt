@@ -41,13 +41,13 @@ class BkRecentSearches internal constructor(context: Context, private val key: S
         val stored = key?.let { prefs.getString(it, null) } ?: return emptyList()
         return runCatching {
             val array = JSONArray(stored)
-            List(array.length()) { array.getString(it) }
+            List(minOf(array.length(), MAX_ENTRIES)) { array.getString(it) }
         }.getOrDefault(emptyList())
     }
 
     private companion object {
         const val PREFS = "bk_recent_searches"
-        const val MAX_ENTRIES = 10
+        const val MAX_ENTRIES = 5
         const val MAX_LENGTH = 100
         val WHITESPACE = Regex("\\s+")
     }

@@ -23,9 +23,10 @@ import org.siloserver.silo.tv.ui.components.TvFilterChip
 import org.siloserver.silo.tv.ui.theme.Spacing
 
 /**
- * BK: the profile's recent searches under the filters while the field is empty,
- * newest first, ending with Clear all. UP from any chip goes to [upFocusRequester]:
- * the shell claims UP and would otherwise leave the screen.
+ * BK: the profile's recent searches under the filters while the field is empty:
+ * Clear all, then the searches newest first. Focus enters on the newest search, so
+ * Down then Select never clears by accident. UP from any chip goes to
+ * [upFocusRequester]: the shell claims UP and would otherwise leave the screen.
  */
 @Composable
 internal fun TvBkRecentSearchesRow(
@@ -50,6 +51,16 @@ internal fun TvBkRecentSearchesRow(
             contentPadding = PaddingValues(end = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            item(key = "clear-all") {
+                TvFilterChip(
+                    text = stringResource(R.string.bk_recent_searches_clear),
+                    selected = false,
+                    onClick = onClearAll,
+                    modifier = chipModifier,
+                    contentPadding = chipPadding,
+                    textStyle = chipTextStyle,
+                )
+            }
             itemsIndexed(queries, key = { _, query -> "q:$query" }) { index, query ->
                 TvFilterChip(
                     text = query,
@@ -58,16 +69,6 @@ internal fun TvBkRecentSearchesRow(
                     modifier = chipModifier.then(
                         if (index == 0) Modifier.focusRequester(firstItemFocusRequester) else Modifier,
                     ),
-                    contentPadding = chipPadding,
-                    textStyle = chipTextStyle,
-                )
-            }
-            item(key = "clear-all") {
-                TvFilterChip(
-                    text = stringResource(R.string.bk_recent_searches_clear),
-                    selected = false,
-                    onClick = onClearAll,
-                    modifier = chipModifier,
                     contentPadding = chipPadding,
                     textStyle = chipTextStyle,
                 )
