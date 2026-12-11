@@ -182,7 +182,8 @@ internal fun DiagnosticsSettingsContent(
                 )
             }
         }
-        item(key = "pending") {
+        // BK: pending reports only when there are some.
+        if (state.pending.isNotEmpty()) item(key = "pending") {
             SettingsSection(title = stringResource(CommonR.string.diagnostics_section_pending, state.pending.size)) {
                 if (state.pending.isEmpty()) {
                     SettingsNavigationRow(

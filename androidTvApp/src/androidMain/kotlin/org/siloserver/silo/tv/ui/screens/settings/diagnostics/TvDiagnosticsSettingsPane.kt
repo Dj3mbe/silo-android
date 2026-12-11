@@ -183,7 +183,8 @@ internal fun TvDiagnosticsSettingsPane(
                 )
             }
         }
-        item {
+        // BK: pending reports only when there are some; "None" was a row focus skipped.
+        if (state.pending.isNotEmpty()) item {
             SettingsGroup(title = tvDiagnosticsPendingHeader(state.pending.size)) {
                 if (state.pending.isEmpty()) {
                     // tvOS shows the empty state outright. Omitting the section

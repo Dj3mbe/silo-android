@@ -29,5 +29,6 @@ What's new note under `whats_new` in `bk-config.json` (key: the release name,
 e.g. "BK Dec 10 v1"). Skip it for releases with nothing worth telling people;
 the update then installs with no note.
 | Diagnostics go only to the user's own server | `BkDiagnostics.kt` (`useOwnServer()` at launch in `MainTvActivity.kt` / `MainActivity.kt`); TV `TvDiagnosticsDestinations` in `TvDiagnosticsViewModel.kt`; phone "Send reports to" options in `DiagnosticsSettingsScreen.kt` | Upstream changes to the destination picker or the hosted default |
-| Diagnostics feature state hidden while available | `TvDiagnosticsSettingsPane.kt` and phone `DiagnosticsSettingsScreen.kt` (`if (state.availability != AVAILABLE)`) | Upstream changes to the feature-state section |
+| Diagnostics feature state hidden while available; pending reports hidden while empty | `TvDiagnosticsSettingsPane.kt` and phone `DiagnosticsSettingsScreen.kt` (conditional `item`s) | Upstream changes to those sections |
+| "Stop & Send" label for timed capture | `diagnostics_capture_stopReview` overridden in the TV and phone `strings.xml` | Upstream renaming or rewording that string |
 | Report IDs shown as BK- | `BkDiagnostics.reportId`, used in TV `TvDiagnosticsReportScreen.kt` and `TvDiagnosticsSettingsPane.kt`, phone `DiagnosticsReportScreen.kt` and `DiagnosticsSettingsScreen.kt`. The server keeps SILO- IDs; admin search takes the 12 characters after the dash | Upstream changes to where the reference ID is shown |
