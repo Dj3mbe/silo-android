@@ -160,7 +160,6 @@ internal fun TvDiagnosticsSettingsPane(
     var privacyFooterPx by remember { mutableIntStateOf(0) }
     var manualFooterPx by remember { mutableIntStateOf(0) }
     val groupRowGapPx = with(LocalDensity.current) { SettingsGroupRowSpacing.roundToPx() }
-    val pendingOwnsFirstFocus = tvDiagnosticsPendingOwnsFirstFocus(state.pending.size)
 
     LazyColumn(
         modifier = Modifier
@@ -219,15 +218,9 @@ internal fun TvDiagnosticsSettingsPane(
                     label = stringResource(CommonR.string.diagnostics_row_sendReportsTo),
                     value = stringResource(tvDiagnosticsDestinationTitle(state.destinationKind)),
                     onClick = { activePicker = TvDiagnosticsPicker.Destination },
-                    focusRequester = null, // BK: the support QR code holds entry focus
-                    // The pane's first focus stop with no pending report, so it
-                    // is the one that has to drag FEATURE STATE back into view
-                    // (tvOS `.focused(detailFocus, .top)`).
-                    modifier = if (pendingOwnsFirstFocus) {
-                        Modifier
-                    } else {
-                        Modifier.tvRevealsListContext(viewportPx, abovePx = viewportPx)
-                    },
+                    // BK: the support QR code holds entry focus and sits above this row,
+                    // so Silo's reveal-everything-above here only fought the focus scroll.
+                    focusRequester = null,
                 )
                 // Under consent NEVER nothing is logged, so the toggle cannot
                 // apply: structural, i.e. out of the focus graph rather than a
