@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.SwitchAccount
@@ -70,9 +69,6 @@ import org.siloserver.silo.common.settings.CardPresentationSupport
 import org.siloserver.silo.model.settings.LanguageOptions
 import org.siloserver.silo.model.settings.QualityChoices
 import org.siloserver.silo.model.settings.SettingKeys
-
-/** Silo's privacy policy, linked from About and from Diagnostics. */
-internal const val SILO_PRIVACY_POLICY_URL = "https://siloserver.org/privacy"
 
 /**
  * The Settings overview, laid out like the Apple apps' (silo-apple
@@ -393,11 +389,7 @@ fun SettingsScreen(
                             icon = Icons.Filled.Info,
                             value = versionLabel,
                         )
-                        SettingsNavigationRow(
-                            label = stringResource(CommonR.string.settings_about_privacyPolicy),
-                            icon = Icons.Filled.PanTool,
-                            onClick = { uriHandler.openUri(SILO_PRIVACY_POLICY_URL) },
-                        )
+                        // BK: Silo's privacy policy row is hidden (Silo's hosted diagnostics).
                         // BK: the support link from the BK config file.
                         SettingsNavigationRow(
                             label = stringResource(R.string.bk_get_help),

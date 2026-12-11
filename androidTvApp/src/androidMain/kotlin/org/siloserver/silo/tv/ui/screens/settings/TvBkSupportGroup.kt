@@ -33,11 +33,11 @@ import org.siloserver.silo.tv.ui.theme.FocusAccent
 
 /**
  * BK: the support link as a QR code for a phone, at the top of Diagnostics.
- * The code is the pane's entry stop ([focusRequester]), outlined while focused,
- * so entering the pane does not scroll it away.
+ * The code is the pane's entry stop when given [focusRequester], outlined while
+ * focused, so entering the pane does not scroll it away.
  */
 @Composable
-internal fun TvBkSupportGroup(focusRequester: FocusRequester) {
+internal fun TvBkSupportGroup(focusRequester: FocusRequester?) {
     val config by BkConfig.config.collectAsState()
     var codeFocused by remember { mutableStateOf(false) }
     SettingsGroup(title = stringResource(R.string.bk_support_group)) {
@@ -49,7 +49,7 @@ internal fun TvBkSupportGroup(focusRequester: FocusRequester) {
             val shape = RoundedCornerShape(12.dp)
             Box(
                 modifier = Modifier
-                    .focusRequester(focusRequester)
+                    .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
                     .onFocusChanged { codeFocused = it.isFocused }
                     .focusable()
                     .background(Color.White, shape)

@@ -168,7 +168,8 @@ internal fun TvDiagnosticsSettingsPane(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = Spacing.xxxl),
     ) {
-        item { TvBkSupportGroup(firstFocusRequester) } // BK: support QR code, the pane's first stop
+        // BK: support QR code, the pane's first stop unless a timed capture is running.
+        item { TvBkSupportGroup(firstFocusRequester.takeUnless { capturing }) }
         // BK: feature state only when reports can't be sent.
         if (state.availability != DiagnosticsAvailabilityUi.AVAILABLE) item {
             SettingsGroup(title = stringResource(CommonR.string.diagnostics_section_featureState)) {
@@ -304,6 +305,8 @@ internal fun TvDiagnosticsSettingsPane(
                     SettingsActionRow(
                         label = stringResource(CommonR.string.diagnostics_capture_stopReview),
                         onClick = onStopTimedCapture,
+                        // BK: while capturing, coming back to Diagnostics lands here.
+                        focusRequester = firstFocusRequester,
                     )
                     SettingsActionRow(
                         label = stringResource(CommonR.string.diagnostics_capture_cancel),

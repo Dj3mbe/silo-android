@@ -141,7 +141,6 @@ import org.siloserver.silo.model.settings.SubtitlePositionPreset
 import org.siloserver.silo.model.settings.pointSize
 import org.siloserver.silo.tv.BuildConfig
 import org.siloserver.silo.common.R as CommonR
-import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvPrivacyPolicyDialog
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
 import org.siloserver.silo.common.ui.components.ThumbhashImage
 import org.siloserver.silo.common.ui.components.profileAvatarDisplayText
@@ -2447,7 +2446,6 @@ private fun TvServerSettingsPane(
     firstFocusRequester: FocusRequester,
     onManageServers: () -> Unit,
 ) {
-    var showPrivacyPolicy by remember { mutableStateOf(false) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -2482,17 +2480,10 @@ private fun TvServerSettingsPane(
                     label = stringResource(CommonR.string.settings_about_appVersion),
                     value = clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER),
                 )
-                // tvOS About: the policy as a QR code, for a device with a browser.
-                SettingsActionRow(
-                    label = stringResource(CommonR.string.settings_about_privacyPolicy),
-                    onClick = { showPrivacyPolicy = true },
-                )
+                // BK: Silo's privacy policy row is hidden; it describes Silo's
+                // hosted diagnostics, which BK does not use.
             }
         }
-    }
-
-    if (showPrivacyPolicy) {
-        TvPrivacyPolicyDialog(onDismiss = { showPrivacyPolicy = false })
     }
 }
 
