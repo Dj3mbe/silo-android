@@ -361,7 +361,10 @@ val brandCatalog by tasks.registering(Sync::class) {
     from(rootProject.file("android-shared/src/androidMain/res")) { include("values*/strings_catalog.xml") }
     into(brandedCatalogDir)
     filteringCharset = "UTF-8"
-    filter { line: String -> siloName.replace(line, "BK") }
+    filter { line: String ->
+        // Timed capture's stop button: the review screen that follows has Send.
+        siloName.replace(line, "BK").replace("Stop &amp; Review", "Stop &amp; Send")
+    }
 }
 android.sourceSets["main"].res.srcDir(brandedCatalogDir.get().asFile)
 tasks.named("preBuild") { dependsOn(brandCatalog) }
