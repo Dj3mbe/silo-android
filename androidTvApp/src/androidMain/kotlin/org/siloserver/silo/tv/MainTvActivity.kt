@@ -30,6 +30,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import org.siloserver.silo.common.diagnostics.BkDiagnostics
 import org.siloserver.silo.common.diagnostics.DiagnosticsLifecycleLogger
 import org.siloserver.silo.common.i18n.AppLanguageStore
 import org.siloserver.silo.common.i18n.AppLocales
@@ -133,6 +134,7 @@ class MainTvActivity : ComponentActivity() {
         BkUpdater.checkOnLaunch(this, BuildConfig.VERSION_CODE, "BK-tv.apk")
         // BK: support link and Home announcement, read once per launch.
         BkConfig.load()
+        BkDiagnostics.useOwnServer()
 
         // Own our window insets so WindowInsets.ime is dispatched to Compose.
         // The login/server-setup screens already use imePadding()+bringIntoView

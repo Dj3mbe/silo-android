@@ -29,11 +29,9 @@ class TvDiagnosticsStateTest {
     // -----------------------------------------------------------------------
 
     @Test
-    fun bothDestinationsAreOfferedInHostedFirstOrder() {
-        assertEquals(
-            listOf(DiagnosticsDestinationKind.HOSTED, DiagnosticsDestinationKind.SELF_HOSTED),
-            TvDiagnosticsDestinations,
-        )
+    fun onlyThisServerIsOffered() {
+        // BK: Silo's hosted service is not offered.
+        assertEquals(listOf(DiagnosticsDestinationKind.SELF_HOSTED), TvDiagnosticsDestinations)
         assertEquals(
             CommonR.string.diagnostics_destination_hosted,
             tvDiagnosticsDestinationTitle(DiagnosticsDestinationKind.HOSTED),

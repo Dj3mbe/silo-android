@@ -63,9 +63,8 @@ fun tvDiagnosticsScreenModel(state: DiagnosticsUiState): TvDiagnosticsScreenMode
 internal fun tvDiagnosticsStatusTitle(availability: DiagnosticsAvailabilityUi): Int =
     diagnosticsAvailabilityTitle(availability)
 
-/** The two destinations, in the order the picker offers them. */
+/** BK: the only destination the picker offers is this server. */
 internal val TvDiagnosticsDestinations: List<DiagnosticsDestinationKind> = listOf(
-    DiagnosticsDestinationKind.HOSTED,
     DiagnosticsDestinationKind.SELF_HOSTED,
 )
 

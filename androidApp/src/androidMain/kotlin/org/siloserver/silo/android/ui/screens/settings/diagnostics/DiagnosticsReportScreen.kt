@@ -41,6 +41,7 @@ import org.siloserver.silo.android.ui.components.SiloTopBar
 import org.siloserver.silo.android.ui.screens.settings.SettingsSection
 import org.siloserver.silo.android.ui.screens.settings.SettingsSectionCard
 import org.siloserver.silo.android.ui.theme.SiloSettingsBackground
+import org.siloserver.silo.common.diagnostics.BkDiagnostics
 import org.siloserver.silo.common.diagnostics.DiagnosticsAvailabilityUi
 import org.siloserver.silo.common.diagnostics.DiagnosticsDestinationKind
 import org.siloserver.silo.common.diagnostics.DiagnosticsUploadDecision
@@ -260,9 +261,9 @@ private fun DiagnosticsSentConfirmation(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(CommonR.string.diagnostics_report_referenceId), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        Text(shortId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+                        Text(BkDiagnostics.reportId(shortId), fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
                     }
-                    IconButton(onClick = { clipboard.setText(AnnotatedString(shortId)) }) {
+                    IconButton(onClick = { clipboard.setText(AnnotatedString(BkDiagnostics.reportId(shortId))) }) {
                         Icon(
                             imageVector = Icons.Outlined.ContentCopy,
                             contentDescription = stringResource(CommonR.string.diagnostics_copyReferenceId),

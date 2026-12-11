@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.koin.compose.viewmodel.koinViewModel
+import org.siloserver.silo.common.diagnostics.BkDiagnostics
 import org.siloserver.silo.common.diagnostics.DiagnosticsAvailabilityUi
 import org.siloserver.silo.common.diagnostics.DiagnosticsDestinationKind
 import org.siloserver.silo.common.diagnostics.DiagnosticsUploadDecision
@@ -52,7 +53,7 @@ fun TvDiagnosticsReportScreen(
             // the null-report fallback — otherwise success reads as data loss.
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text(stringResource(CommonR.string.diagnostics_report_sent), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
-                TvReportLine(stringResource(CommonR.string.diagnostics_report_referenceId), shortId)
+                TvReportLine(stringResource(CommonR.string.diagnostics_report_referenceId), BkDiagnostics.reportId(shortId))
                 TvReportLine(
                     stringResource(CommonR.string.diagnostics_report_processingState),
                     diagnosticsReportStateLabel(sentState),

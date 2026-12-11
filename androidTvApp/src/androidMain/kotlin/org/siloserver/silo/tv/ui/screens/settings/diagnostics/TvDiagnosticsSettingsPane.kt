@@ -39,6 +39,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import org.siloserver.silo.common.diagnostics.BkDiagnostics
+import org.siloserver.silo.common.diagnostics.DiagnosticsAvailabilityUi
 import org.siloserver.silo.common.diagnostics.DiagnosticsConsentMode
 import org.siloserver.silo.common.diagnostics.DiagnosticsDestinationKind
 import org.siloserver.silo.common.diagnostics.DiagnosticsUiState
@@ -168,7 +170,8 @@ internal fun TvDiagnosticsSettingsPane(
         contentPadding = PaddingValues(bottom = Spacing.xxxl),
     ) {
         item { TvBkSupportGroup(firstFocusRequester) } // BK: support QR code, the pane's first stop
-        item {
+        // BK: feature state only when reports can't be sent.
+        if (state.availability != DiagnosticsAvailabilityUi.AVAILABLE) item {
             SettingsGroup(title = stringResource(CommonR.string.diagnostics_section_featureState)) {
                 SettingsInfoRow(
                     label = stringResource(CommonR.string.diagnostics_row_status),
@@ -347,7 +350,7 @@ internal fun TvDiagnosticsSettingsPane(
                 } else {
                     state.sentHistory.take(TvDiagnosticsSentHistoryLimit).forEach { sent ->
                         SettingsInfoRow(
-                            label = sent.shortId,
+                            label = BkDiagnostics.reportId(sent.shortId),
                             value = tvFormatShortDateTime(sent.sentAtEpochMs),
                         )
                     }

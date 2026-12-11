@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.lifecycleScope
+import org.siloserver.silo.common.diagnostics.BkDiagnostics
 import org.siloserver.silo.common.diagnostics.DiagnosticsLifecycleLogger
 import org.siloserver.silo.android.downloads.LEGACY_PUBLIC_DOWNLOAD_PERMISSION
 import org.siloserver.silo.android.downloads.hasLegacyPublicDownloadPermission
@@ -179,6 +180,7 @@ class MainActivity : ComponentActivity() {
         BkUpdater.checkOnLaunch(this, BuildConfig.VERSION_CODE, "BK-phone.apk")
         // BK: support link and Home announcement, read once per launch.
         BkConfig.load()
+        BkDiagnostics.useOwnServer()
         consumedExternalRoute = savedInstanceState?.getString(STATE_CONSUMED_EXTERNAL_ROUTE)
         enableEdgeToEdge()
         maybeRequestNotificationPermission()

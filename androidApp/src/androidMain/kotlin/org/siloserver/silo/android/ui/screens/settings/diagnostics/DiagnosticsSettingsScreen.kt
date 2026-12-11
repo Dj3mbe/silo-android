@@ -42,6 +42,7 @@ import org.siloserver.silo.android.ui.theme.SiloSecondaryText
 import org.siloserver.silo.android.ui.theme.SiloSettingsBackground
 import org.siloserver.silo.android.ui.theme.SiloWarning
 import org.siloserver.silo.android.ui.theme.Spacing
+import org.siloserver.silo.common.diagnostics.BkDiagnostics
 import org.siloserver.silo.common.diagnostics.DiagnosticsAvailabilityUi
 import org.siloserver.silo.common.diagnostics.DiagnosticsConsentMode
 import org.siloserver.silo.common.diagnostics.DiagnosticsDestinationKind
@@ -116,7 +117,8 @@ internal fun DiagnosticsSettingsContent(
     val captureActive = state.timedCapture.status == TimedCaptureStatus.ACTIVE
     val destinationLabels = DiagnosticsDestinationKind.entries.associateWith { destinationLabel(it) }
     SettingsPageScaffold(title = stringResource(CommonR.string.settings_diagnostics), onBackClick = onBackClick) {
-        item(key = "state") {
+        // BK: feature state only when reports can't be sent.
+        if (state.availability != DiagnosticsAvailabilityUi.AVAILABLE) item(key = "state") {
             SettingsSection(
                 title = stringResource(CommonR.string.diagnostics_section_featureState),
                 footer = availabilityDetail(state)?.let { stringResource(it) },
@@ -147,9 +149,10 @@ internal fun DiagnosticsSettingsContent(
                 SettingsIndexedDropdownRow(
                     label = stringResource(CommonR.string.diagnostics_row_sendReportsTo),
                     value = destinationLabels.getValue(state.destinationKind),
-                    options = destinationLabels.values.toList(),
-                    selectedIndex = DiagnosticsDestinationKind.entries.indexOf(state.destinationKind),
-                    onIndexSelected = { onDestinationChanged(DiagnosticsDestinationKind.entries[it]) },
+                    // BK: this server is the only destination.
+                    options = listOf(destinationLabels.getValue(DiagnosticsDestinationKind.SELF_HOSTED)),
+                    selectedIndex = 0,
+                    onIndexSelected = { onDestinationChanged(DiagnosticsDestinationKind.SELF_HOSTED) },
                 )
                 SettingsSwitchRow(
                     label = stringResource(CommonR.string.diagnostics_row_debugLogging),
@@ -251,12 +254,12 @@ internal fun DiagnosticsSettingsContent(
                 }
                 state.sentHistory.forEach { sent ->
                     SettingsRow(
-                        label = sent.shortId,
+                        label = BkDiagnostics.reportId(sent.shortId),
                         description = "${diagnosticsReportStateLabel(sent.state)} · " +
                             formatDiagnosticDate(sent.sentAtEpochMs),
                     ) {
                         IconButton(
-                            onClick = { clipboard.setText(AnnotatedString(sent.shortId)) },
+                            onClick = { clipboard.setText(AnnotatedString(BkDiagnostics.reportId(sent.shortId))) },
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.ContentCopy,
