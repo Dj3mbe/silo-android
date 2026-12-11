@@ -1417,6 +1417,7 @@ private fun TvPlaybackSettingsPane(
                     checked = state.forceHdrPassthrough,
                     onCheckedChange = onForceHdrPassthroughChanged,
                 )
+                TvBkHevcLevelRow()
                 // Android TV only: tvOS composites its own letterbox, so the
                 // Apple pane has no counterpart (silo-android#475).
                 SettingsToggleRow(

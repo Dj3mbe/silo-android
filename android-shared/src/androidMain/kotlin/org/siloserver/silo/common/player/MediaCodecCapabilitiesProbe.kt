@@ -41,8 +41,9 @@ object MediaCodecCapabilitiesProbe {
     @Volatile
     private var cached: ProbeResult? = null
 
-    fun probe(): ProbeResult =
-        cached ?: synchronized(this) { cached ?: computeProbe().also { cached = it } }
+    fun probe(): ProbeResult = BkHevcLevel.applyTo( // BK: HEVC level override
+        cached ?: synchronized(this) { cached ?: computeProbe().also { cached = it } },
+    )
 
     /** Drops the cached probe so a test can re-run it against a shadowed codec list. */
     internal fun resetCacheForTest() {

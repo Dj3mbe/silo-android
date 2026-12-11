@@ -42,6 +42,7 @@ import org.siloserver.silo.common.startup.StartupArtworkPlan
 import org.siloserver.silo.common.startup.warmAuthenticatedStartup
 import org.siloserver.silo.common.startup.warmPlaybackStartup
 import org.siloserver.silo.common.startup.warmProfileSelectionStartup
+import org.siloserver.silo.common.player.BkHevcLevel
 import org.siloserver.silo.common.ui.BkConfig
 import org.siloserver.silo.common.ui.BkUpdater
 import org.siloserver.silo.common.ui.components.StartupSplashVideo
@@ -135,6 +136,7 @@ class MainTvActivity : ComponentActivity() {
         // BK: support link and Home announcement, read once per launch.
         BkConfig.load()
         BkDiagnostics.useOwnServer()
+        BkHevcLevel.load(this)
 
         // Own our window insets so WindowInsets.ime is dispatched to Compose.
         // The login/server-setup screens already use imePadding()+bringIntoView
