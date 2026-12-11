@@ -15,6 +15,13 @@
       "Live AI subtitles now match your subtitle size, style and brightness.",
       "Large 4K HEVC and AV1 files now play directly on more devices instead of being converted.",
       "Fixed casting and phone pairing on some Android 14 TVs."
+    ],
+    "BK Dec 11 v1": [
+      "After a slow connection patch, quality now goes back up sooner once your internet recovers.",
+      "Diagnostics reports now go straight to BK, so we can help when something goes wrong.",
+      "Subtitle search starts fresh when you move to the next episode.",
+      "Settings menu icons now match your theme colour.",
+      "New in Playback: HEVC Level Override, for advanced users whose 4K files get converted."
     ]
   }
 }
