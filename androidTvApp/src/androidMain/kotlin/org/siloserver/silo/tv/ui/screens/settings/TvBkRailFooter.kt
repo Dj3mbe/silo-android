@@ -7,6 +7,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,4 +39,13 @@ internal fun TvBkRailFooter(modifier: Modifier = Modifier) {
             color = FocusAccent,
         )
     }
+}
+
+/**
+ * BK: the Settings menu icon colour, the theme accent. A dark accent (Navy,
+ * Deep Sea) is lifted halfway to white so the icon stays visible on black.
+ */
+internal fun bkMenuIconTint(): Color {
+    val accent = FocusAccent
+    return if (accent.luminance() < 0.12f) lerp(accent, Color.White, 0.5f) else accent
 }

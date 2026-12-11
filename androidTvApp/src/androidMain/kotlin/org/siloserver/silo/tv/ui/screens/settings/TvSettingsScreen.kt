@@ -783,7 +783,7 @@ private fun SettingsRailCategoryRow(
             Icon(
                 imageVector = category.icon,
                 contentDescription = null,
-                tint = foreground,
+                tint = if (isFocused) foreground else bkMenuIconTint(), // BK: theme-coloured icons
                 modifier = Modifier.size(17.dp),
             )
             Column(modifier = Modifier.weight(1f)) {
