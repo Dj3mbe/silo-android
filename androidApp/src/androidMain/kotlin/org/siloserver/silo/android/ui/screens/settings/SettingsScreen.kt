@@ -389,7 +389,6 @@ fun SettingsScreen(
                             icon = Icons.Filled.Info,
                             value = versionLabel,
                         )
-                        // BK: Silo's privacy policy row is hidden (Silo's hosted diagnostics).
                         // BK: the support link from the BK config file.
                         SettingsNavigationRow(
                             label = stringResource(R.string.bk_get_help),

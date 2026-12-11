@@ -2480,8 +2480,6 @@ private fun TvServerSettingsPane(
                     label = stringResource(CommonR.string.settings_about_appVersion),
                     value = clientVersionLabel(BuildConfig.VERSION_NAME, BuildConfig.BUILD_NUMBER),
                 )
-                // BK: Silo's privacy policy row is hidden; it describes Silo's
-                // hosted diagnostics, which BK does not use.
             }
         }
     }

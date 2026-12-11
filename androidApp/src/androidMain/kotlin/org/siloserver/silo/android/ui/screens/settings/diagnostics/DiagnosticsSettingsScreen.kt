@@ -171,7 +171,6 @@ internal fun DiagnosticsSettingsContent(
                         }
                     },
                 )
-                // BK: Silo's privacy policy row is hidden (Silo's hosted diagnostics).
             }
         }
         // BK: pending reports only when there are some.
