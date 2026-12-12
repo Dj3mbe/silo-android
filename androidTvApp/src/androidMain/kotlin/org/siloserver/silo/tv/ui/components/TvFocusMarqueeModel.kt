@@ -169,6 +169,7 @@ data class TvMarqueeContent(
                 ExternalRatings.primary(item.ratingImdb, item.ratingTmdb)?.let { meta += TvHeroFactToken.ExternalRating(it) }
                 item.genres.firstOrNull { it.isNotBlank() }?.let { meta += TvHeroFactToken.TextToken(it) }
             }
+            bkTimeLeftToken(item)?.let { meta += it } // BK: time left when partway through
 
             val badges = item.contentRating
                 ?.takeIf { it.isNotBlank() }
