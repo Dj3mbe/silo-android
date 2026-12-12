@@ -22,6 +22,10 @@
       "Subtitle search starts fresh when you move to the next episode.",
       "Settings menu icons now match your theme colour.",
       "New in Playback: HEVC Level Override, for advanced users whose 4K files get converted."
+    ],
+    "BK Dec 12 v1": [
+      "New profile pictures: choose from 40 farm avatars when you create or edit a profile.",
+      "Kids' profiles can now send a report to BK from Settings › Diagnostics if something goes wrong."
     ]
   }
 }
