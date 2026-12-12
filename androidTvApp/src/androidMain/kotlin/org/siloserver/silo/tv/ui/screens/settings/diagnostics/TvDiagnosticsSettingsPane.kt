@@ -220,7 +220,7 @@ internal fun TvDiagnosticsSettingsPane(
                         label = stringResource(CommonR.string.settings_diagnostics_send),
                         onClick = onCaptureNow,
                         enabled = model.canCapture,
-                        focusRequester = if (pendingOwnsFirstFocus) null else firstFocusRequester,
+                        focusRequester = null, // BK: the support QR code holds entry focus
                     )
                 }
             }
