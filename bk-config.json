@@ -31,6 +31,14 @@
       "Home shows how much time is left on anything you're partway through.",
       "Dolby audio now plays on TVs that can't take it directly.",
       "New option for receivers: Settings › Playback › Direct HD Audio Passthrough (off by default)."
+    ],
+    "BK Dec 16 v1": [
+      "Faster Direct Play: big files are now read from your server in parallel, which can help 4K movies.",
+      "Home row order and hidden rows now save to your profile and follow you to your other devices.",
+      "Damaged Dolby Vision video is now skipped smoothly instead of stalling playback.",
+      "Signing in and switching profiles is more reliable, and saved servers and profiles are kept on update.",
+      "The audio menu now shows Original Language, and TV no longer falls back to English on its own.",
+      "Casting from your phone now shows TV names, and Back returns control to the TV, plus other small improvements."
     ]
   }
 }
