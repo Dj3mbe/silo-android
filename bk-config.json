@@ -39,6 +39,12 @@
       "Signing in and switching profiles is more reliable, and saved servers and profiles are kept on update.",
       "The audio menu now shows Original Language, and TV no longer falls back to English on its own.",
       "Casting from your phone now shows TV names, and Back returns control to the TV, plus other small improvements."
+    ],
+    "BK Dec 17 v1": [
+      "Switching to 4K or HDR no longer pauses playback while your TV adjusts the picture.",
+      "Choosing a quality by hand now plays at that quality's own rate.",
+      "Season lists can show upcoming and missing episodes, and season numbers show in your language.",
+      "The speed test in Settings now checks four connections for a truer reading, plus other small improvements."
     ]
   }
 }
