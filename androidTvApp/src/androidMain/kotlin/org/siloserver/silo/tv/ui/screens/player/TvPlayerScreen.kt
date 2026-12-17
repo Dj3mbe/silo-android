@@ -6,6 +6,8 @@ import org.siloserver.silo.common.player.watchparty.WatchPartyOverlay
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.displayUppercase
 import org.siloserver.silo.common.i18n.stringResourceWithNames
+import org.siloserver.silo.common.i18n.localizedResources
+import org.siloserver.silo.common.ui.seasonLabel
 import org.siloserver.silo.common.i18n.text
 import org.siloserver.silo.playback.SubtitleSyncNotice
 import android.app.Activity
@@ -139,6 +141,7 @@ import org.siloserver.silo.common.player.ActivePlayerHolder
 import org.siloserver.silo.common.player.AudioCapabilityManager
 import org.siloserver.silo.common.player.DisplayHdrProbe
 import org.siloserver.silo.common.player.playbackDisplayId
+import org.siloserver.silo.common.player.DisplayModeSwitchGuard
 import org.siloserver.silo.common.player.HdrDisplayController
 import org.siloserver.silo.common.player.LetterboxInsets
 import org.siloserver.silo.common.player.PlaybackSpeedAudioPolicy
@@ -1297,6 +1300,14 @@ fun TvPlayerScreen(
                 }
                 return@handler true
             }
+            // Drop HDMI Pause before it can reveal controls on its way to the session.
+            if (DisplayModeSwitchGuard.shouldIgnorePauseKey(
+                    event = event,
+                    isPlaying = activePlayerHolder.player.value?.isPlaying == true,
+                )
+            ) {
+                return@handler true
+            }
             // Until the item's first frame there are no controls to drive, so
             // the remote does nothing but Back (the BackHandler), as during the
             // session request.
@@ -1571,7 +1582,7 @@ fun TvPlayerScreen(
                     -> {
                         if (event.action == KeyEvent.ACTION_DOWN) {
                             qualityOffer.dismissed = true
-                            switchTvPlaybackQuality(viewModel, watchParty, offeredQuality.id)
+                            switchTvPlaybackQuality(viewModel, watchParty, offeredQuality.id, roomOffer = true)
                         }
                         return@handler true
                     }
@@ -1662,7 +1673,7 @@ fun TvPlayerScreen(
                 }
             }
         }
-        TvPlayerRemoteKeyBridge.install(handler)
+        TvPlayerRemoteKeyBridge.install(handler, inWatchParty = watchParty != null)
         onDispose { TvPlayerRemoteKeyBridge.clear(handler) }
     }
 
@@ -3900,7 +3911,7 @@ private fun TvPlayerNextUpOverlay(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 androidx.tv.material3.Text(
-                                    text = stringResourceWithNames(CommonR.string.upNext_shuffling, scope),
+                                    text = stringResourceWithNames(CommonR.string.upNext_shuffling, scope.text(localizedResources()::seasonLabel)),
                                     color = Color.White.copy(alpha = 0.75f),
                                     style = androidx.tv.material3.MaterialTheme.typography.labelLarge,
                                     maxLines = 1,
