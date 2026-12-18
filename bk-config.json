@@ -45,6 +45,14 @@
       "Choosing a quality by hand now plays at that quality's own rate.",
       "Season lists can show upcoming and missing episodes, and season numbers show in your language.",
       "The speed test in Settings now checks four connections for a truer reading, plus other small improvements."
+    ],
+    "BK Dec 18 v1": [
+      "Audio, Subtitles and Playback buttons now sit beside the timeline, one press away during playback.",
+      "Settings has a fresh new look, with options grouped into clearer sections.",
+      "Recommended rows on Home now have the same quick actions as your other rows.",
+      "Styled (ASS) subtitles now use the whole picture instead of shrinking toward the middle.",
+      "Title pages skip the description unless it is cut off, and show the title name when logo art is missing.",
+      "Casting from your phone stays in sync with the TV from the first frame, plus other small improvements."
     ]
   }
 }
