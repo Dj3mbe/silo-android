@@ -82,8 +82,6 @@ internal val CascadeFlyoutCornerRadius = 9.dp
 // BK: was 180.dp (about 5 rows). 360.dp shows about 10 before the list scrolls.
 internal val CascadeMaxListHeight = 360.dp
 internal val TvCascadeSelectorMaxPanelWidth = 389.dp
-internal val CascadePanelHeaderSize = 14.sp
-internal val CascadeFlyoutHeaderSize = 14.sp
 internal val CascadeFooterTextSize = 14.sp
 internal val CascadeRowTextSize = 14.sp
 internal val CascadeRowIconSize = 15.dp
@@ -112,8 +110,6 @@ internal val CascadeFlyoutRowCornerRadius = 6.dp
 private val CascadeRowSpacing = 7.dp
 private val CascadeRowTrailingIconSize = 9.5.dp
 private val CascadeFlyoutRowSpacing = 6.dp
-private val CascadePanelHeaderTracking = 1.5.sp
-private val CascadeFlyoutHeaderTracking = 1.45.sp
 private val CascadeFooterTracking = 0.45.sp
 private val CascadeFooterLineHeight = 18.sp
 private const val CascadeFlyoutFollowDelayMillis = 80L
@@ -150,7 +146,6 @@ fun TvForYouSelector(
             .padding(CascadePanelPadding)
             .focusGroup(),
     ) {
-        CascadePanelHeader(stringResource(CommonR.string.menu_forYou_header))
         // Recommendations first: it is the tab's landing content, so entry
         // focus sits on what the viewer is already looking at.
         CascadeActionRow(
@@ -333,7 +328,6 @@ fun TvCascadeSelector(
                     .tvSkylinePanelChrome()
                     .padding(CascadePanelPadding),
             ) {
-                CascadePanelHeader(anchorLibrary.name.uppercase())
                 pills.forEach { pill ->
                     val requester = visiblePillRequesters.getValue(pill)
                     CascadeSectionRow(
@@ -402,7 +396,6 @@ fun TvCascadeSelector(
                         .tvSkylinePanelChrome()
                         .padding(CascadePanelPadding),
                 ) {
-                    CascadePanelHeader(stringResource(type.librariesHeaderRes))
                     Box {
                     LazyColumn(
                         state = lazyListState,
@@ -465,7 +458,6 @@ fun TvCascadeSelector(
                         .tvSkylinePanelChrome()
                         .padding(CascadePanelPadding),
                 ) {
-                    CascadePanelHeader(stringResource(type.librariesHeaderRes))
                     rowsContent()
                     CascadePanelFooter(isSingleLibrary = false)
                 }
@@ -484,9 +476,8 @@ fun TvCascadeSelector(
                     .offset { IntOffset(0, flyoutTopOffset) }
                     .width(CascadeFlyoutWidth)
                     .tvSkylinePanelChrome(corner = CascadeFlyoutCornerRadius)
-                    .padding(CascadeFlyoutPadding),
+                    .padding(horizontal = CascadeFlyoutPadding, vertical = CascadePanelPadding),
             ) {
-                CascadeFlyoutHeader(anchorLibrary.name)
                 pills.forEach { pill ->
                     val requester = visiblePillRequesters.getValue(pill)
                     CascadeSectionRow(
@@ -518,40 +509,6 @@ fun TvCascadeSelector(
             }
         }
     }
-}
-
-@Composable
-internal fun CascadePanelHeader(text: String) {
-    Text(
-        text = text,
-        color = SiloOnSurface.copy(alpha = 0.38f),
-        fontSize = CascadePanelHeaderSize,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = CascadePanelHeaderTracking,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .padding(top = 4.dp, bottom = 5.dp),
-    )
-}
-
-@Composable
-private fun CascadeFlyoutHeader(text: String) {
-    Text(
-        text = text.uppercase(),
-        color = SiloOnSurface.copy(alpha = 0.38f),
-        fontSize = CascadeFlyoutHeaderSize,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = CascadeFlyoutHeaderTracking,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 7.dp)
-            .padding(top = 3.dp, bottom = 4.dp),
-    )
 }
 
 @Composable

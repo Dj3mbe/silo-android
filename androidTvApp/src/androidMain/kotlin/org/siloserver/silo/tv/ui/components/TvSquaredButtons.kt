@@ -59,6 +59,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.common.episodegaps.GapSpinner
+import org.siloserver.silo.common.ui.resumeFill
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.TvControlCorner
 
@@ -115,7 +116,7 @@ private fun Modifier.focusRing(
 internal enum class PillKind { Primary, Secondary }
 
 /**
- * Solid white primary play button — the dominant control in the hero action row.
+ * Primary play button — the dominant control in the hero action row.
  * Mirrors `TVPrimaryPillButton` + `TVPillButtonStyle(kind: .primary,
  * focusTreatment: .compact)`.
  *
@@ -135,6 +136,7 @@ fun TvPrimaryPillButton(
     enabled: Boolean = true,
     /** Its action is in flight: a spinner takes the icon's place. */
     busy: Boolean = false,
+    progress: Float? = null,
 ) {
     SquaredPill(
         kind = PillKind.Primary,
@@ -146,6 +148,7 @@ fun TvPrimaryPillButton(
         stableHero = stableHero,
         enabled = enabled,
         busy = busy,
+        progress = progress,
     )
 }
 
@@ -186,6 +189,7 @@ private fun SquaredPill(
     stableHero: Boolean = false,
     enabled: Boolean = true,
     busy: Boolean = false,
+    progress: Float? = null,
 ) {
     val primary = kind == PillKind.Primary
     SquaredPillSurface(
@@ -196,6 +200,7 @@ private fun SquaredPill(
         enabled = enabled,
         capsule = true,
         stableHero = stableHero,
+        progress = progress,
         contentPadding = PaddingValues(
             horizontal = if (primary) 27.dp else 20.dp,
             vertical = if (stableHero) 0.dp else if (primary) 13.dp else 11.dp,
@@ -260,6 +265,7 @@ internal fun SquaredPillSurface(
     /** Hero Play/Start Over use tvOS Capsule; selector triggers keep their approved squared shape. */
     capsule: Boolean = false,
     stableHero: Boolean = false,
+    progress: Float? = null,
     contentPadding: PaddingValues,
     content: @Composable (foreground: Color) -> Unit,
 ) {
@@ -380,6 +386,10 @@ internal fun SquaredPillSurface(
             )
             .background(fill, shape)
             .then(if (stableHero) Modifier else Modifier.border(innerBorderWidth, innerBorderColor, shape))
+            .then(
+                if (progress == null) Modifier
+                else Modifier.clip(shape).resumeFill(progress, darkBackground = stableHero && !isFocused),
+            )
             .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
             .onFocusChanged { isFocused = it.isFocused }
             .then(
