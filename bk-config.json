@@ -53,6 +53,10 @@
       "Styled (ASS) subtitles now use the whole picture instead of shrinking toward the middle.",
       "Title pages skip the description unless it is cut off, and show the title name when logo art is missing.",
       "Casting from your phone stays in sync with the TV from the first frame, plus other small improvements."
+    ],
+    "BK Dec 19 v1": [
+      "Card badges now sit neatly beside the watched check or episode count instead of overlapping.",
+      "Watched status and card details are easier to read, including on the Up Next row."
     ]
   }
 }
