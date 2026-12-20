@@ -57,6 +57,12 @@
     "BK Dec 19 v1": [
       "Card badges now sit neatly beside the watched check or episode count instead of overlapping.",
       "Watched status and card details are easier to read, including on the Up Next row."
+    ],
+    "BK Dec 20 v2": [
+      "Player: press Up to open Info, Down for controls; Up or Back closes Info",
+      "Movie page: description lines up with the title, Cast & Crew shows fully",
+      "AVI videos keep their picture instead of playing audio only",
+      "Playback starts on the film's subtitles, not a commentary track, plus other small improvements"
     ]
   }
 }
