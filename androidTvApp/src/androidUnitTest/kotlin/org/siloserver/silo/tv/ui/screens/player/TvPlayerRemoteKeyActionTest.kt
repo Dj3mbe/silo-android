@@ -81,14 +81,25 @@ class TvPlayerRemoteKeyActionTest {
     }
 
     @Test
-    fun `down opens info from clean playback`() {
+    fun `up opens info from clean playback`() {
         assertEquals(
             TvPlayerRemoteKeyAction.OpenInfo,
             tvPlayerRemoteKeyAction(
-                keyCode = KeyEvent.KEYCODE_DPAD_DOWN,
+                keyCode = KeyEvent.KEYCODE_DPAD_UP,
                 action = KeyEvent.ACTION_DOWN,
                 repeatCount = 0,
-                dpadDownOpensInfo = true,
+                upOpensInfo = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `up stays with the transport once the overlay is up`() {
+        assertNull(
+            tvPlayerRemoteKeyAction(
+                keyCode = KeyEvent.KEYCODE_DPAD_UP,
+                action = KeyEvent.ACTION_DOWN,
+                repeatCount = 0,
             ),
         )
     }
@@ -96,8 +107,7 @@ class TvPlayerRemoteKeyActionTest {
     @Test
     fun `down still reaches the transport once the overlay is up`() {
         // With chrome visible Down is the press that moves focus into the
-        // button row under the scrubber; taking it for Info would strand
-        // the transport.
+        // button row under the scrubber.
         assertEquals(
             TvPlayerRemoteKeyAction.FocusTransport,
             tvPlayerRemoteKeyAction(
@@ -140,15 +150,15 @@ class TvPlayerRemoteKeyActionTest {
                 repeatCount = 1,
             ),
         )
-        // Auto-repeat must not reopen Info either — a held Down would
+        // Auto-repeat must not reopen Info either — a held Up would
         // otherwise fire OpenInfo on every repeat.
         assertEquals(
             TvPlayerRemoteKeyAction.ConsumeOnly,
             tvPlayerRemoteKeyAction(
-                keyCode = KeyEvent.KEYCODE_DPAD_DOWN,
+                keyCode = KeyEvent.KEYCODE_DPAD_UP,
                 action = KeyEvent.ACTION_DOWN,
                 repeatCount = 1,
-                dpadDownOpensInfo = true,
+                upOpensInfo = true,
             ),
         )
     }

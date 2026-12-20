@@ -84,6 +84,9 @@ internal val TvSynopsisPreviewStyle = TextStyle(
  * Only a clipped preview takes focus. Measure the actual preview, including
  * any episode name, with the same space available before and after focus.
  */
+/** Gap between the focus highlight and the text; callers shift the block left by it so the text lines up with the title. */
+internal val TvSynopsisTextInset = 12.dp
+
 @Composable
 internal fun TvExpandableSynopsis(
     overview: String,
@@ -131,7 +134,7 @@ internal fun TvExpandableSynopsis(
             .heightIn(min = 36.dp)
             .then(focusHighlight)
             .then(expand)
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = TvSynopsisTextInset)
             // Episode tabs leave only 38dp. Give the lines priority over padding.
             .layout { measurable, constraints ->
                 val text = measurable.measure(constraints.copy(minHeight = 0))

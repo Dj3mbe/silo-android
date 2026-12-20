@@ -1469,10 +1469,10 @@ fun TvPlayerScreen(
                 // With the transport overlay or Up Next on screen, Left/Right
                 // belong to Compose focus navigation, not seeking.
                 dpadHorizontalSeek = !playerState.showControls && !playerState.showNextUp,
-                // Same condition, different job: Down opens Info only from
+                // Same condition, different job: Up opens Info only from
                 // clean playback. The HUD-open and modal cases never reach the
                 // dispatch below — the guard beneath this call returns first.
-                dpadDownOpensInfo = !playerState.showControls && !playerState.showNextUp,
+                upOpensInfo = !playerState.showControls && !playerState.showNextUp,
                 metaState = event.metaState,
             )
             // Apple parity (TVPlayerControls.rearmAutoHideOnFocusMove): any key
@@ -1683,8 +1683,7 @@ fun TvPlayerScreen(
                 }
                 TvPlayerRemoteKeyAction.FocusTransport -> {
                     // Down moves focus down to the transport row. On the row
-                    // there is nothing below, so focus stays where it is:
-                    // Info opens with Down only while the controls are hidden.
+                    // there is nothing below, so focus stays where it is.
                     if (!playerState.showControls || !transportRowHasFocus) {
                         viewModel.setControlsVisible(true)
                         requestIdleOverlayFocus(TvIdleOverlayFocusTarget.Transport)
@@ -3576,9 +3575,9 @@ private fun TvPlayerIdleOverlay(
                         true
                     }
                     // OpenInfo can't originate here — this surface leaves
-                    // dpadDownOpensInfo off, because with the overlay up Down is
-                    // how focus reaches the transport row. Handled so the branch
-                    // stays exhaustive if that ever changes.
+                    // upOpensInfo off, because with the overlay up Up is how
+                    // focus reaches the scrubber. Handled so the branch stays
+                    // exhaustive if that ever changes.
                     TvPlayerRemoteKeyAction.OpenInfo -> {
                         onOpenMenu(TvPlayerMenu.Info)
                         true

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -112,10 +113,12 @@ internal fun TvDetailHero(
     // At the Large card size the Series episode rail's two-line caption runs
     // past the bottom of the pinned first screen, so the Series hero gives up
     // that much of its empty top inset; the rest of the page moves up with it.
-    val seriesLift = if (compactSeries && LocalCardPresentation.current.posterSize == CardPosterSize.Large) {
-        SERIES_LARGE_CARD_LIFT
-    } else {
-        0.dp
+    val seriesLift = when {
+        compactSeries && LocalCardPresentation.current.posterSize == CardPosterSize.Large -> SERIES_LARGE_CARD_LIFT
+        // The Cast & Crew rail's role line runs past the bottom of the first
+        // screen, so a movie hero gives up part of its empty top inset too.
+        !compactSeries && extraHeight == 0.dp -> MOVIE_CAST_LIFT
+        else -> 0.dp
     }
     val heroHeight = screenHeight * HERO_HEIGHT_FRACTION + extraHeight - seriesLift
 
@@ -298,6 +301,7 @@ private fun EditorialColumn(
                 // synopsis; episode tabs below take the third.
                 Box(
                     modifier = Modifier
+                        .offset(x = -TvSynopsisTextInset)
                         .height(if (episodeTabs != null) SERIES_EPISODE_SYNOPSIS_TABS_HEIGHT else SERIES_EPISODE_SYNOPSIS_HEIGHT)
                         .clipToBounds(),
                 ) {
@@ -336,6 +340,7 @@ private fun EditorialColumn(
                         tagline = tagline,
                         collapsedMaxLines = collapsedSynopsisLines,
                         dialogTitle = title,
+                        modifier = Modifier.offset(x = -TvSynopsisTextInset),
                     )
                 }
                 episodeTabs?.invoke()
@@ -606,6 +611,7 @@ private const val ARTWORK_WIDTH_FRACTION = 0.64f
 private const val ARTWORK_HEIGHT_FRACTION = 0.70f
 private val HERO_TOP_INSET = 58.dp
 private val SERIES_LARGE_CARD_LIFT = 16.dp
+private val MOVIE_CAST_LIFT = 30.dp
 private val HERO_CONTENT_MAX_WIDTH = 540.dp
 private val HERO_CONTENT_SPACING = 9.dp
 private val EDITORIAL_SPACING = 7.dp

@@ -457,7 +457,7 @@ internal fun TvPlayerHud(
             val entryTracker = Modifier.onFocusChanged { menuEntryFocused = it.isFocused }
 
             when (menu) {
-                TvPlayerMenu.Info -> HudInfoPanel(content = infoPane)
+                TvPlayerMenu.Info -> HudInfoPanel(onUp = onDismiss, content = infoPane)
                 TvPlayerMenu.Audio -> HudMenuPanel(hidden = pickerOpen) {
                     HudAudioMenu(
                         activeVersion = activeVersion,
@@ -562,7 +562,7 @@ internal fun TvPlayerHud(
                                 onDismiss()
                             },
                         )
-                        TvPlaybackDetail.Info -> HudInfoPanel(content = infoPane)
+                        TvPlaybackDetail.Info -> HudInfoPanel(onUp = { onPlaybackDetailChange(null) }, content = infoPane)
                         TvPlaybackDetail.Stats -> HudStatsPanel(stats)
                         null -> Unit
                     }
@@ -718,6 +718,8 @@ private fun HudReadOnlyPanel(
     onFocusedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     scroll: androidx.compose.foundation.ScrollState? = null,
+    /** Closes the panel on a fresh Up press; Up opened Info, so Up closes it. */
+    onUp: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -733,6 +735,13 @@ private fun HudReadOnlyPanel(
                 val step = (scroll?.viewportSize ?: 0) * 0.85f
                 when (event.key) {
                     Key.DirectionUp, Key.DirectionDown -> {
+                        // Only a fresh KeyDown: the UP half of the press that
+                        // opened the panel arrives here and must not close it.
+                        if (event.key == Key.DirectionUp && onUp != null && scroll == null &&
+                            event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0
+                        ) {
+                            onUp()
+                        }
                         if (scroll != null && event.type == KeyEventType.KeyDown) {
                             scope.launch { scroll.animateScrollBy(if (event.key == Key.DirectionUp) -step else step) }
                         }
@@ -777,7 +786,7 @@ private fun rememberHudPanelFocus(name: String): HudPanelFocus {
 
 /** Info at the top centre, clear of faces and of the controls it hides. */
 @Composable
-private fun HudInfoPanel(content: @Composable () -> Unit) {
+private fun HudInfoPanel(onUp: () -> Unit, content: @Composable () -> Unit) {
     val focus = rememberHudPanelFocus("info")
     Box(
         modifier = Modifier
@@ -789,6 +798,7 @@ private fun HudInfoPanel(content: @Composable () -> Unit) {
             focusRequester = focus.requester,
             onFocusedChange = focus::onFocusedChange,
             modifier = Modifier.width(HudInfoWidth),
+            onUp = onUp,
             content = content,
         )
     }
