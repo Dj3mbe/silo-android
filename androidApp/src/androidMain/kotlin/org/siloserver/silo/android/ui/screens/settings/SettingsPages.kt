@@ -459,6 +459,7 @@ private fun SettingsPlaybackHost(
     val state by viewModel.uiState.collectAsState()
     val seekIntervals by viewModel.seekIntervals.state.collectAsState()
     val connectionSpeed = viewModel.connectionSpeed?.state?.collectAsState()?.value
+    val directDeviceLimitReached by viewModel.directDeviceLimitReached.collectAsState()
     val context = LocalContext.current
 
     LaunchedEffect(viewModel) { viewModel.connectionSpeed?.follow() }
@@ -480,6 +481,7 @@ private fun SettingsPlaybackHost(
                 learnedLimit = state.learnedLimit.shownIn(state.bufferingQualityMode),
                 learnedLimitResetFailed = state.learnedLimitResetFailed,
                 connectionSpeed = connectionSpeed?.shownIn(state.bufferingQualityMode, state.learnedLimit),
+                directDeviceLimitReached = directDeviceLimitReached,
                 deviceOverrides = state.deviceOverrides,
                 onResolutionSelected = viewModel::setPreferredQuality,
                 onMaxBitrateSelected = viewModel::setMaxBitrateKbps,

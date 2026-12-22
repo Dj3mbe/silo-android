@@ -42,6 +42,7 @@ fun TvErrorScreen(
     secondaryActionLabel: String? = null,
     onSecondaryAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    retryLabel: String = stringResource(CommonR.string.common_retry),
 ) {
     Box(
         modifier = modifier
@@ -64,7 +65,7 @@ fun TvErrorScreen(
                     onClick = onRetry,
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {
-                    Text(stringResource(CommonR.string.common_retry), style = MaterialTheme.typography.labelLarge)
+                    Text(retryLabel, style = MaterialTheme.typography.labelLarge)
                 }
             }
             if (secondaryActionLabel != null && onSecondaryAction != null) {
