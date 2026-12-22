@@ -63,6 +63,13 @@
       "Movie page: description lines up with the title, Cast & Crew shows fully",
       "AVI videos keep their picture instead of playing audio only",
       "Playback starts on the film's subtitles, not a commentary track, plus other small improvements"
+    ],
+    "BK Dec 22 v1": [
+      "HD audio (TrueHD, DTS) keeps passing through when the TV switches frame rate",
+      "Video can now connect through Silo Direct, picked automatically when available",
+      "Series pages now show missing and upcoming seasons",
+      "Fire TV: fixed unwanted pausing after the screen switches display mode",
+      "Next Up: the Back button now says \"Exit Playback\" and buttons fit their labels"
     ]
   }
 }
