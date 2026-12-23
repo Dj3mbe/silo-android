@@ -1494,6 +1494,8 @@ fun PlayerScreen(
                         newPosition.positionMs,
                         controller.duration,
                         controller.bufferedPosition.coerceAtLeast(0L),
+                        fromSeek = reason == Player.DISCONTINUITY_REASON_SEEK ||
+                            reason == Player.DISCONTINUITY_REASON_SEEK_ADJUSTMENT,
                     )
                 }
 
@@ -2074,8 +2076,12 @@ fun PlayerScreen(
                 Modifier.fillMaxSize().videoPlayerViewport(nextUpVideoBounds, playerRootBounds)
             } else {
                 val videoHeight = activeTabletopPaneLayout?.videoHeightPx
+                // The system keeps the picture-in-picture window clear of the
+                // camera, so padding there would only shrink the video.
                 val insets = if (
-                    letterboxExpansion == LetterboxExpansion.ClearOfCamera && !explicitFullScreenGravity
+                    letterboxExpansion == LetterboxExpansion.ClearOfCamera &&
+                    !explicitFullScreenGravity &&
+                    !isInPictureInPictureMode
                 ) {
                     playerCameraInsets(playerRootBounds, videoHeight, letterboxContentAspect)
                 } else {

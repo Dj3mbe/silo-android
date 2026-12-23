@@ -120,6 +120,7 @@ fun TvAudiobookPlayerScreen(
     val state by viewModel.uiState.collectAsState()
     val currentChapterIndex by viewModel.currentChapterIndex.collectAsState()
     val chapterCountLabel by viewModel.chapterCountLabel.collectAsState()
+    val hasNextChapter by viewModel.hasNextChapter.collectAsState()
     val sleepChoice by viewModel.sleepTimerChoice.collectAsState()
     val context = LocalContext.current
 
@@ -490,6 +491,7 @@ fun TvAudiobookPlayerScreen(
                                 // stays stable through a seek's rebuffer.
                                 isPlaying = !state.isPaused,
                                 chaptersEnabled = hasChapters,
+                                hasNextChapter = hasNextChapter,
                                 skipBackSeconds = state.skipBackSeconds,
                                 skipForwardSeconds = state.skipForwardSeconds,
                                 onPrevChapter = { viewModel.skipToPreviousChapter() },
