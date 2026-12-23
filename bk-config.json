@@ -70,6 +70,14 @@
       "Series pages now show missing and upcoming seasons",
       "Fire TV: fixed unwanted pausing after the screen switches display mode",
       "Next Up: the Back button now says \"Exit Playback\" and buttons fit their labels"
+    ],
+    "BK Dec 23 v1": [
+      "Video can now connect through Silo Direct, picked automatically when available",
+      "HD audio (TrueHD, DTS) keeps passing through when the TV switches frame rate",
+      "Series pages now show missing and upcoming seasons",
+      "Sports shows: a new Newest First button puts the latest episodes at the start",
+      "Fixed Fire TV pausing, and films with many subtitle tracks now start on slower TV boxes",
+      "Films play on after a quick trip to Home, and Back closes dialogs, plus other small improvements"
     ]
   }
 }
