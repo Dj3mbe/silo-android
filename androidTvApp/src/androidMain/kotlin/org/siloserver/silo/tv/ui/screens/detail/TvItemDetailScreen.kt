@@ -53,6 +53,7 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Groups
@@ -70,6 +71,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -812,7 +814,8 @@ private fun TvDetailContent(
     // (with its requests probe and date timer). The season picker also lists
     // the seasons the library has none of. One of them selected is a rail of
     // its own: its gap cards, with no episodes.
-    val gapsController = if (!isSeriesDetail) null else rememberEpisodeGapsController(detail.contentId, libraryId)
+    // BK: newest first lists only the library's episodes; gap cards assume airing order.
+    val gapsController = if (!isSeriesDetail || state.newestFirst) null else rememberEpisodeGapsController(detail.contentId, libraryId)
     LaunchedEffect(gapsController, detail.contentId) {
         gapsController?.loadSeasons(detail.contentId)
     }
@@ -2047,6 +2050,7 @@ private class TvHeroActionFocus(val play: FocusRequester) {
     val version = FocusRequester()
     val audio = FocusRequester()
     val subtitles = FocusRequester()
+    val newestFirst = FocusRequester()
     val watchlist = FocusRequester()
     val more = FocusRequester()
     var last by mutableStateOf(play)
@@ -2451,6 +2455,19 @@ private fun HeroActionRow(
                     )
                 }
 
+                if (state.offersNewestFirst && detail.type == "series") {
+                    TvSquareToggleButton(
+                        icon = Icons.Filled.SwapVert,
+                        iconActive = Icons.Filled.SwapVert,
+                        isActive = state.newestFirst,
+                        contentDescription = "Newest First",
+                        titleOnFocus = "Newest First",
+                        onClick = viewModel::onToggleNewestFirst,
+                        modifier = Modifier.rememberHeroAction(focus, focus.newestFirst),
+                        focusRequester = focus.newestFirst,
+                    )
+                }
+
                 TvSquareToggleButton(
                     icon = Icons.Filled.BookmarkBorder,
                     iconActive = Icons.Filled.Bookmark,
@@ -2763,7 +2780,9 @@ private fun EpisodesSection(
     // A selected season the library has none of has no episodes, only gaps.
     val railEpisodes = when {
         isSeries && selectedUnavailableSeason != null -> emptyList()
-        isSeries -> state.carouselEpisodes.ifEmpty { state.episodes }
+        isSeries -> state.carouselEpisodes.ifEmpty {
+            if (state.newestFirst) state.episodes.asReversed() else state.episodes
+        }
         else -> state.episodes
     }
     // Selecting a skipped-seasons marker on the rail does what its season
@@ -2813,10 +2832,10 @@ private fun EpisodesSection(
         if (showsSeasonChips) {
             if (isSeries) {
                 TvSeriesModePicker(
-                    seasons = state.seasons,
+                    seasons = if (state.newestFirst) state.seasons.sortedByDescending { it.seasonNumber } else state.seasons,
                     selectedSeason = state.selectedSeason,
                     onSeasonSelected = onSeasonSelected,
-                    picker = seasonPicker,
+                    picker = seasonPicker.takeUnless { state.newestFirst },
                     focusRequest = pickerFocus,
                     // Return to the hero action the viewer left, else Play.
                     onDirectionUp = onReturnToHeroAction ?: onReturnToHero,
@@ -2877,7 +2896,8 @@ private fun EpisodesSection(
                 }
                 else -> {
                     val renderEpisodeRail: @Composable (List<EpisodeListItem>) -> Unit = { episodes ->
-                        TvDetailEpisodeRail(
+                            // BK: a flipped order starts a fresh rail.
+                            key(isSeries && state.newestFirst) { TvDetailEpisodeRail(
                             episodes = episodes,
                             episodeLabels = detail.episodeLabels,
                             currentContentId = currentEpisodeRailContentId(
@@ -2905,7 +2925,7 @@ private fun EpisodesSection(
                             onCarouselEdgeRequested = onCarouselEdgeRequested,
                             onCarouselFocusLost = onCarouselFocusLost,
                             modifier = Modifier.onSizeChanged { railHeightPx = it.height },
-                        )
+                        ) }
                     }
 
                     renderEpisodeRail(railEpisodes)
@@ -2925,7 +2945,12 @@ internal fun currentEpisodeRailContentId(
         "episode" -> detail.contentId
         "series",
         "season",
-        -> entryEpisodeContentId ?: state.nextUpEpisode?.contentId
+        -> entryEpisodeContentId ?: if (state.newestFirst && detail.type == "series") {
+            // BK: newest first opens the rail on the newest episode.
+            state.carouselEpisodes.firstOrNull()?.contentId ?: state.episodes.lastOrNull()?.contentId
+        } else {
+            state.nextUpEpisode?.contentId
+        }
         else -> null
     }
 

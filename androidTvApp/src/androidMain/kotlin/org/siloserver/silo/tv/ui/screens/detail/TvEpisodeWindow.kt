@@ -7,6 +7,8 @@ import org.siloserver.silo.model.catalog.sortedForDisplay
 /** A bounded cache; missing seasons never silently join two nonadjacent episode runs. */
 internal class TvEpisodeWindow {
     private val pages = mutableMapOf<Int, List<EpisodeListItem>>()
+    /** BK: seasons and their episodes run newest first. */
+    var newestFirst = false
 
     fun get(season: Int): List<EpisodeListItem>? = pages[season]
 
@@ -21,8 +23,10 @@ internal class TvEpisodeWindow {
         }
     }
 
-    fun orderedSeasons(seasons: List<Season>): List<Int> =
-        seasons.sortedForDisplay().map { it.seasonNumber }.distinct()
+    fun orderedSeasons(seasons: List<Season>): List<Int> {
+        val order = seasons.sortedForDisplay().map { it.seasonNumber }.distinct()
+        return if (newestFirst) order.sortedDescending() else order
+    }
 
     fun retainNear(seasons: List<Season>, selected: Int) {
         val order = orderedSeasons(seasons)
@@ -42,7 +46,8 @@ internal class TvEpisodeWindow {
         while (first > 0 && order[first - 1] in pages) first--
         while (last < order.lastIndex && order[last + 1] in pages) last++
         return EpisodeWindowSnapshot(
-            episodes = order.subList(first, last + 1).flatMap { pages.getValue(it) }
+            episodes = order.subList(first, last + 1)
+                .flatMap { pages.getValue(it).let { page -> if (newestFirst) page.asReversed() else page } }
                 .distinctBy { it.contentId },
             previousSeason = order.getOrNull(first - 1),
             nextSeason = order.getOrNull(last + 1),

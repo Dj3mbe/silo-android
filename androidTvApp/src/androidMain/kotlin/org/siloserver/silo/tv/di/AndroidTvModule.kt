@@ -657,10 +657,12 @@ val androidTvModule = module {
         }
     }
     viewModel { TvSearchViewModel(get(), get(), get()) }
+    single { org.siloserver.silo.tv.ui.screens.detail.BkNewestFirst(androidContext(), get(), get()) }
     viewModel { params ->
         val playbackLifecycle = get<org.siloserver.silo.common.player.PlaybackSessionLifecycle>()
         TvItemDetailViewModel(
             libraryId = params.getOrNull<Int>(),
+            bkNewestFirst = get(),
             catalogRepository = get(),
             personalDataRepository = get(),
             playerSettingsStore = get(),

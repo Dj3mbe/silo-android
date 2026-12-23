@@ -110,6 +110,9 @@ data class TvItemDetailUiState(
     // Series navigation (only relevant when detail.type == "series").
     val seasons: List<Season> = emptyList(),
     val selectedSeason: Int? = null,
+    /** BK: a Sports Replay show offers listing newest first. */
+    val offersNewestFirst: Boolean = false,
+    val newestFirst: Boolean = false,
     val episodes: List<EpisodeListItem> = emptyList(),
     val carouselEpisodes: List<EpisodeListItem> = emptyList(),
     val carouselPreviousSeason: Int? = null,
@@ -576,6 +579,7 @@ class TvItemDetailViewModel(
     private val metadataAiRepository: org.siloserver.silo.repository.MetadataAiRepository,
     private val contentId: String,
     private val libraryId: Int? = null,
+    private val bkNewestFirst: BkNewestFirst? = null,
     private val userItemState: UserItemStatePort = NoOpUserItemStatePort,
     private val recommendationRepository: org.siloserver.silo.repository.RecommendationRepository? = null,
     private val tokenManager: TokenManager,
@@ -859,7 +863,7 @@ class TvItemDetailViewModel(
             else -> null
         } ?: return
         val cachedSeasons = catalogRepository.getCachedSeasons(seriesId, libraryId = libraryId) ?: return
-        val plan = cachedSeasons.seasons.initialSeasonDisplayPlan(detail.seasonNumber)
+        val plan = cachedSeasons.seasons.initialSeasonDisplayPlan(openingSeason(cachedSeasons.seasons, detail.seasonNumber))
         if (_uiState.value.detail?.contentId != detail.contentId) return
         _uiState.update {
             if (it.detail?.contentId != detail.contentId) {
@@ -2161,7 +2165,7 @@ class TvItemDetailViewModel(
         publishCarousel()
         if (pendingCarouselSeasonJump == season) {
             pendingCarouselSeasonJump = null
-            episodes.firstOrNull()?.let { first ->
+            (if (episodeWindow.newestFirst) episodes.lastOrNull() else episodes.firstOrNull())?.let { first ->
                 activeSeriesEpisodeContentId = first.contentId
                 updateNextUp(first)
                 _uiState.update {
@@ -2259,6 +2263,42 @@ class TvItemDetailViewModel(
         }
     }
 
+    /** BK: with no season asked for, newest first opens on the newest one. */
+    private fun openingSeason(seasons: List<org.siloserver.silo.model.catalog.Season>, preferred: Int?): Int? =
+        preferred ?: if (episodeWindow.newestFirst) seasons.maxOfOrNull { it.seasonNumber } else null
+
+    private fun initNewestFirst() {
+        val store = bkNewestFirst ?: return
+        if (store.isOn(contentId)) {
+            episodeWindow.newestFirst = true
+            _uiState.update { it.copy(offersNewestFirst = true, newestFirst = true) }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.first { it.detail?.type?.lowercase() == "series" }
+            if (store.offers(contentId, libraryId)) _uiState.update { it.copy(offersNewestFirst = true) }
+        }
+    }
+
+    /** BK: flips the season tabs and the episode rail; turning it on opens the newest season. */
+    fun onToggleNewestFirst() {
+        val store = bkNewestFirst ?: return
+        val on = !_uiState.value.newestFirst
+        store.set(contentId, on)
+        episodeWindow.newestFirst = on
+        pendingCarouselEdge = null
+        _uiState.update { it.copy(newestFirst = on, carouselJump = null) }
+        val state = _uiState.value
+        val newest = state.seasons.maxOfOrNull { it.seasonNumber }
+        if (on && newest != null && newest != state.selectedSeason) {
+            onSeasonSelected(newest)
+            // Play stays on the season's up-next episode rather than jumping to the newest.
+            pendingCarouselSeasonJump = null
+        } else {
+            publishCarousel()
+        }
+    }
+
     private fun loadSeasons(
         seriesContentId: String,
         preferredSeasonNumber: Int? = null,
@@ -2268,7 +2308,7 @@ class TvItemDetailViewModel(
             _uiState.update { it.copy(seasonsLoading = true) }
             when (val r = catalogRepository.getSeasons(seriesContentId, libraryId = libraryId)) {
                 is ApiResult.Success -> {
-                    val plan = r.data.seasons.initialSeasonDisplayPlan(preferredSeasonNumber)
+                    val plan = r.data.seasons.initialSeasonDisplayPlan(openingSeason(r.data.seasons, preferredSeasonNumber))
                     val currentSelection = _uiState.value.selectedSeason
                     // A season the library has none of stays selected: it has no
                     // episodes to load until the new list holds it, and then they load.
@@ -3394,6 +3434,7 @@ class TvItemDetailViewModel(
                 }
             }
         }
+        initNewestFirst()
         observePreferredQuality()
         capabilityDetector?.let(::observeAutomaticAudioPolicy)
         seriesTrackChoiceWriter?.let { writer ->
