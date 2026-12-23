@@ -9,7 +9,7 @@ import org.siloserver.silo.repository.PersonalDataRepository
 
 /**
  * BK: shows whose seasons and episodes list newest first. Offered to shows in
- * the Sports Replay library only, and remembered per show on this device.
+ * a Sports library only, and remembered per show on this device.
  */
 class BkNewestFirst(
     context: Context,
@@ -52,7 +52,7 @@ class BkNewestFirst(
     }
 
     private companion object {
-        const val LIBRARY = "sportsreplay"
+        const val LIBRARY = "sports"
         const val PAGE_SIZE = 200
         const val READ_AGAIN_MS = 3_600_000L
     }
