@@ -43,6 +43,8 @@ fun TvErrorScreen(
     onSecondaryAction: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     retryLabel: String = stringResource(CommonR.string.common_retry),
+    // A way out, last, for a screen with no menu around it.
+    onGoBack: (() -> Unit)? = null,
 ) {
     Box(
         modifier = modifier
@@ -74,6 +76,14 @@ fun TvErrorScreen(
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {
                     Text(secondaryActionLabel, style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            if (onGoBack != null) {
+                Button(
+                    onClick = onGoBack,
+                    contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
+                ) {
+                    Text(stringResource(CommonR.string.player_goBack), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

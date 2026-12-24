@@ -53,7 +53,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import org.siloserver.silo.audiobook.AudiobookChapters
 import org.siloserver.silo.common.audiobook.AudioPlayerBackground
+import org.siloserver.silo.common.audiobook.AudiobookText
 import org.siloserver.silo.common.audiobook.rememberAudioCoverPalette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -64,6 +66,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -90,7 +93,6 @@ import org.siloserver.silo.tv.ui.focus.tvFocusSuppressed
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.math.max
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
@@ -192,7 +194,9 @@ fun TvAudiobookPlayerScreen(
         c.setMediaItem(mediaItem, startMs)
         c.prepare()
         if (resume != null && resume > 0) viewModel.consumeResumePosition()
-        c.playWhenReady = true
+        // The view model's pause intent decides, not the mount: a chapter picked
+        // while paused can load another file, and the book stays paused there.
+        c.playWhenReady = !viewModel.uiState.value.isPaused
         preparedUrl = url
     }
 
@@ -240,6 +244,7 @@ fun TvAudiobookPlayerScreen(
                 viewModel.onPositionChanged(
                     it.currentPosition / 1000.0,
                     it.currentMediaItem?.localConfiguration?.uri?.toString(),
+                    isLoaded = it.playbackState == Player.STATE_READY || it.playbackState == Player.STATE_ENDED,
                 )
             }
             delay(250)
@@ -464,7 +469,11 @@ fun TvAudiobookPlayerScreen(
                             if (currentChapterLabel.isNotBlank()) {
                                 Spacer(Modifier.height(metrics.chapterGapDp.dp))
                                 Text(
-                                    text = currentChapterLabel,
+                                    text = AudiobookText.chapterLine(
+                                        LocalResources.current,
+                                        currentChapterLabel,
+                                        state.chapterTimeLeftSeconds,
+                                    ),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = palette.accent.copy(alpha = 0.9f),
                                     maxLines = 1,
@@ -475,7 +484,10 @@ fun TvAudiobookPlayerScreen(
                                 fraction = (state.positionSeconds / state.durationSeconds.coerceAtLeast(1.0)).toFloat(),
                                 positionLabel = formatAudiobookTime(state.positionSeconds),
                                 remainingLabel = "-" + formatAudiobookTime(
-                                    max(0.0, state.durationSeconds - state.positionSeconds),
+                                    AudiobookChapters.listeningTime(
+                                        state.durationSeconds - state.positionSeconds,
+                                        state.playbackSpeed,
+                                    ),
                                 ),
                                 chapterMarkers = state.chapters,
                                 durationSeconds = state.durationSeconds,

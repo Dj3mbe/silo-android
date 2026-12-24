@@ -84,6 +84,7 @@ import org.siloserver.silo.tv.ui.components.TvErrorScreen
 import org.siloserver.silo.tv.ui.components.TvFilterChip
 import org.siloserver.silo.tv.ui.components.TvMediaCard
 import org.siloserver.silo.tv.ui.components.TvSkylineSectionFeed
+import org.siloserver.silo.tv.ui.components.tvCardPlayKey
 import org.siloserver.silo.tv.ui.screens.home.tvSectionCardActions
 import org.siloserver.silo.tv.ui.shell.TvTopMenuLayout
 import org.siloserver.silo.tv.ui.theme.FocusAccent
@@ -93,6 +94,7 @@ import org.siloserver.silo.tv.ui.theme.rememberTvGridBringIntoViewSpec
 import org.siloserver.silo.tv.ui.theme.siloCardDefaults
 import org.siloserver.silo.tv.ui.theme.tvPresetGridColumns
 import org.siloserver.silo.tv.ui.components.TvSectionHeader
+import org.siloserver.silo.tv.ui.components.tvCardCaption
 import androidx.compose.foundation.layout.offset
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -185,6 +187,7 @@ fun TvLibraryDetailScreen(
                 onItemClick = onItemClick,
                 viewModel = viewModel,
                 onPlayItem = { id, type, position, _ -> onPlayItem(id, type, position, libraryId) },
+                libraryId = libraryId,
                 onInitialContentFocus = onInitialContentFocus,
                 focusRequest = sectionRequestNonce,
                 onContentUpFallbackChanged = onContentUpFallbackChanged,
@@ -197,6 +200,7 @@ fun TvLibraryDetailScreen(
             // control row over the grid, with the A–Z rail always on.
             TvLibraryTab.Browse -> LibraryTab(
                 state = state,
+                libraryId = libraryId,
                 onItemClick = onItemClick,
                 onNamePrefixChanged = viewModel::onNamePrefixChanged,
                 onGenreChanged = viewModel::onGenreChanged,
@@ -213,6 +217,7 @@ fun TvLibraryDetailScreen(
             )
             TvLibraryTab.Genres -> LibraryTab(
                 state = state,
+                libraryId = libraryId,
                 onItemClick = onItemClick,
                 onNamePrefixChanged = viewModel::onNamePrefixChanged,
                 onGenreChanged = viewModel::onGenreChanged,
@@ -223,6 +228,7 @@ fun TvLibraryDetailScreen(
             )
             TvLibraryTab.Alphabet -> LibraryTab(
                 state = state,
+                libraryId = libraryId,
                 onItemClick = onItemClick,
                 onNamePrefixChanged = viewModel::onNamePrefixChanged,
                 onGenreChanged = viewModel::onGenreChanged,
@@ -234,6 +240,7 @@ fun TvLibraryDetailScreen(
             )
             TvLibraryTab.RecentlyAdded -> LibraryTab(
                 state = state,
+                libraryId = libraryId,
                 onItemClick = onItemClick,
                 onNamePrefixChanged = viewModel::onNamePrefixChanged,
                 onGenreChanged = viewModel::onGenreChanged,
@@ -254,6 +261,7 @@ fun TvLibraryDetailScreen(
                 } else {
                     LibraryTab(
                         state = state,
+                        libraryId = libraryId,
                         onItemClick = onItemClick,
                         onNamePrefixChanged = viewModel::onNamePrefixChanged,
                         onGenreChanged = viewModel::onGenreChanged,
@@ -277,6 +285,7 @@ fun TvLibraryDetailScreen(
                 } else {
                     LibraryTab(
                         state = state,
+                        libraryId = libraryId,
                         onItemClick = onItemClick,
                         onNamePrefixChanged = viewModel::onNamePrefixChanged,
                         onGenreChanged = viewModel::onGenreChanged,
@@ -310,6 +319,7 @@ private fun RecommendedTab(
     onItemClick: (String) -> Unit,
     viewModel: TvLibraryDetailViewModel,
     onPlayItem: (contentId: String, type: String?, resumePositionSeconds: Double?, libraryId: Int?) -> Unit,
+    libraryId: Int,
     onInitialContentFocus: () -> Unit,
     focusRequest: Int,
     onContentUpFallbackChanged: ((((Boolean) -> Boolean)?) -> Unit)?,
@@ -357,6 +367,7 @@ private fun RecommendedTab(
                     surfaceKey = surfaceKey,
                     sections = rows,
                     onItemClick = onItemClick,
+                    playLibraryId = libraryId,
                     cardActions = tvSectionCardActions(
                         onPlayItem = onPlayItem,
                         onSetWatched = viewModel::setWatched,
@@ -418,6 +429,7 @@ private fun LazyGridLayoutInfo.firstRowFromTop(offset: Float): Float? {
 @Composable
 private fun LibraryTab(
     state: TvLibraryDetailViewModel.UiState,
+    libraryId: Int,
     onItemClick: (String) -> Unit,
     onNamePrefixChanged: (String?) -> Unit,
     onGenreChanged: (String?) -> Unit,
@@ -523,6 +535,7 @@ private fun LibraryTab(
         Box(modifier = Modifier.weight(1f)) {
             LibraryGrid(
                 state = state,
+                libraryId = libraryId,
                 onItemClick = { contentId ->
                     restoration.onItemClicked(
                         itemId = contentId,
@@ -602,6 +615,7 @@ private fun LibraryTab(
 @Composable
 private fun LibraryGrid(
     state: TvLibraryDetailViewModel.UiState,
+    libraryId: Int,
     onItemClick: (String) -> Unit,
     onLoadMore: () -> Unit,
     gridState: LazyGridState,
@@ -809,8 +823,11 @@ private fun LibraryGrid(
                             }
                         }
                     }
+                    val caption = item.tvCardCaption()
                     TvMediaCard(
-                        title = item.title,
+                        title = caption.title,
+                        caption = caption.line,
+                        captionMaxLines = 1,
                         posterUrl = item.posterUrl,
                         posterThumbhash = item.posterThumbhash,
                         year = item.year.takeIf { it > 0 },
@@ -823,6 +840,7 @@ private fun LibraryGrid(
                             onItemClick(item.contentId)
                         },
                         focusRequester = restoredItemFocusRequester.takeIf { index == restoredItemIndex },
+                        cardModifier = Modifier.tvCardPlayKey(item.contentId, item.type, libraryId),
                         modifier = Modifier
                             .fillMaxWidth()
                             .onFocusChanged {
