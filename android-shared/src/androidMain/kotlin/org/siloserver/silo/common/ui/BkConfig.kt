@@ -28,6 +28,7 @@ object BkConfig {
     private const val PREFS = "bk_config"
     private const val SEEN_KEY = "seen_announcements"
     private const val WHATS_NEW_KEY = "whats_new_seen"
+    private const val WHATS_NEW_PAGE_LINES = 6
     private const val TIMEOUT_MS = 5_000
 
     enum class Icon(val vector: ImageVector?) {
@@ -49,7 +50,11 @@ object BkConfig {
     )
 
     /** What's new for [release], the GitHub release name ("BK Dec 10 v1"). */
-    data class WhatsNew(val release: String, val lines: List<String>)
+    data class WhatsNew(val release: String, val lines: List<String>) {
+        /** One page, or two even ones when the notes don't fit on one. */
+        val pages: List<List<String>> =
+            if (lines.size <= WHATS_NEW_PAGE_LINES) listOf(lines) else lines.chunked((lines.size + 1) / 2)
+    }
 
     data class Config(
         val supportUrl: String = DEFAULT_SUPPORT_URL,
@@ -152,7 +157,7 @@ object BkConfig {
             val lines = (0 until array.length())
                 .map { array.optString(it).trim().take(120) }
                 .filter { it.isNotEmpty() }
-                .take(6)
+                .take(2 * WHATS_NEW_PAGE_LINES)
             if (lines.isEmpty()) null else release.trim() to lines
         }.toMap()
 

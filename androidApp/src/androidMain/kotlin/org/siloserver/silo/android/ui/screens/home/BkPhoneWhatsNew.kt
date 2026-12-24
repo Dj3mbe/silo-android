@@ -9,6 +9,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -24,6 +25,7 @@ internal fun BkPhoneWhatsNew() {
     val context = LocalContext.current
     val config by BkConfig.config.collectAsState()
     var closed by remember { mutableStateOf(false) }
+    var page by remember { mutableIntStateOf(0) }
     val whatsNew = remember(config) { BkConfig.whatsNewToShow(context) }
     if (closed || whatsNew == null) return
 
@@ -31,23 +33,31 @@ internal fun BkPhoneWhatsNew() {
         BkConfig.markWhatsNewSeen(context, whatsNew)
         closed = true
     }
+    val pages = whatsNew.pages
+    val lastPage = page == pages.lastIndex
     AlertDialog(
-        onDismissRequest = close,
+        onDismissRequest = { if (page > 0) page-- else close() },
         title = { Text(stringResource(R.string.bk_whats_new_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = whatsNew.release,
+                    text = if (pages.size == 1) {
+                        whatsNew.release
+                    } else {
+                        stringResource(R.string.bk_whats_new_page, whatsNew.release, page + 1, pages.size)
+                    },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                whatsNew.lines.forEach { line ->
+                pages[page].forEach { line ->
                     Text(text = stringResource(R.string.bk_whats_new_line, line))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = close) { Text(stringResource(R.string.bk_whats_new_ok)) }
+            TextButton(onClick = { if (lastPage) close() else page++ }) {
+                Text(stringResource(if (lastPage) R.string.bk_whats_new_ok else R.string.bk_whats_new_next))
+            }
         },
     )
 }

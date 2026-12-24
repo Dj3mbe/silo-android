@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,6 +33,7 @@ internal fun TvBkWhatsNew() {
     val context = LocalContext.current
     val config by BkConfig.config.collectAsState()
     var closed by remember { mutableStateOf(false) }
+    var page by remember { mutableIntStateOf(0) }
     val whatsNew = remember(config) { BkConfig.whatsNewToShow(context) }
     if (closed || whatsNew == null) return
 
@@ -39,16 +41,26 @@ internal fun TvBkWhatsNew() {
         BkConfig.markWhatsNewSeen(context, whatsNew)
         closed = true
     }
+    val pages = whatsNew.pages
+    val lastPage = page == pages.lastIndex
     TvDialog(
         title = stringResource(R.string.bk_whats_new_title),
-        onDismissRequest = close,
+        onDismissRequest = { if (page > 0) page-- else close() },
         actions = listOf(
-            TvDialogAction(stringResource(R.string.bk_whats_new_ok), close, TvDialogActionStyle.Primary),
+            TvDialogAction(
+                label = stringResource(if (lastPage) R.string.bk_whats_new_ok else R.string.bk_whats_new_next),
+                onClick = { if (lastPage) close() else page++ },
+                style = TvDialogActionStyle.Primary,
+            ),
         ),
-        message = whatsNew.release,
+        message = if (pages.size == 1) {
+            whatsNew.release
+        } else {
+            stringResource(R.string.bk_whats_new_page, whatsNew.release, page + 1, pages.size)
+        },
         width = 560.dp,
     ) {
-        whatsNew.lines.forEach { line ->
+        pages[page].forEach { line ->
             Row {
                 Box(
                     modifier = Modifier
