@@ -443,6 +443,7 @@ private fun LibraryTab(
         showGenreChips,
         state.selectedAudiobookGroup != null && onClearAudiobookGroup != null,
     ).count { it }
+    val browseColumns = tvPresetGridColumns(LibraryBrowseGridColumns)
 
     val restoration = rememberTvFlatReturnRestoration(
         itemIds = state.browseItems.map { it.contentId },
@@ -454,8 +455,10 @@ private fun LibraryTab(
         // Headers occupy full-span slots ahead of the cards, so the grid's own
         // index runs ahead of the item index by however many are showing.
         scrollToItem = { itemIndex ->
+            // Scrolling to a first-row card would push the control row under the top menu.
+            val atTop = showBrowseControls && itemIndex < browseColumns
             gridState.scrollToItem(
-                libraryLazyGridIndex(itemIndex = itemIndex, headerCount = gridHeaderCount),
+                if (atTop) 0 else libraryLazyGridIndex(itemIndex = itemIndex, headerCount = gridHeaderCount),
             )
         },
         requestFocus = restoredGridItemFocusRequester::requestFocus,
