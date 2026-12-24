@@ -78,6 +78,16 @@
       "Sports shows: a new Newest First button puts the latest episodes at the start",
       "Fixed Fire TV pausing, and films with many subtitle tracks now start on slower TV boxes",
       "Films play on after a quick trip to Home, and Back closes dialogs, plus other small improvements"
+    ],
+    "BK Lab Dec 24 11:12": [
+      "MKV and MP4 films start faster, and skipping forward or back responds right away",
+      "Press Play on the remote to start a highlighted movie or episode without opening its page",
+      "Settings: Left goes back to the menu instead of changing a setting, and Right returns to your row",
+      "Library Browse opens on Sort, and Sort, Filter and Shuffle stay below the top menu",
+      "Add a movie or series to one of your own collections from the More menu",
+      "For You cards can now be marked watched or added to Favorites and Watchlist",
+      "Home shows an episode's length as well as the time left",
+      "The Calendar remembers your filter after a restart, plus other small improvements"
     ]
   }
 }

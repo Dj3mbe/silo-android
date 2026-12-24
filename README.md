@@ -35,6 +35,6 @@ The BK app reads `bk-config.json` once each time it opens. Nothing here is part 
 }
 ```
 
-  The key must match the GitHub release name exactly. Up to 6 lines, about 120 characters each. Each device shows the note for the release it updates to, once. A new install shows nothing. Add the note before unticking the release.
+  The key must match the GitHub release name exactly. Up to 12 lines, about 120 characters each; 7 or more show as two pages (builds before BK Dec 24 v2 show the first 6). Each device shows the note for the release it updates to, once. A new install shows nothing. Add the note before unticking the release.
 
 The file can take a few minutes to update for everyone after an edit.
