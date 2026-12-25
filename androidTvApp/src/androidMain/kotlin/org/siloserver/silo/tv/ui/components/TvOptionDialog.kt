@@ -167,7 +167,8 @@ fun TvOptionDialog(
                     state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 300.dp),
+                        // BK: was 300.dp, which cut the last row of More Actions.
+                        .heightIn(max = 380.dp),
                 ) {
                     items(
                         options,
