@@ -22,7 +22,7 @@ import java.time.LocalDate
  * no announcement, no notes).
  */
 object BkConfig {
-    const val DEFAULT_SUPPORT_URL = "https://discord.gg/pDKYwffvX3"
+    const val DEFAULT_SUPPORT_URL = "https://discord.gg/SEZkGxyRDR"
     private const val CONFIG_URL =
         "https://raw.githubusercontent.com/Dj3mbe/silo-android/bk-config/bk-config.json"
     private const val PREFS = "bk_config"
