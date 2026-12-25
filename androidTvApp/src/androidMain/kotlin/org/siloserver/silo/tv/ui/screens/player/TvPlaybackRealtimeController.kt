@@ -5,11 +5,10 @@ import org.siloserver.silo.network.PlaybackRealtimeEvent
 import org.siloserver.silo.playback.PlaybackAction
 import org.siloserver.silo.playback.adminTransportNotice
 import org.siloserver.silo.playback.decodeMarkersUpdate
-import org.siloserver.silo.playback.decodePlaybackLiveSubtitleEvent
-import org.siloserver.silo.playback.isPlaybackLiveSubtitleEvent
 import org.siloserver.silo.playback.decodePlaybackSubtitleReady
 import org.siloserver.silo.playback.decodePlaybackSubtitleSyncUpdated
 import org.siloserver.silo.playback.decodePlaybackSubtitleTimingChanged
+import org.siloserver.silo.playback.decodePlaybackSubtitleTranslation
 import org.siloserver.silo.playback.decidePlaybackAction
 import org.siloserver.silo.playback.isTransport
 import kotlinx.coroutines.CancellationException
@@ -123,12 +122,11 @@ class TvPlaybackRealtimeController(
                 viewModel.applySubtitleTimingChanged(decodePlaybackSubtitleTimingChanged(event))
             "subtitle_sync_updated" ->
                 viewModel.applySubtitleSyncUpdated(decodePlaybackSubtitleSyncUpdated(event))
+            "subtitle_translation_started", "subtitle_translation_cues" ->
+                decodePlaybackSubtitleTranslation(event)?.let(viewModel::applySubtitleTranslation)
             "markers_updated" -> viewModel.applyMarkersUpdate(decodeMarkersUpdate(event))
             // chapter_thumbnail_ready: no scrubber-thumbnail UI yet → nothing to update.
-            else -> if (isPlaybackLiveSubtitleEvent(event.name)) {
-                // Fork: live AI subtitles, streamed while a translation runs.
-                decodePlaybackLiveSubtitleEvent(event)?.let(viewModel::applyLiveSubtitleEvent)
-            }
+            else -> { /* ignore */ }
         }
     }
 }

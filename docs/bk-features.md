@@ -8,7 +8,8 @@ better one. Never drop a BK feature without testing its replacement.
 |---|---|---|
 | Trailer player (in-app YouTube player) | `android-shared/.../common/ui/YoutubeTrailerActivity.kt` | `YoutubeTrailerLauncher.kt` (upstream launcher differs from ours) |
 | Trailer caption-off on play | `YoutubeTrailerActivity.kt` (`setOption('captions', 'track', {})`) | Any upstream trailer caption handling |
-| Live AI subtitles | `TvLiveSubtitleOverlay.kt`, `TvPlayerViewModel.kt`, `PlaybackLiveSubtitles.kt`, `TvPlayerScreen.kt` | None upstream yet |
+| Live AI subtitles play on without a pause | Silo's own (#1435). BK's only edit: `mayPause` is false in `TvPlayerViewModel.kt`, so the film doesn't stop for the first lines | Upstream changes to `LiveSubtitleCoordinator.Playback` |
+| AI subtitle fixes: audio sources by server track, retry after a lost reply, replan when the finished track never arrives | `aiAudioSources()` and `AI_SUBTITLE_READY_FALLBACK_MS` in `TvPlayerViewModel.kt`; `SubtitleAiCreateV2Api.kt` | Any upstream fix for the same cases |
 | Theme colours, Xmas look | `androidTvApp/.../ui/theme/Accent.kt`, `Looks.kt`, `Selected.kt` | None upstream yet |
 | TV logo and setup mark (PNGs) | `androidTvApp/src/androidMain/res/drawable/silo_mark.png`, `silo_wordmark.png` | Upstream ships vectors with the same names. The sync script drops the vectors. |
 | BK app label and TV manifest | `androidTvApp/src/androidMain/AndroidManifest.xml` (`bk_app_name`) | Keep BK's label, keep upstream's `largeHeap` |
@@ -18,7 +19,6 @@ better one. Never drop a BK feature without testing its replacement.
 | Home announcement banner | TV `TvBkAnnouncementPill.kt`, placed in `TvMainShell.kt` after the offline pill; phone `BkPhoneAnnouncement.kt`, item in `HomeScreen.kt` | Upstream edits around the offline pill in `TvMainShell.kt` or the phone Home header item |
 | Support QR code (TV) and Get help (phone) | TV `TvBkSupportGroup.kt`, first item and entry focus of `TvDiagnosticsSettingsPane.kt` (Silo's two `firstFocusRequester` rows set to null); phone `SettingsScreen.kt` About row | Upstream changes to the Diagnostics pane or its first-focus rows |
 | TV Settings footer: crown and "BingeKings" in the accent colour (no version; the version lives in Server › About) | `TvBkRailFooter.kt`, called from `SettingsRail` in `TvSettingsScreen.kt` (Silo's footer is "Silo <version>") | Upstream edits to that footer |
-| Live AI subtitles follow subtitle appearance and SDR/HDR/DV brightness | `TvLiveSubtitleOverlay.kt` (`LiveSubtitleLook`), its call in `TvPlayerScreen.kt` | Upstream changes to `SubtitleAppearance` or `SubtitleBrightness` |
 | What's new after an update | `BkConfig.whatsNewToShow`; TV `TvBkWhatsNew.kt`, called in `TvMainShell.kt` beside the announcement; phone `BkPhoneWhatsNew.kt`, called in `HomeScreen.kt`; notes under `whats_new` in `bk-config.json` | None upstream yet |
 | Recent searches | `android-shared/.../common/ui/BkRecentSearches.kt`; TV `TvBkRecentSearches.kt`, wired in `TvSearchScreen.kt` (idle empty state, `recordReturn`, `submitQuery`, content focus); phone `BkRecentSearchesRow.kt`, wired in `SearchScreen.kt` | Any upstream recent-search or search-history feature. Silora has one. |
 

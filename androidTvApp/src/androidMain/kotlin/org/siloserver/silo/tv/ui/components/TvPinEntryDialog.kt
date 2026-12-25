@@ -60,6 +60,7 @@ import org.siloserver.silo.tv.ui.focus.tvControlSemantics
 import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.LeftToRight
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 
 private const val PIN_LENGTH = 4
@@ -127,7 +128,10 @@ fun TvPinEntryDialog(
                         .padding(top = 11.dp)
                         .semantics { contentDescription = enterPinFor },
                 )
-                PinDots(pinLength = pin.length, error = latestError != null && pin.isEmpty(), modifier = Modifier.padding(top = 17.dp))
+                // A PIN reads left to right in every language, and so does its keypad.
+                LeftToRight {
+                    PinDots(pinLength = pin.length, error = latestError != null && pin.isEmpty(), modifier = Modifier.padding(top = 17.dp))
+                }
                 Box(Modifier.padding(top = 9.dp).height(17.dp), contentAlignment = Alignment.Center) {
                     when {
                         latestError != null -> Text(latestError, fontSize = 14.sp, color = MarqueeColors.Error)
@@ -136,18 +140,20 @@ fun TvPinEntryDialog(
                     }
                 }
                 Spacer(modifier = Modifier.height(15.dp))
-                PinKeypad(
-                    fiveFocusRequester = fiveFocusRequester,
-                    enabled = !isVerifying,
-                    onDigitPressed = { digit ->
-                        if (pin.length < PIN_LENGTH && !isVerifying) {
-                            val next = pin + digit
-                            pin = next
-                            if (next.length == PIN_LENGTH) onPinEntered(next)
-                        }
-                    },
-                    onBackspacePressed = { if (pin.isNotEmpty() && !isVerifying) pin = pin.dropLast(1) },
-                )
+                LeftToRight {
+                    PinKeypad(
+                        fiveFocusRequester = fiveFocusRequester,
+                        enabled = !isVerifying,
+                        onDigitPressed = { digit ->
+                            if (pin.length < PIN_LENGTH && !isVerifying) {
+                                val next = pin + digit
+                                pin = next
+                                if (next.length == PIN_LENGTH) onPinEntered(next)
+                            }
+                        },
+                        onBackspacePressed = { if (pin.isNotEmpty() && !isVerifying) pin = pin.dropLast(1) },
+                    )
+                }
                 // Not disabled while the PIN is checked: on TV a disabled
                 // control loses focus. The view model drops a late answer.
                 TvMarqueeButton(

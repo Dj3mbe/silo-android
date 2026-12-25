@@ -24,7 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Favorite
@@ -52,10 +52,12 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Icon
@@ -72,6 +74,7 @@ import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import org.siloserver.silo.tv.ui.theme.inLayout
 
 internal val CascadeLibraryColumnWidth = 230.dp
 internal val CascadeFlyoutWidth = 150.dp
@@ -513,13 +516,14 @@ fun TvCascadeSelector(
 
 @Composable
 private fun CascadePanelFooter(isSingleLibrary: Boolean) {
-    CascadePanelFooter(
-        caption = if (isSingleLibrary) {
-            stringResource(CommonR.string.menu_cascade_hintSingle)
-        } else {
-            "Press opens · → sections"
-        },
-    )
+    val hint = if (isSingleLibrary) {
+        stringResource(CommonR.string.menu_cascade_hintSingle)
+    } else {
+        "Press opens · → sections"
+    }
+    // The sections open to the left in a mirrored layout, and text doesn't flip its arrows.
+    val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
+    CascadePanelFooter(caption = if (mirrored) hint.replace('→', '←') else hint)
 }
 
 /** Hairline + hint caption closing a Skyline panel; shared with the anchored selector menu. */
@@ -568,6 +572,7 @@ private fun CascadeLibraryRow(
     onMoveRight: () -> Boolean,
     onSelect: () -> Boolean,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     LaunchedEffect(isFocused) { onFocusChanged(isFocused) }
@@ -575,7 +580,7 @@ private fun CascadeLibraryRow(
     CascadeRowChrome(
         icon = type.icon,
         title = library.name,
-        trailingIcon = Icons.Filled.ChevronRight,
+        trailingIcon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
         isFocused = isFocused,
         isCurrent = isCurrent,
         interactionSource = interactionSource,
@@ -590,7 +595,7 @@ private fun CascadeLibraryRow(
         verticalPadding = CascadeRowPaddingVertical,
         cornerRadius = CascadeRowCornerRadius,
         onKey = { event ->
-            when (event.key) {
+            when (event.key.inLayout(layoutDirection)) {
                 // Commit on key-UP and consume BOTH phases of Center/Enter. The
                 // key-DOWN is swallowed (returns true) so the trailing key-UP that
                 // would otherwise reach the newly-focused content card after
@@ -619,6 +624,7 @@ private fun CascadeSectionRow(
     onMoveLeft: () -> Boolean,
     onSelect: () -> Boolean,
 ) {
+    val layoutDirection = LocalLayoutDirection.current
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     LaunchedEffect(isFocused) { onFocusChanged(isFocused) }
@@ -640,7 +646,7 @@ private fun CascadeSectionRow(
         verticalPadding = CascadeFlyoutRowPaddingVertical,
         cornerRadius = CascadeFlyoutRowCornerRadius,
         onKey = { event ->
-            when (event.key) {
+            when (event.key.inLayout(layoutDirection)) {
                 // Same commit-on-UP + consume-both contract as the library row so
                 // committing a section can't bleed the key-up into content.
                 Key.DirectionCenter, Key.Enter -> {
