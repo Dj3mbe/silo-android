@@ -1,6 +1,14 @@
 {
   "support_url": "https://discord.gg/pDKYwffvX3",
-  "announcement": null,
+  "announcement": {
+    "id": "xmas-2026",
+    "text": "Merry Christmas from BK",
+    "icon": "tree",
+    "from": "2026-12-25",
+    "to": "2026-12-25",
+    "seconds": 60,
+    "repeat": "once"
+  },
   "whats_new": {
     "BK Dec 10 v1": [
       "New Help page in Settings: scan the QR code with your phone to reach BK support on Discord.",
