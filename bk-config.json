@@ -96,6 +96,18 @@
       "For You cards can now be marked watched or added to Favorites and Watchlist",
       "Home shows an episode's length as well as the time left",
       "The Calendar remembers your filter after a restart, plus other small improvements"
+    ],
+    "BK Dec 26 v1": [
+      "Show two subtitles at once: pick a second track in the player's Subtitles menu",
+      "Rate movies and series right from their page",
+      "Pin a collection to Home or to a library page",
+      "Home Sections in Settings: add, delete, move and reset your Home rows",
+      "Subtitles now show italics, bold and the colours that tell speakers apart",
+      "AI subtitles follow your subtitle delay, and stop when you pick another track",
+      "The Skip Credits setting now skips credits",
+      "Back returns to the title you opened in Watchlist, Favorites and collections",
+      "\"Who's watching?\" starts on the profile used last",
+      "If seasons or episodes don't load, you can press Retry, plus other small improvements"
     ]
   }
 }
