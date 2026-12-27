@@ -108,6 +108,15 @@
       "Back returns to the title you opened in Watchlist, Favorites and collections",
       "\"Who's watching?\" starts on the profile used last",
       "If seasons or episodes don't load, you can press Retry, plus other small improvements"
+    ],
+    "BK Dec 27 v1": [
+      "Search has a new look, with a glow that matches your theme colour",
+      "Fixed TrueHD sound dropping out when a film starts or when you skip quickly",
+      "Playback speed now goes from 0.5x to 3x",
+      "Smoother Home screen, and the app is better optimised after installing or updating",
+      "Gray lettering in HDR picture subtitles is white again",
+      "A collection opened from a row now has Shuffle",
+      "Pressing Up past For You on Home now keeps you on the posters, plus other small improvements"
     ]
   }
 }
