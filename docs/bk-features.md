@@ -21,6 +21,9 @@ better one. Never drop a BK feature without testing its replacement.
 | TV Settings footer: crown and "BingeKings" in the accent colour (no version; the version lives in Server › About) | `TvBkRailFooter.kt`, called from `SettingsRail` in `TvSettingsScreen.kt` (Silo's footer is "Silo <version>") | Upstream edits to that footer |
 | What's new after an update | `BkConfig.whatsNewToShow`; TV `TvBkWhatsNew.kt`, called in `TvMainShell.kt` beside the announcement; phone `BkPhoneWhatsNew.kt`, called in `HomeScreen.kt`; notes under `whats_new` in `bk-config.json` | None upstream yet |
 | Recent searches | `android-shared/.../common/ui/BkRecentSearches.kt`; TV `TvBkRecentSearches.kt`, wired in `TvSearchScreen.kt` (idle empty state, `recordReturn`, `submitQuery`, content focus); phone `BkRecentSearchesRow.kt`, wired in `SearchScreen.kt` | Any upstream recent-search or search-history feature. Silora has one. |
+| TV search: Request chip, People chip and the filter status line | `TvSearchScreen.kt` (`requestsOnly`, `showPeople`, `libraryItems`, `libraryPeople`, `searchFilterStatus`), `hideEmptyState` in `TvCatalogGrid.kt`; strings `search_requestsOnlyChip`, `search_filterOnly*`, `search_filterStatus` | Any upstream request-only or people filter in search |
+| TV voice search: spoken text in the field, status messages, pulsing mic | `TvVoiceSearch.kt`, `LegacyTvVoiceSearch.kt`, `TvListeningPulse.kt`; field, mic and `voiceStatus` in `TvSearchScreen.kt` | Upstream changes to the voice search controller or mic button |
+| TV search in the theme accent: background glow, field outline, spinner | `theatreGlassCanvas(FocusAccent)` in `TvSearchScreen.kt`; the `accentColor` parameter in `TheatreGlassTokens.kt` (default is Silo's blue, used by Settings) | Upstream changes to `theatreGlassCanvas` |
 
 ## Release routine
 

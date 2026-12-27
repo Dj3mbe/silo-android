@@ -108,9 +108,8 @@ fun profileAmbientAccentColor(seed: String?): Color {
     return PROFILE_AMBIENT_PALETTE[index]
 }
 
-/** All Settings pages use the Silo blue glow, regardless of the active profile. */
-fun Modifier.theatreGlassCanvas(): Modifier = drawBehind {
-    val accentColor = MarqueeColors.BrandBlue
+/** All Settings pages use the Silo blue glow, regardless of the active profile; BK passes its own accent on TV search. */
+fun Modifier.theatreGlassCanvas(accentColor: Color = MarqueeColors.BrandBlue): Modifier = drawBehind {
     val washAlpha = 0.18f
     drawRect(color = TheatreGlassColors.Canvas)
     val radius = (size.maxDimension * 0.72f).coerceAtLeast(1f)
