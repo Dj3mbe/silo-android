@@ -42,3 +42,4 @@ the update then installs with no note.
 | Known fix, not added: screensaver closing playback between episodes | DavyFlix `fff64d64a` holds FLAG_KEEP_SCREEN_ON through short gaps in `isPlaying` (60 s), so the screensaver can't start at an episode change and stop playback via ON_STOP | Add if a user reports the screensaver ending a show mid-binge |
 | Option menus up to 380 dp tall, so More Actions shows its last row whole | `TvOptionDialog.kt` (list `heightIn`) | Upstream changes to that height |
 | Home header shows time left ("23m left") when partway through | `TvBkTimeLeft.kt`, appended in `TvMarqueeContent.from` (`TvFocusMarqueeModel.kt`) | Upstream adding time left or progress to the header facts |
+| Phone player: left-edge swipe sets brightness (test) | Silo draft #1439, merged as is: `PlayerGestureHandler.kt`, `PlayerOverlay.kt`, `PlayerScreen.kt` | Retire this row when Silo merges #1439; remove it if Silo closes it and BK doesn't keep it |
