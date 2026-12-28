@@ -117,6 +117,14 @@
       "Gray lettering in HDR picture subtitles is white again",
       "A collection opened from a row now has Shuffle",
       "Pressing Up past For You on Home now keeps you on the posters, plus other small improvements"
+    ],
+    "BK Dec 28 v2": [
+      "Subtitles now stay on if the player has to recover during a video",
+      "Silo Direct rides out a slow connection better before switching",
+      "Fixed an audio problem in some MKV files with ALAC sound",
+      "Improved playback of some Dolby Vision recordings",
+      "Phone: swipe up or down on the left side of the video to change brightness",
+      "Phone: the TV remote shows the series poster, and connects better with a VPN on"
     ]
   }
 }
