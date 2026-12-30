@@ -125,6 +125,16 @@
       "Improved playback of some Dolby Vision recordings",
       "Phone: swipe up or down on the left side of the video to change brightness",
       "Phone: the TV remote shows the series poster, and connects better with a VPN on"
+    ],
+    "BK Dec 30 v1": [
+      "Home is faster and smoother as you move between titles and rows",
+      "Less stutter when artwork loads after a pause",
+      "Home moves up one row at a time and returns to the card you left",
+      "The big picture and details on Home are ready sooner as you move",
+      "Sign-in now says Username or email, and Next on the keyboard goes to the password",
+      "Requests now show the right step, such as queued instead of downloading",
+      "The sleep timer no longer shows a time ticked when it's off",
+      "Phone: Sign in a TV or device now has a back arrow, plus other small improvements"
     ]
   }
 }
