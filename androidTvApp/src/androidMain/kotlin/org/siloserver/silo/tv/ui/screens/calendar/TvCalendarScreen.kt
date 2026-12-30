@@ -490,7 +490,7 @@ fun TvCalendarScreen(
                 .onFocusChanged { if (!it.hasFocus) calendarFilterHasFocus = false },
         ) {
             TvRootHeroBackdrop(
-                content = null,
+                content = { null },
                 emptyWashColor = Color(0xFF14365A),
                 modifier = Modifier.fillMaxSize(),
             )
