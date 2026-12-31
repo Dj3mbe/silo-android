@@ -135,6 +135,16 @@
       "Requests now show the right step, such as queued instead of downloading",
       "The sleep timer no longer shows a time ticked when it's off",
       "Phone: Sign in a TV or device now has a back arrow, plus other small improvements"
+    ],
+    "BK Dec 31 v1": [
+      "Search results no longer slide under the top bar",
+      "Actor pages open at the top, with the photo and name in view",
+      "Playback keeps going when you switch between headphones and speakers",
+      "More Actions on a movie or show uses the full height of the screen",
+      "Upcoming and missing episodes keep the show's background picture",
+      "Calendar follows your device when its time zone changes",
+      "A watched mark goes back to how it was if the change didn't save",
+      "Pop-up boxes now dim the whole screen, plus other small improvements"
     ]
   }
 }
