@@ -36,6 +36,7 @@ import android.util.Log
 import org.siloserver.silo.common.player.SubDiag
 import org.siloserver.silo.common.player.subtitlesForVideoMediaMount
 import org.siloserver.silo.common.player.canSwitchSubtitleInPlace
+import org.siloserver.silo.common.player.video.placeIn
 import org.siloserver.silo.common.player.withInPlaceAdoption
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -967,6 +968,12 @@ data class TvPlayerLaunchArgs(
     val episodeSelectionHandoff: EpisodeSelectionHandoff? = null,
     /** The running shuffle this item is a pick of; picks play from the beginning. */
     val shuffleId: String? = null,
+    /**
+     * Live TV: this player plays one program of a channel. The start is the
+     * channel's position, nothing is written to the library,
+     * and no seek passes the channel's position.
+     */
+    val channel: org.siloserver.silo.common.player.video.ChannelPlaybackContext? = null,
     val remotePlayback: org.siloserver.silo.network.apiv2.RemoteStart? = null,
 )
 
@@ -1185,6 +1192,69 @@ class TvPlayerViewModel(
 
     // Blank means solo, exactly as the screen treats it.
     private val roomId: String? = launchArgs.roomId?.takeIf { it.isNotBlank() }
+
+    // ---- Live TV channel playback ---------------------------------------------
+    private val channel = launchArgs.channel
+
+    /** This player plays a Live TV channel: no library affordance applies and nothing is written. */
+    val isChannelPlayback: Boolean get() = channel != null
+
+    private val _channelEnded = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
+    )
+
+    /** The channel's file played to its end; the channel decides what follows. */
+    val channelEnded: kotlinx.coroutines.flow.SharedFlow<Unit> = _channelEnded
+
+    private val _channelBroke = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(
+        extraBufferCapacity = 1,
+        onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST,
+    )
+
+    /**
+     * The channel's stream ended short of its file. The channel treats it as
+     * a play that failed and starts again from where the channel is by then.
+     */
+    val channelBroke: kotlinx.coroutines.flow.SharedFlow<Unit> = _channelBroke
+
+    /** A replan the server refused: whether the channel may try the same start again. */
+    private fun noteChannelTerminal(terminal: VideoSessionStartV3.Terminal) {
+        channelFailureTransient = org.siloserver.silo.common.player.video.channelStartFailureIsTransient(
+            terminal.reason,
+            terminal.retryable,
+            diagnosticsCode = null,
+        )
+    }
+
+    /** False on a channel: nothing this player does may change the library ([playbackWritesLibraryState]). */
+    private val writesLibraryState: Boolean
+        get() = org.siloserver.silo.common.player.video.playbackWritesLibraryState(channel)
+
+    /**
+     * Whether the start that just failed may work if tried again in a moment
+     * (a server error, an unreachable server). False for a refusal, which
+     * fails the same way until the schedule moves on.
+     */
+    @Volatile
+    var channelFailureTransient: Boolean = true
+        private set
+
+    /** The channel's position in the file, the furthest any seek may go; null for library playback. */
+    private fun channelLiveSeconds(): Double? = channel?.livePositionSeconds()
+
+    /** [targetSeconds] kept at or before the channel's position; unchanged for library playback. */
+    private fun clampToChannel(targetSeconds: Double): Double {
+        val live = channelLiveSeconds() ?: return targetSeconds
+        return org.siloserver.silo.livetv.clampSeekToLive(targetSeconds, live) ?: targetSeconds
+    }
+
+    /** Back to where the channel is now, playing. */
+    fun goToLive() {
+        val live = channelLiveSeconds() ?: return
+        seekImmediate(live)
+        setPausedByViewer(false)
+    }
     private val resumePositionOverride: Double? = launchArgs.resumePositionOverride
     // The handoff belongs to one cross-screen transition. A recoverable start
     // leases it until Ready publication; replacement/exit invalidates it.
@@ -1713,6 +1783,23 @@ class TvPlayerViewModel(
         ),
     )
 
+    init {
+        // Seeks that never pass through this view model (a media session
+        // controller) are held to the channel's position too.
+        channel?.let { context ->
+            org.siloserver.silo.common.player.LiveSeekLimit.claim(this) {
+                val live = context.livePositionSeconds()
+                val timeline = _uiState.value.playbackPlan?.timeline
+                val player = if (timeline != null) timeline.playerPositionForSource(live) else live
+                player?.takeIf { it.isFinite() }?.let { (it * 1_000.0).toLong() }
+            }
+            // Whatever changes the version, a replan or going back from one, the channel's position goes with it.
+            viewModelScope.launch {
+                _uiState.map { it.mediaFileId }.distinctUntilChanged().collect { id -> id?.let(context::play) }
+            }
+        }
+    }
+
     /** Silo Direct's plan actions for the session this screen plays (contract v1 step 8). */
     private val directRecovery = object : org.siloserver.silo.common.player.DirectRecoveryTarget {
         override suspend fun recoverForDirect(sessionId: String): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
@@ -2069,6 +2156,8 @@ class TvPlayerViewModel(
                 // testing the index for non-null marked the server default as
                 // the viewer's choice after any successful subtitle change.
                 if (committed.audioPreferenceSpecified) onAudioSelectionCommitted()
+                // A channel play leaves the library title's remembered tracks alone.
+                if (!writesLibraryState) return true
                 sendCommittedSeriesWrites(committed)
                 val writeScope = context.writeScope ?: return false
                 return userItemStatePort.recordTrackSelection(
@@ -2562,7 +2651,9 @@ class TvPlayerViewModel(
     /** Cue revisions of the last subtitle mount, until Media3 selects its subtitle track. */
     private var mountedSubtitleCueRevisions: Map<String, Int> = emptyMap()
 
-    fun requestSubtitleSync(key: String) = subtitleSync.requestSync(key)
+    fun requestSubtitleSync(key: String) {
+        if (writesLibraryState) subtitleSync.requestSync(key)
+    }
 
     // Seek-bar thumbnails for the streamed file; the scrubber and the
     // hold-seek chip stay text-only while this is null.
@@ -2577,11 +2668,13 @@ class TvPlayerViewModel(
         trickplay?.show(seconds)
     }
 
+    fun resetSubtitleTiming(key: String) {
+        if (writesLibraryState) subtitleSync.resetTiming(key)
+    }
+
     /** A chapter card's still, from the same sheets as the scrub; null without previews. */
     suspend fun chapterThumbnail(seconds: Double): androidx.compose.ui.graphics.ImageBitmap? =
         trickplay?.thumbnailAt(seconds)
-
-    fun resetSubtitleTiming(key: String) = subtitleSync.resetTiming(key)
 
     /**
      * The player mounted subtitles built from a state carrying [revisions].
@@ -3107,9 +3200,9 @@ class TvPlayerViewModel(
             ?: return TvSubtitleAdoptionResult.Superseded
         // A Watch Party plays exactly the room's file; never adopt another.
         if (roomContext?.fileId?.let { it != fileId } == true) return TvSubtitleAdoptionResult.Superseded
-        val version = before.fileVersions.firstOrNull { it.fileId == fileId }
+        val version = before.fileVersions.firstOrNull { it.fileId == fileId } ?: channel?.version(fileId)
         val remountPosition = ready.plan.timeline.replanMountPositionForSource(
-            adoption.requestedSourcePositionSeconds,
+            channel.placeIn(fileId, adoption.requestedSourcePositionSeconds),
         )
         val adopted = sessionLifecycle.adoptActiveSessionIfCurrent(
             replanOf = lastAdoptedSessionId ?: before.sessionId,
@@ -3122,6 +3215,7 @@ class TvPlayerViewModel(
                 qualityPreference = adoption.committed.qualityPreference,
                 startPosition = remountPosition.sourcePositionSeconds,
                 clientPlaybackContext = ready.clientPlaybackContext,
+                writesProgress = writesLibraryState,
             ),
             session = ready.session,
             deferPublication = true,
@@ -3199,6 +3293,7 @@ class TvPlayerViewModel(
                 authorizedMediaOriginSessionId = ready.plan.authorizedMediaOriginSessionId,
                 selectedFileId = fileId,
                 mediaFileId = fileId,
+                fileVersions = if (isChannelPlayback) listOfNotNull(version) else state.fileVersions,
                 selectedFileResolution = version?.resolution
                     ?: ready.plan.effectiveRecipe.height?.let { "${it}p" },
                 videoQualities = authoritativePlaybackQualityOptions(
@@ -3213,7 +3308,7 @@ class TvPlayerViewModel(
                 duration = duration,
                 serverDuration = duration,
                 subtitleUrls = subtitleUrls,
-                chapters = version?.chapters.orEmpty(),
+                chapters = if (isChannelPlayback) emptyList() else version?.chapters.orEmpty(),
                 startPosition = remountPosition.playerPositionSeconds,
                 position = remountPosition.sourcePositionSeconds,
             )
@@ -3619,6 +3714,7 @@ class TvPlayerViewModel(
                         recoveryStartParams = recoveryStartParams,
                         room = requestRoom,
                         versionChosen = versionChosen,
+                        channel = channel,
                         playIntent = playIntent,
                     )
                 // Adopted only when this load publishes: a superseded one must
@@ -4019,6 +4115,11 @@ class TvPlayerViewModel(
                             episodeSelectionHandoffLease,
                         )
                         val refusalReason = result.terminalReason?.takeIf { it.isNotBlank() }
+                        channelFailureTransient = org.siloserver.silo.common.player.video.channelStartFailureIsTransient(
+                            refusalReason,
+                            result.retryable,
+                            result.diagnosticsCode,
+                        )
                         if (requestRoom != null && refusalReason != null) {
                             // The room decides whether everyone moves to
                             // another source; the error shows only if not.
@@ -4047,6 +4148,7 @@ class TvPlayerViewModel(
                         episodeSelectionHandoffSlot.retainForRetry(
                             episodeSelectionHandoffLease,
                         )
+                        channelFailureTransient = true
                         if (preserveCurrentPlaybackOnFailure) {
                             failReplacementLoad(SERVER_UNREACHABLE_MESSAGE)
                         } else if (!returnToNextUp(SERVER_UNREACHABLE_MESSAGE)) {
@@ -4411,14 +4513,14 @@ class TvPlayerViewModel(
             when (result) {
                 is ApiResult.Success -> when (val decision = result.data) {
                     is VideoSessionStartV3.Ready -> {
-                        val remountPosition = decision.plan.timeline
-                            .replanMountPositionForSource(state.position)
                         val effectiveFileId = decision.session.mediaFileId.takeIf { it > 0 }
                             ?: decision.plan.effectiveMediaFileId
                             ?: fileId
+                        val remountPosition = decision.plan.timeline
+                            .replanMountPositionForSource(channel.placeIn(effectiveFileId, state.position))
                         val effectiveVersion = state.fileVersions.firstOrNull {
                             it.fileId == effectiveFileId
-                        }
+                        } ?: channel?.version(effectiveFileId)
                         val effectiveResolution = effectiveVersion?.resolution
                             ?: decision.plan.effectiveRecipe.height?.let { "${it}p" }
                         val effectiveSubtitleUrls = enrichAuthoritativePlaybackSubtitleChoices(
@@ -4471,6 +4573,7 @@ class TvPlayerViewModel(
                                         ?: preferredQuality,
                                     startPosition = decision.session.position,
                                     clientPlaybackContext = decision.clientPlaybackContext,
+                                    writesProgress = writesLibraryState,
                                 ),
                                 session = decision.session,
                                 isCurrent = {
@@ -4502,6 +4605,13 @@ class TvPlayerViewModel(
                         val previousFileId = _uiState.value.mediaFileId
                         // The lines belong to the file they were made for.
                         if (effectiveFileId != previousFileId && forgetAiJob()) setPausedWithoutViewerAction(false)
+                        if (channel != null && effectiveFileId != previousFileId) {
+                            // A seek held for this mount is to a moment of the version before it.
+                            pendingNativeSeekAfterMount = pendingNativeSeekAfterMount?.let { channel.placeIn(effectiveFileId, it) }
+                            activeSeekTargetSec = activeSeekTargetSec?.let { channel.placeIn(effectiveFileId, it) }
+                            cancelPendingQuickSkip()
+                            seekPresentationGuard.cancel()
+                        }
                         _uiState.update {
                             it.copy(
                                 error = null,
@@ -4515,6 +4625,7 @@ class TvPlayerViewModel(
                                 authorizedMediaOriginSessionId = decision.plan.authorizedMediaOriginSessionId,
                                 selectedFileId = effectiveFileId,
                                 mediaFileId = effectiveFileId,
+                                fileVersions = if (isChannelPlayback) listOfNotNull(effectiveVersion) else it.fileVersions,
                                 selectedFileResolution = effectiveResolution,
                                 videoQualities = authoritativePlaybackQualityOptions(
                                     available = decision.plan.availableQualities,
@@ -4530,7 +4641,7 @@ class TvPlayerViewModel(
                                 subtitleUrls = effectiveSubtitleUrls,
                                 committedSubtitleIdentity = returnedSubtitleIdentity,
                                 localSubtitleMountIdentity = null,
-                                chapters = effectiveVersion?.chapters.orEmpty().ifEmpty {
+                                chapters = if (isChannelPlayback) emptyList() else effectiveVersion?.chapters.orEmpty().ifEmpty {
                                     if (effectiveFileId == fileId) state.chapters else emptyList()
                                 },
                                 startPosition = remountPosition.playerPositionSeconds,
@@ -4580,6 +4691,7 @@ class TvPlayerViewModel(
                             return@launch
                         }
                         lastAdoptedSessionId = null
+                        noteChannelTerminal(decision)
                         if (returnToNextUp(terminalMessage, terminalMessageRes)) return@launch
                         val refusalContext = roomContext
                         _uiState.update {
@@ -5313,6 +5425,7 @@ class TvPlayerViewModel(
     }
 
     private fun persistDesiredAudio(catalogOrdinal: Int) {
+        if (!writesLibraryState) return
         val state = _uiState.value
         viewModelScope.launch {
             val context = subtitlePlaybackContext(state)
@@ -5518,7 +5631,9 @@ class TvPlayerViewModel(
             deltaMs = (deltaSeconds * 1_000.0).toLong(),
             enginePositionMs = (state.position * 1_000.0).toLong().coerceAtLeast(0L),
             bounds = SeekBoundsMs(
-                endPositionMs = state.duration.takeIf { it > 0.0 }
+                // A channel's skips stop at the channel's position.
+                endPositionMs = listOfNotNull(state.duration.takeIf { it > 0.0 }, channelLiveSeconds())
+                    .minOrNull()
                     ?.let { (it * 1_000.0).toLong() },
             ),
             nowElapsedRealtimeMs = nowMs,
@@ -5564,6 +5679,9 @@ class TvPlayerViewModel(
             .takeIf { it.isFinite() }
             ?.coerceAtLeast(0.0)
             ?.let { value -> if (state.duration > 0.0) value.coerceAtMost(state.duration) else value }
+            // Every seek comes through here or through a quick skip: the
+            // scrubber, remote and session-control seeks, Go to live.
+            ?.let(::clampToChannel)
             ?: return
         val nowMs = SystemClock.elapsedRealtime()
         activeSeekId = ++seekSequence
@@ -5596,7 +5714,9 @@ class TvPlayerViewModel(
      * extent from [mountedSeekableSourceRange]) and a protocol-V3 server
      * reanchor. A missing plan timeline falls through to a raw player seek.
      */
-    private fun executeSeekTarget(targetSourceSec: Double) {
+    private fun executeSeekTarget(requestedSourceSec: Double) {
+        // The channel moved on while a quick skip waited to commit: clamp again.
+        val targetSourceSec = clampToChannel(requestedSourceSec)
         // The newest seek replaces one still held for a mount.
         pendingNativeSeekAfterMount = null
         // A room moves its members itself once a new stream is mounted.
@@ -5924,6 +6044,7 @@ class TvPlayerViewModel(
                         requestedSourcePosition = targetSourceSec,
                     )
                     is VideoSessionStartV3.Terminal -> {
+                        noteChannelTerminal(decision)
                         Log.w(TAG, "Seek recovery ended: ${decision.reason}: ${decision.message}")
                         handleSeekRecoveryFailure(request, SEEK_FAILED_MESSAGE)
                     }
@@ -6024,6 +6145,7 @@ class TvPlayerViewModel(
                     qualityPreference = committedQualityPreference,
                     startPosition = mount.sourcePositionSeconds,
                     clientPlaybackContext = decision.clientPlaybackContext,
+                    writesProgress = writesLibraryState,
                 ),
                 session = session,
                 isCurrent = isCurrent,
@@ -6473,6 +6595,7 @@ class TvPlayerViewModel(
      * Naming the file makes the server fill that version's on-demand markers.
      */
     fun reconcileMarkers(expectedSessionId: String) {
+        if (isChannelPlayback) return
         val state = _uiState.value
         val fileId = state.mediaFileId ?: return
         if (state.sessionId != expectedSessionId) return
@@ -6524,6 +6647,7 @@ class TvPlayerViewModel(
         preview: TimeRange?,
         markerSegments: List<MarkerSegment>?,
     ) {
+        if (isChannelPlayback) return
         markerReconciliationFence.invalidate()
         _uiState.update {
             it.copy(intro = intro, credits = credits, recap = recap, preview = preview, markerSegments = markerSegments)
@@ -6547,6 +6671,8 @@ class TvPlayerViewModel(
      * the room decides what plays.
      */
     private fun loadOnDeckItems() {
+        // Up Next and On Deck belong to a library title.
+        if (channel != null) return
         val run = ++onDeckGeneration
         val repository = sectionRepository ?: return
         val state = _uiState.value
@@ -6578,6 +6704,7 @@ class TvPlayerViewModel(
     }
 
     private fun resolveNextEpisode() {
+        if (channel != null) return
         // The room owns what plays next; nothing here may offer it.
         if (roomId != null) return
         if (shufflePlayback != null) {
@@ -6695,6 +6822,24 @@ class TvPlayerViewModel(
                 stopDamagedVideo(servicePlayer)
                 return
             }
+        }
+        if (channel != null) {
+            // A channel has no Up Next: its schedule brings the next program.
+            val state = _uiState.value
+            when (
+                org.siloserver.silo.common.player.video.channelStop(
+                    videoEnded = videoEnded,
+                    awaitingFirstFrame = state.awaitingFirstFrame,
+                    hasError = state.error != null,
+                    positionSeconds = state.position,
+                    durationSeconds = state.duration,
+                )
+            ) {
+                org.siloserver.silo.common.player.video.ChannelStop.Ended -> _channelEnded.tryEmit(Unit)
+                org.siloserver.silo.common.player.video.ChannelStop.Broke -> _channelBroke.tryEmit(Unit)
+                org.siloserver.silo.common.player.video.ChannelStop.Ignored -> Unit
+            }
+            return
         }
         if (nextUpTransitionGate.isActive) return
         if (videoEnded) {
@@ -7274,7 +7419,8 @@ class TvPlayerViewModel(
         // Only a sequenced session's exit has anything to do: clear the older local
         // samples the server's answer supersedes (#842). Streams write no position.
         val serverTrackedAtMs = playbackSessionManager.serverTrackedExitTime(expectedSessionId, outgoingRoom)
-        if (serverTrackedAtMs != null && scope != null && contentId.isNotBlank() && fileId != null) {
+        // A channel play never touches where the title resumes.
+        if (writesLibraryState && serverTrackedAtMs != null && scope != null && contentId.isNotBlank() && fileId != null) {
             finalPlaybackPositionWriter.submit(
                 FinalPlaybackPosition(
                     scope = scope,
@@ -7928,6 +8074,8 @@ class TvPlayerViewModel(
      * nothing to commit and is saved at once.
      */
     private fun rememberSeriesSubtitleChoice(identity: SubtitleIdentity) {
+        // A pick made on a channel is for that play, not for the title in the library.
+        if (!writesLibraryState) return
         val state = _uiState.value
         // Counted as this episode's pick (handed to Next Up) and saved only
         // once the change commits: a pick that fails to replan or mount is
@@ -7956,6 +8104,7 @@ class TvPlayerViewModel(
      * fallbacks never come through here.
      */
     private fun rememberSeriesAudioChoice(state: UiState, catalogOrdinal: Int) {
+        if (!writesLibraryState) return
         val write = StagedAudioWrite(
             contentId = state.contentId,
             key = trackChoiceKey(state),
@@ -8683,6 +8832,8 @@ class TvPlayerViewModel(
     private var subtitleSearchedThisSession = false
 
     fun searchSubtitles() {
+        // A downloaded subtitle is added to the library file for every later play.
+        if (!writesLibraryState) return
         val mediaFileId = _uiState.value.mediaFileId ?: return
         // ownedBy here and in the checks below covers the moment between a
         // file change and the collector in init clearing the old state.
@@ -8726,6 +8877,7 @@ class TvPlayerViewModel(
     private var subtitleDownloadGeneration = 0L
 
     fun downloadSubtitle(result: SubtitleResult) {
+        if (!writesLibraryState) return
         val mediaFileId = _uiState.value.mediaFileId ?: return
         val sessionId = _uiState.value.sessionId
         // A result found for another file must never be stored on this one,
@@ -9004,6 +9156,8 @@ class TvPlayerViewModel(
         sourceLanguage: String?,
         targetLanguage: String,
     ) {
+        // A generated subtitle is added to the library file.
+        if (!writesLibraryState) return
         val state = _uiState.value
         val generation = contentLoadGeneration
         val mediaFileId = state.mediaFileId ?: return
@@ -9167,9 +9321,9 @@ class TvPlayerViewModel(
 
     // ---- Settings setters (forward to per-profile DataStore) -------------------
     fun onSetPlaybackSpeed(value: Double) {
-        // A Watch Party plays at 1x; its correction rate is never a user
-        // speed, and the saved preference stays untouched for solo playback.
+        // Neither a room nor a channel can change the viewer's library preference.
         if (roomId != null) return
+        if (isChannelPlayback) return
         viewModelScope.launch { playerSettingsStore.setPlaybackSpeed(value) }
     }
 
@@ -9373,7 +9527,8 @@ class TvPlayerViewModel(
         // Only a sequenced session's exit has anything to do: clear the older local
         // samples the server's answer supersedes (#842). Streams write no position.
         val serverTrackedAtMs = playbackSessionManager.serverTrackedExitTime(lastAdoptedSessionId ?: state.sessionId, roomContext)
-        if (serverTrackedAtMs != null && scope != null && contentId.isNotBlank() && fileId != null) {
+        // A channel play never touches where the title resumes.
+        if (writesLibraryState && serverTrackedAtMs != null && scope != null && contentId.isNotBlank() && fileId != null) {
             finalPlaybackPositionWriter.submit(
                 FinalPlaybackPosition(
                     scope = scope,
@@ -9445,11 +9600,13 @@ class TvPlayerViewModel(
         val subtitlePersistenceReservation =
             subtitleTransactions.reserveDurableFinalPersistence()
         val state = _uiState.value
-        // Recorded only while the launching identity is still current, so a
+        // What the title's page shows on return (where it was left, the
+        // subtitle it ended on) is the library's: a channel leaves none. It is
+        // recorded only while the launching identity is still current, so a
         // player left over from an earlier identity never replaces a newer return.
         val identityGeneration = launchIdentityGeneration
             ?.takeIf { it == identityTransitions?.generation?.value }
-        if (identityGeneration != null) {
+        if (writesLibraryState && identityGeneration != null) {
             TvDetailTrackSelectionSession.rememberPlaybackReturn(
                 identityGeneration = identityGeneration,
                 contentId = contentId,
@@ -9463,7 +9620,7 @@ class TvPlayerViewModel(
             )
         }
         state.seriesId?.takeIf {
-            it.isNotBlank() && contentId.isNotBlank() && identityGeneration != null
+            writesLibraryState && it.isNotBlank() && contentId.isNotBlank() && identityGeneration != null
         }?.let { seriesId ->
             // The series page lands on the episode on screen (auto-advance may
             // have moved past the one it launched), or on the next one once this
@@ -9706,6 +9863,7 @@ class TvPlayerViewModel(
             playerSeconds = servicePlayer?.currentPosition?.div(1000.0) ?: state.startPosition,
             sampleSeconds = sampleSeconds,
             durationSeconds = state.serverDuration,
+            channelLiveSeconds = channelLiveSeconds(),
         )
         if (start != null) {
             pendingApproachingEndVideoEnded = null
@@ -9970,6 +10128,7 @@ class TvPlayerViewModel(
     }
 
     override fun onCleared() {
+        org.siloserver.silo.common.player.LiveSeekLimit.release(this)
         playbackSessionManager.detachDirectRecoveryTarget(directRecovery)
         episodeSelectionHandoffSlot.invalidate()
         val subtitlePersistenceReservation =
@@ -10008,7 +10167,7 @@ class TvPlayerViewModel(
         // samples the server's answer supersedes (#842). Streams write no position.
         // A room's exit has queued it already, while the room context still told an unplayed preparation.
         val serverTrackedAtMs = if (roomExited) null else playbackSessionManager.serverTrackedExitTime(exitSessionId, roomContext)
-        if (serverTrackedAtMs != null && scope != null && cid != null && fid != null) {
+        if (writesLibraryState && serverTrackedAtMs != null && scope != null && cid != null && fid != null) {
             finalPlaybackPositionWriter.submit(
                 FinalPlaybackPosition(
                     scope = scope,

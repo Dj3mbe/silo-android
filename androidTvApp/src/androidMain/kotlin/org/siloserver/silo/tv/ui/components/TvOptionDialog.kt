@@ -37,6 +37,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -91,6 +92,8 @@ fun TvOptionDialog(
      * Off by default, so every other dialog is unchanged.
      */
     swallowOpeningRelease: Boolean = false,
+    /** BK: Silo's default is 300.dp, which cuts the last row of longer menus. */
+    maxListHeight: Dp = 380.dp,
 ) {
     var awaitingOpeningPressRelease by remember { mutableStateOf(swallowOpeningRelease) }
     val firstRowFocus = remember { FocusRequester() }
@@ -167,8 +170,7 @@ fun TvOptionDialog(
                     state = listState,
                     modifier = Modifier
                         .fillMaxWidth()
-                        // BK: was 300.dp, which cut the last row of More Actions.
-                        .heightIn(max = 380.dp),
+                        .heightIn(max = maxListHeight),
                 ) {
                     items(
                         options,

@@ -39,6 +39,8 @@ val FocusedContent = DarkBackground
 val SelectedFill: Color get() = TvSelected.fill
 val SelectedStroke: Color get() = TvSelected.stroke
 val SelectedContent: Color get() = TvSelected.content
+// Live TV guide: the programme on now.
+val SelectedContainer = Color.White.copy(alpha = 0.12f)
 val SubtleSurface = Color.White.copy(alpha = 0.08f)
 val ElevatedSurface = DarkSurfaceElevated.copy(alpha = 0.80f)
 
