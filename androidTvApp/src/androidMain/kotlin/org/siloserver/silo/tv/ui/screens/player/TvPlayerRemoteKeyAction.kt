@@ -79,8 +79,8 @@ internal fun tvPlayerRemoteKeyAction(
         TvPlayerRemoteKeyAction.ConsumeOnly
     }
 
-    // Down brings up the controls, or moves focus into the transport row once
-    // they are up.
+    // Down shows the controls, or moves focus into the transport row once they
+    // are up.
     KeyEvent.KEYCODE_DPAD_DOWN ->
         when {
             action != KeyEvent.ACTION_DOWN -> null
