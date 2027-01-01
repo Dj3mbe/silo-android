@@ -120,6 +120,7 @@ import org.siloserver.silo.model.livetv.TvChannel
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.DarkOutline
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedContainer
@@ -488,7 +489,7 @@ private fun LoadingRow(focused: Boolean, channelWidth: Dp) {
         LivePlaceholder(Modifier.width(channelWidth).fillMaxHeight().padding(end = 6.dp))
         Box(Modifier.weight(1f).fillMaxHeight()) {
             LivePlaceholder(Modifier.fillMaxSize())
-            if (focused) Box(Modifier.fillMaxSize().border(2.dp, Color.White, RoundedCornerShape(8.dp)))
+            if (focused) Box(Modifier.fillMaxSize().border(2.dp, FocusAccent, RoundedCornerShape(8.dp)))
         }
     }
 }
@@ -509,6 +510,7 @@ private fun ChannelHeader(
             .padding(end = 6.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (focused) FocusedContainer else Color.Transparent)
+            .then(if (focused) Modifier.border(2.dp, FocusAccent, RoundedCornerShape(8.dp)) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = spoken
                 heading()
@@ -631,7 +633,7 @@ private fun RowScope.BlockStrip(
             },
         ) {
             LivePlaceholder(Modifier.fillMaxSize().padding(horizontal = 1.dp))
-            if (unreadFocus) Box(Modifier.fillMaxSize().border(2.dp, Color.White, RoundedCornerShape(8.dp)))
+            if (unreadFocus) Box(Modifier.fillMaxSize().border(2.dp, FocusAccent, RoundedCornerShape(8.dp)))
         }
         visible.forEach { index ->
             val block = blocks.getOrNull(index) ?: return@forEach
@@ -718,7 +720,15 @@ private fun GuideBlockCell(
                 },
             )
             // What is on now carries its channel's color.
-            .border(1.dp, if (onNow && !block.empty) LiveTvChannelColors.accent(channel).copy(alpha = 0.7f) else DarkOutline, shape)
+            .border(
+                if (focused) 2.dp else 1.dp,
+                when {
+                    focused -> FocusAccent
+                    onNow && !block.empty -> LiveTvChannelColors.accent(channel).copy(alpha = 0.7f)
+                    else -> DarkOutline
+                },
+                shape,
+            )
             .clearAndSetSemantics {
                 contentDescription = description
                 role = Role.Button

@@ -73,6 +73,7 @@ import org.siloserver.silo.common.livetv.cardsOnScreen
 import org.siloserver.silo.livetv.ListWindow
 import org.siloserver.silo.livetv.OnNowEntry
 import org.siloserver.silo.tv.ui.focus.requestTvContentInitialFocus
+import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
@@ -232,7 +233,7 @@ internal fun TvOnNowCard(
             pressedContentColor = FocusedContent,
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(3.dp, Color.White), shape = shape),
+            focusedBorder = Border(BorderStroke(3.dp, FocusAccent), shape = shape),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
         modifier = modifier
