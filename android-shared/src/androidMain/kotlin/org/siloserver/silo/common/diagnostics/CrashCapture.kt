@@ -313,23 +313,28 @@ class FileCrashMarkerWriter(
     }
 
     override fun write(thread: Thread, throwable: Throwable, runtime: CrashRuntimeSnapshot) {
-        val startedAt = nanoTime()
-        val occurredAt = nowMs()
-        val bytes = renderer.render(thread, throwable, runtime, occurredAt) { elapsed(startedAt) }
-        if (elapsed(startedAt)) return
         if (!(directory.mkdirs() || directory.isDirectory)) return
-        if (elapsed(startedAt)) return
-
+        val occurredAt = nowMs()
         val stem = "jvm-${occurredAt.coerceAtLeast(0)}-${thread.stableId().coerceAtLeast(0)}"
+        // BK: the error alone goes first, whatever it takes. A slow device ran out of time over the logs and kept nothing.
+        publish(stem, renderer.render(thread, throwable, runtime.errorOnly(), occurredAt))
+        val startedAt = nanoTime()
+        val full = renderer.render(thread, throwable, runtime, occurredAt) { elapsed(startedAt) }
+        if (!elapsed(startedAt)) publish(stem, full)
+    }
+
+    private fun CrashRuntimeSnapshot.errorOnly() =
+        copy(logBuffer = null, logLines = emptyList(), deviceSnapshotJson = null)
+
+    /** Replaces an earlier marker of the same name in one step. */
+    private fun publish(stem: String, bytes: ByteArray) {
         val temporary = directory.resolve(".$stem.tmp")
-        val published = directory.resolve("$stem.json")
         try {
             FileOutputStream(temporary, false).use { stream ->
                 stream.write(bytes)
                 stream.fd.sync()
             }
-            if (elapsed(startedAt)) return
-            atomicRename(temporary, published)
+            atomicRename(temporary, directory.resolve("$stem.json"))
             syncDirectory(directory)
         } finally {
             if (temporary.exists()) temporary.delete()
@@ -359,7 +364,7 @@ class FileCrashMarkerWriter(
     }
 
     private companion object {
-        const val DEFAULT_ELAPSED_BUDGET_NANOS = 150_000_000L
+        const val DEFAULT_ELAPSED_BUDGET_NANOS = 1_000_000_000L
     }
 }
 
