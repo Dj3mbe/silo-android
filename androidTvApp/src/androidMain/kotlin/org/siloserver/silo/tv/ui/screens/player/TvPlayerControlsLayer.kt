@@ -199,11 +199,8 @@ internal fun TvPlayerControlsLayer(
         onCancelScrub = { viewModel.cancelScrub() },
         focusRequest = focusRequest,
         onFocusLanded = { latestActions.focusLanded(it) },
-        onNextEpisode = if (viewModel.offersNextButton()) {
-            { viewModel.onUserRequestedNextUp() }
-        } else {
-            null
-        },
+        // BK: the row of next episodes does this.
+        onNextEpisode = null,
         picksAnother = state.nextEpisode?.isEpisode == false,
         titleReturnLabel = offered?.left?.let { stringResource(CommonR.string.player_returnToTitle, tvTitleReturnName(it, state)) },
         onReturnToTitle = { offered?.left?.let { latestActions.returnToTitle(it) } },

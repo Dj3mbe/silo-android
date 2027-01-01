@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -112,6 +113,8 @@ internal fun TvPlayerTransportCluster(
     picksAnother: Boolean = false,
     /** A channel on its way has nothing to pause yet. The button keeps its focus. */
     dimsPlayPause: Boolean = false,
+    /** BK: the menus stand at the far end of the row, which then needs a width. */
+    menusAtEnd: Boolean = false,
 ) {
     Row(
         modifier = modifier.height(TvPlayerMetrics.ButtonHeight),
@@ -158,6 +161,7 @@ internal fun TvPlayerTransportCluster(
                 )
             }
         }
+        if (menusAtEnd) Spacer(Modifier.weight(1f))
         menus.forEach { menu ->
             // Keyed, so a button that appears ahead of the focused one
             // does not take over its slot and its focus.

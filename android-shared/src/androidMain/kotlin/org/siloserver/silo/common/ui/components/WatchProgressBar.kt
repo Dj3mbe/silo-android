@@ -14,9 +14,11 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -24,6 +26,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import org.siloserver.silo.common.ui.BkRainbowBar
 import org.siloserver.silo.common.ui.LocalDescribedAsWhole
 
 /** Bar heights for the two apps' cards. */
@@ -81,13 +84,14 @@ fun BoxScope.WatchProgressBar(
                 }
                 val keyline = Stroke(width = 1.dp.toPx())
                 val hairline = Stroke(width = 0.5.dp.toPx())
+                val fill = BkRainbowBar.brush(size.width * clamped) ?: SolidColor(FillColor)
                 onDrawBehind {
                     // The bar is symmetric apart from the fill, so mirroring the
                     // whole drawing starts the fill at the right edge in RTL.
                     scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
                         drawTrackKeyline(trackPath, keyline)
                         drawRoundRect(color = TrackColor, cornerRadius = CornerRadius(radius))
-                        drawFill(size.width * clamped, hairline)
+                        drawFill(size.width * clamped, fill, hairline)
                     }
                 }
             },
@@ -118,9 +122,9 @@ private fun DrawScope.drawTrackKeyline(track: Path, keyline: Stroke) {
     }
 }
 
-private fun DrawScope.drawFill(width: Float, hairline: Stroke) {
+private fun DrawScope.drawFill(width: Float, fill: Brush, hairline: Stroke) {
     drawRoundRect(
-        color = FillColor,
+        brush = fill,
         size = Size(width, size.height),
         cornerRadius = CornerRadius(size.height / 2f),
     )

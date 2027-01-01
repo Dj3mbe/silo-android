@@ -907,7 +907,6 @@ fun TvPlayerScreen(
     val latestSegmentSkipState by rememberUpdatedState(visibleSegmentSkipState)
     // A skip pill takes the corner before Return to.
     val cornerReturn = returnPoint.takeUnless { visibleIntroSkipState.isVisible || visibleSegmentSkipState.isVisible }
-    val latestCornerOffered by rememberUpdatedState(cornerReturn != null)
     val latestSegmentKind by rememberUpdatedState(manualSkipTarget?.kind)
     // The intro, recap and credits skip pills and Next Up outrank the
     // buffering pill: it hides (its timer frozen) while any of them shows.
@@ -1937,7 +1936,10 @@ fun TvPlayerScreen(
                         KeyEvent.KEYCODE_DPAD_DOWN -> requestIdleOverlayFocus(TvIdleOverlayFocusTarget.RowBelow(target.down + 1))
                         KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
                             // Chapters run from left to right in every language.
-                            val overChapters = target.down == 0 && watchParty?.canSeek() != false && playerState.chapters.isNotEmpty()
+                            // BK: a show's next episodes stand above them.
+                            val chaptersAt = if (watchParty == null && playerState.nextEpisode?.isEpisode == true) 1 else 0
+                            val overChapters =
+                                target.down == chaptersAt && watchParty?.canSeek() != false && playerState.chapters.isNotEmpty()
                             val aside = if ((event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) != (latestRtl && !overChapters)) 1 else -1
                             requestIdleOverlayFocus(target.copy(aside = target.aside + aside))
                         }
@@ -1954,8 +1956,9 @@ fun TvPlayerScreen(
                                     tvTransportButtons(
                                         menus = latestPlayerMenus,
                                         returnsToTitle = titleReturns.whilePlaying(playerState.contentId) != null,
-                                        hasNext = viewModel.offersNextButton(),
-                                        hasCorner = latestCornerOffered,
+                                        // BK: neither is in the row.
+                                        hasNext = false,
+                                        hasCorner = false,
                                         rtl = latestRtl,
                                     ),
                                     target.target,
@@ -2943,10 +2946,10 @@ fun TvPlayerScreen(
     val subtitleDensity = androidx.compose.ui.platform.LocalDensity.current
     val controlsCoverCues = channel == null && state.showControls && !state.hudOpen && !state.showNextUp
     val cueReach = when {
-        controlsCoverCues && rowsOpen -> TvPlayerMetrics.DockHeight + TvPlayerMetrics.ShelfRise
+        controlsCoverCues && rowsOpen -> BkPlayerLayout.DockHeight + BkPlayerLayout.ShelfRise
         // The preview and its time stand over the timeline.
-        controlsCoverCues && state.isScrubbing && trickplayThumbnail != null -> TvPlayerMetrics.DockHeight + 130.dp
-        controlsCoverCues -> TvPlayerMetrics.DockHeight
+        controlsCoverCues && state.isScrubbing && trickplayThumbnail != null -> BkPlayerLayout.DockHeight + 130.dp
+        controlsCoverCues -> BkPlayerLayout.DockHeight
         timelinePeek != 0 && !state.hudOpen && !state.showNextUp -> TvPlayerMetrics.PeekHeight
         else -> 0.dp
     }
@@ -5284,8 +5287,8 @@ private fun TvPlayerOverlays(
                     targetValue = when {
                         !showControls && timelinePeeks -> SkipPillOverPeek
                         !showControls -> SkipPillRest
-                        rowsOpen -> TvPlayerMetrics.ButtonsBottom + TvPlayerMetrics.ShelfRise
-                        else -> TvPlayerMetrics.ButtonsBottom
+                        rowsOpen -> BkPlayerLayout.CornerBottom + BkPlayerLayout.ShelfRise
+                        else -> BkPlayerLayout.CornerBottom
                     },
                     animationSpec = tween(durationMillis = TvPlayerMetrics.OPEN_MS, easing = TvPlayerMetrics.EaseOut),
                     label = "introSkipBottomInset",
@@ -5293,7 +5296,9 @@ private fun TvPlayerOverlays(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(bottom = introSkipBottomInset, end = TvPlayerChrome.SideInset),
+                        .padding(bottom = introSkipBottomInset, end = TvPlayerChrome.SideInset)
+                        // BK: the preview of a place being picked needs this spot.
+                        .graphicsLayer { alpha = if (showControls && !introBannerMayTakeFocus) 0f else 1f },
                     contentAlignment = Alignment.BottomEnd,
                 ) {
                     TvIntroAutoSkipBanner(

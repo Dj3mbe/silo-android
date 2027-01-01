@@ -55,6 +55,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -79,6 +80,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.livetv.LiveSpan
+import org.siloserver.silo.common.ui.BkRainbowBar
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -541,6 +543,7 @@ fun TvPlayerScrubber(
                     bufferedFraction = bufferedFrac.coerceAtLeast(totalProgress),
                     played = Color.White.copy(alpha = playedAlpha),
                     playedFraction = totalProgress,
+                    rainbow = if (channel == null) BkRainbowBar.brush(size.width * totalProgress) else null,
                     fromFraction = if (isLive) earliestFrac else 0f,
                     bands = markerBands,
                     ticks = ticks,
@@ -701,6 +704,8 @@ private fun DrawScope.drawTvTrack(
     bufferedFraction: Float,
     played: Color,
     playedFraction: Float,
+    /** BK: in place of the color of [played], at its strength. */
+    rainbow: Brush?,
     /** What lies before it is gone. */
     fromFraction: Float,
     bands: List<Triple<Float, Float, Color>>,
@@ -709,17 +714,18 @@ private fun DrawScope.drawTvTrack(
     tickRise: Float,
 ) {
     val radius = CornerRadius(size.height / 2f)
-    fun fill(color: Color, from: Float, to: Float) {
+    fun fill(color: Color, from: Float, to: Float, brush: Brush? = null) {
         if (to <= from) return
         clipRect(left = from * size.width, top = 0f, right = to * size.width, bottom = size.height) {
-            drawRoundRect(color = color, cornerRadius = radius)
+            if (brush != null) drawRoundRect(brush = brush, cornerRadius = radius, alpha = color.alpha)
+            else drawRoundRect(color = color, cornerRadius = radius)
         }
     }
     drawRoundRect(color = track, cornerRadius = radius)
     reach?.let { (fraction, color) -> fill(color, 0f, fraction) }
     // Beside the played part, not under it: at rest that lets the picture through.
     buffered?.let { fill(it, maxOf(playedFraction, fromFraction), bufferedFraction) }
-    fill(played, fromFraction, playedFraction)
+    fill(played, fromFraction, playedFraction, rainbow)
     bands.forEach { (from, to, color) -> fill(color, from, to) }
     ticks.forEach { tick ->
         if (tick.fraction <= 0.001f || tick.fraction > 1f) return@forEach

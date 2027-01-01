@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -132,8 +133,11 @@ internal class TvShelfContent(
     val onOpenInfo: () -> Unit,
 ) {
     val rows: List<TvShelfRow> = buildList {
+        // BK: a show's next episodes come first. They stand in for Silo's Next Episode button.
+        val episodesFirst = upcoming.firstOrNull()?.isEpisode == true
+        if (episodesFirst) add(TvShelfRow.UpNext)
         if (chapters.isNotEmpty()) add(TvShelfRow.Chapters)
-        if (upcoming.isNotEmpty() || onDeck.isNotEmpty()) add(TvShelfRow.UpNext)
+        if (!episodesFirst && (upcoming.isNotEmpty() || onDeck.isNotEmpty())) add(TvShelfRow.UpNext)
         add(TvShelfRow.Info)
     }
 }
@@ -352,7 +356,7 @@ internal fun TvPlayerIdleOverlay(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .graphicsLayer { translationY = (1f - rise.value) * TvPlayerMetrics.ShelfRise.toPx() },
+                .graphicsLayer { translationY = (1f - rise.value) * BkPlayerLayout.ShelfRise.toPx() },
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 LeftToRight {
@@ -411,7 +415,9 @@ internal fun TvPlayerIdleOverlay(
                             onButtonFocused(target)
                         },
                         onMenuPlaced = onMenuPlaced,
+                        menusAtEnd = true,
                         modifier = Modifier
+                            .fillMaxWidth()
                             // Told at once: a button names itself a frame later, when a row may have been entered since.
                             .onFocusChanged { if (it.hasFocus) shelfState.onLeft() else focusedButton = null }
                             .graphicsLayer { alpha = if (isScrubbing) 0f else 1f },
@@ -429,10 +435,14 @@ internal fun TvPlayerIdleOverlay(
                     enabled = visible && !menuOpen && !isScrubbing,
                     entry = { entryOf(it) },
                     onLeave = ::focusLastButton,
-                    modifier = Modifier.graphicsLayer { alpha = if (menuOpen || isScrubbing) 0f else 1f },
+                    modifier = Modifier
+                        .height(BkPlayerLayout.ShelfHeight)
+                        // Nothing of a row shows under the buttons until one opens.
+                        .graphicsLayer { alpha = if (menuOpen || isScrubbing || rise.value == 0f) 0f else 1f },
                 )
+                Spacer(Modifier.height(BkPlayerLayout.ShelfBottom))
             }
-            // A menu reaches over the end of the button row.
+            // BK: over the end of the timeline, since the menus have the end of the button row.
             if (visible && returnLabel != null && !isScrubbing && !menuOpen) {
                 TvReturnButton(
                     label = returnLabel,
@@ -445,13 +455,13 @@ internal fun TvPlayerIdleOverlay(
                             .claimFocusOrReport(target = "player_transport", action = "return_to")
                         onReturn()
                     },
-                    onMoveUp = { timelineFocus.claimFocusOrReport(target = "player_scrubber", action = "corner_move_up") },
-                    onMoveDown = { shelf.rows.firstOrNull()?.let { shelfState.enter(it, entryOf(it)) } },
+                    onMoveDown = { timelineFocus.claimFocusOrReport(target = "player_scrubber", action = "corner_move_down") },
                     onFocusedTarget = { focusedButton = it },
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
+                        .align(Alignment.TopEnd)
+                        .offset(y = -(TvPlayerMetrics.ButtonHeight + BkPlayerLayout.CornerGap))
                         .onFocusChanged { if (it.hasFocus) shelfState.onLeft() }
-                        .padding(end = TvPlayerChrome.SideInset, bottom = TvPlayerMetrics.ShelfOpen + TvPlayerMetrics.ShelfSpacing),
+                        .padding(end = TvPlayerChrome.SideInset),
                 )
                 // Offered for a few seconds only: focus must not leave with it.
                 DisposableEffect(Unit) {

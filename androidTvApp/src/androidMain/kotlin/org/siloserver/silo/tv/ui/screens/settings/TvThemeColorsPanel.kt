@@ -2,6 +2,7 @@ package org.siloserver.silo.tv.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,8 +42,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -60,6 +63,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import org.siloserver.silo.common.ui.BkRainbowBar
 import org.siloserver.silo.tv.ui.focus.TvFocusAcquisitionBudgetMillis
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
@@ -251,29 +255,31 @@ private fun ThemePanel(
     }
 }
 
-/** The ready-made looks, each a tile showing its selected and accent colours, then the Glass switch. */
+/** The ready-made looks, each a tile showing its selected and accent colours, then the Glass and Rainbow switches. */
 @Composable
 private fun ThemeLooksRow() {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         TvThemeLooks.all.forEach { look ->
             ThemeLookTile(look, modifier = Modifier.weight(1f))
         }
-        ThemeGlassTile(modifier = Modifier.weight(1f))
+        // Glass: the selected colour as a see-through pane instead of a solid fill.
+        ThemeSwitchTile("Glass", TvSelected.glass, { TvSelected.setGlassEnabled(!TvSelected.glass) }, Modifier.weight(1f)) // i18n-ignore
+        // Rainbow: the watched part of every progress bar.
+        ThemeSwitchTile("Rainbow", BkRainbowBar.enabled, BkRainbowBar::toggle, Modifier.weight(1f)) // i18n-ignore
     }
 }
 
-/** Switches the selected colour between a solid fill and a glass pane. */
+/** A tile that turns one part of the theme on and off. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun ThemeGlassTile(modifier: Modifier = Modifier) {
+private fun ThemeSwitchTile(label: String, on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val on = TvSelected.glass
     val shape = RoundedCornerShape(8.dp)
     val foreground = if (isFocused) FocusedContent else Color.White
 
     Surface(
-        onClick = { TvSelected.setGlassEnabled(!on) },
+        onClick = onToggle,
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = themeItemColors(on),
@@ -289,7 +295,7 @@ private fun ThemeGlassTile(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         ) {
             Text(
-                text = "Glass", // i18n-ignore
+                text = label,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 18.sp),
                 color = foreground,
                 maxLines = 1,
@@ -564,7 +570,18 @@ private fun PreviewSeasonChip(label: String, selected: Boolean) {
     }
 }
 
-/** Sample tabs, a focused poster, season chips and a loading spinner in the live colours. */
+/** A half-watched bar. */
+@Composable
+private fun PreviewProgressBar() {
+    Canvas(modifier = Modifier.size(width = 150.dp, height = 5.dp)) {
+        val radius = CornerRadius(size.height / 2f)
+        val watched = size.copy(width = size.width * 0.6f)
+        drawRoundRect(Color.White.copy(alpha = 0.24f), cornerRadius = radius)
+        drawRoundRect(BkRainbowBar.brush(watched.width) ?: SolidColor(Color.White), size = watched, cornerRadius = radius)
+    }
+}
+
+/** Sample tabs, a progress bar, a focused poster, season chips and a loading spinner in the live colours. */
 @Composable
 private fun ThemePreview() {
     val shape = RoundedCornerShape(12.dp)
@@ -584,6 +601,8 @@ private fun ThemePreview() {
             PreviewTab("Movies", PreviewTabState.Focused)
             PreviewTab("Series", PreviewTabState.Idle)
             PreviewTab("Calendar", PreviewTabState.Idle)
+            Spacer(modifier = Modifier.weight(1f))
+            PreviewProgressBar()
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,

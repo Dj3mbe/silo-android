@@ -172,15 +172,19 @@ private val HudMenuTopInset = 24.dp
 /** Where the open menu's button starts, from the left edge of the screen. */
 internal val LocalHudMenuAnchor = staticCompositionLocalOf { TvPlayerChrome.SideInset }
 
+/** BK: how high a menu stands over the bottom of the screen. Channels keep Silo's. */
+private val LocalHudMenuBottom = staticCompositionLocalOf { TvPlayerMetrics.MenuBottom }
+
 /** Room for a panel [width] wide that starts above its button, or as near as the screen allows. */
 @Composable
 internal fun Modifier.hudMenuInsets(width: Dp): Modifier {
     val screen = LocalConfiguration.current
+    val bottom = LocalHudMenuBottom.current
     val farthest = screen.screenWidthDp.dp - TvPlayerChrome.SideInset - width
     return absolutePadding(
         left = LocalHudMenuAnchor.current.coerceAtMost(farthest).coerceAtLeast(TvPlayerChrome.SideInset),
-        top = (screen.screenHeightDp.dp - TvPlayerMetrics.MenuBottom - TvPlayerMetrics.MenuMaxHeight).coerceAtLeast(HudMenuTopInset),
-        bottom = TvPlayerMetrics.MenuBottom,
+        top = (screen.screenHeightDp.dp - bottom - TvPlayerMetrics.MenuMaxHeight).coerceAtLeast(HudMenuTopInset),
+        bottom = bottom,
     )
 }
 private val HudMenuPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp)
@@ -431,6 +435,7 @@ internal fun TvPlayerHud(
         CompositionLocalProvider(
             LocalHudPickerReturnFocus provides registerPickerReturnFocus,
             LocalHudMenuAnchor provides menuAnchor,
+            LocalHudMenuBottom provides BkPlayerLayout.MenuBottom,
         ) {
             val activeVersion = fileVersions.firstOrNull { it.fileId == selectedFileId }
                 ?: fileVersions.firstOrNull()
