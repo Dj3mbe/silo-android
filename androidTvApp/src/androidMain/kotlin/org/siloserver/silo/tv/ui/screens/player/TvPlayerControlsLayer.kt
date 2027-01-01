@@ -178,8 +178,7 @@ internal fun TvPlayerControlsLayer(
             // A local hold (audio focus, sleep timer) is the
             // viewer's own to clear, whatever the room policy.
             if (canPlayPause || viewModel.isRoomHeld) {
-                viewModel.togglePlayback(devices, watchParty)
-                viewModel.setControlsVisible(true)
+                viewModel.pauseOrPlayOn(devices, watchParty)
             }
         },
         onSkipBack = { latestActions.skip(-1) },

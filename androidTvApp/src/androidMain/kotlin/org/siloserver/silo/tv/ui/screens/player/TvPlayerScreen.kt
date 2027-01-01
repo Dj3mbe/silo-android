@@ -328,6 +328,13 @@ internal fun TvPlayerViewModel.togglePlayback(devices: RemoteDevices, watchParty
     return true
 }
 
+/** BK: the OK button pauses under the controls and plays on without them. A party keeps them up, as in Silo. */
+internal fun TvPlayerViewModel.pauseOrPlayOn(devices: RemoteDevices, watchParty: TvWatchPartyScreenController?) {
+    val playsOn = watchParty == null && uiState.value.isPaused
+    togglePlayback(devices, watchParty)
+    setControlsVisible(!playsOn)
+}
+
 /**
  * Full-screen TV player. The ExoPlayer itself lives in [SiloPlaybackService];
  * we drive it via a [MediaController]. The Compose overlay ([TvPlayerControls])
@@ -1966,10 +1973,7 @@ fun TvPlayerScreen(
                             TvTransportTarget.ReturnToTitle -> titleReturns.whilePlaying(playerState.contentId)?.let(::goToTitle)
                             TvTransportTarget.NextEpisode -> viewModel.onUserRequestedNextUp()
                             TvTransportTarget.Corner -> goToReturnPoint()
-                            TvTransportTarget.PlayPause -> {
-                                viewModel.togglePlayback(devices, watchParty)
-                                viewModel.setControlsVisible(true)
-                            }
+                            TvTransportTarget.PlayPause -> viewModel.pauseOrPlayOn(devices, watchParty)
                             TvTransportTarget.Channels -> Unit
                         }
                         else -> return@handler false
@@ -2078,7 +2082,12 @@ fun TvPlayerScreen(
                         if (returnPoint != null && event.keyCode in SelectKeys) {
                             goToReturnPoint()
                         } else {
-                            viewModel.setControlsVisible(true)
+                            // BK: OK pauses or plays at once. In a party that would stop everyone, so there it only shows the controls.
+                            if (event.keyCode in SelectKeys && watchParty == null) {
+                                viewModel.pauseOrPlayOn(devices, watchParty)
+                            } else {
+                                viewModel.setControlsVisible(true)
+                            }
                             requestIdleOverlayFocus(TvIdleOverlayFocusTarget.Pause)
                         }
                         true
