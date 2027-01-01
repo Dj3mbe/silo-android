@@ -998,11 +998,7 @@ fun TvPlayerScreen(
     val latestPlayerMenus by rememberUpdatedState(playerMenus)
     val latestRtl by rememberUpdatedState(LocalLayoutDirection.current == LayoutDirection.Rtl)
 
-    // BK: Up over the picture opened Info, so closing it goes back there and not to the Info row.
-    var infoFromPicture by remember { mutableStateOf(false) }
-
-    fun openPlayerMenu(menu: TvPlayerMenu, fromPicture: Boolean = false) {
-        infoFromPicture = fromPicture
+    fun openPlayerMenu(menu: TvPlayerMenu) {
         hudMenu = menu
         playbackDetail = null
         viewModel.openHUD()
@@ -1030,7 +1026,7 @@ fun TvPlayerScreen(
         val target = tvTransportTargetAfterMenu(menu = hudMenu, menus = latestPlayerMenus)
         requestIdleOverlayFocus(
             when {
-                hudMenu == TvPlayerMenu.Info && !infoFromPicture -> TvIdleOverlayFocusTarget.Row(TvShelfRow.Info)
+                hudMenu == TvPlayerMenu.Info -> TvIdleOverlayFocusTarget.Row(TvShelfRow.Info)
                 target != null -> TvIdleOverlayFocusTarget.Button(target)
                 else -> TvIdleOverlayFocusTarget.Pause
             },
@@ -1746,8 +1742,6 @@ fun TvPlayerScreen(
                 // With the transport overlay or Up Next on screen, Left/Right
                 // belong to Compose focus navigation, not seeking.
                 dpadHorizontalSeek = !playerState.showControls && !playerState.showNextUp,
-                // Up opens Info only from clean playback of a film or episode.
-                upOpensInfo = channel == null && !playerState.showControls && !playerState.showNextUp,
                 metaState = event.metaState,
             )
             // Apple parity (TVPlayerControls.rearmAutoHideOnFocusMove): any key
@@ -2065,12 +2059,6 @@ fun TvPlayerScreen(
                     performRelativeSeek(resolvedSkipForwardMs(), latestRoomSnapshot, revealControls = playerState.showControls)
                 TvPlayerRemoteKeyAction.OpenPlaybackMenu -> {
                     openPlayerMenu(TvPlayerMenu.Playback)
-                    true
-                }
-                TvPlayerRemoteKeyAction.OpenInfo -> {
-                    // The rest of this press is spent: Up in the panel closes it.
-                    openingPressDownTime = event.downTime
-                    openPlayerMenu(TvPlayerMenu.Info, fromPicture = true)
                     true
                 }
                 // Handled above, before the overlay and loading guards.

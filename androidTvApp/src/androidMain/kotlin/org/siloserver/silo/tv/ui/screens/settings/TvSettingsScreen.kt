@@ -3039,7 +3039,7 @@ private fun TvSettingsCustomBadge(isFocused: Boolean) {
  * Tablet, and TV — stays `#30D158` when ON even on the `#F4F4F7` focused platter).
  */
 @Composable
-private fun TvGreenSwitch(
+internal fun TvGreenSwitch(
     checked: Boolean,
     isFocused: Boolean,
 ) {

@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 
 private val GlassSheen = Brush.verticalGradient(
-    0f to Color.White.copy(alpha = 0.30f),
+    0f to Color.White.copy(alpha = 0.20f),
     0.55f to Color.Transparent,
     1f to Color.Transparent,
 )

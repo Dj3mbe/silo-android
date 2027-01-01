@@ -2,10 +2,12 @@ package org.siloserver.silo.tv.ui.theme
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
@@ -35,7 +37,15 @@ object TvSelected {
     private const val KeyCustomColor = "selected_custom_argb"
     private const val KeyGlass = "selected_glass"
 
-    private const val GlassTintAlpha = 0.38f
+    private const val GlassMinPercent = 38
+    private const val GlassMaxPercent = 80
+
+    /** The brightest glass that white text still reads on. */
+    private const val GlassMaxLuminance = 0.17f
+
+    /** The dark page glass is judged over. */
+    private val GlassPage = Color(0xFF0B0C10)
+
     private const val GlassEdgeAlpha = 0.75f
 
     /** Text on a light fill is this dark tone instead of white. */
@@ -62,13 +72,23 @@ object TvSelected {
             else -> AccentPreset.fromId(selectedId)?.color ?: TvAccent.color
         }
 
+    private val glassFill by derivedStateOf { strongestGlass(color) }
+
+    private fun strongestGlass(color: Color): Color {
+        for (percent in GlassMaxPercent downTo GlassMinPercent) {
+            val tint = color.copy(alpha = percent / 100f)
+            if (tint.compositeOver(GlassPage).luminance() <= GlassMaxLuminance) return tint
+        }
+        return color.copy(alpha = GlassMinPercent / 100f)
+    }
+
     /** The chosen colour at full strength, for swatches that show it. */
     val swatch: Color
         get() = color
 
     /** The fill: the chosen colour, or a see-through tint of it with [glass] on. */
     val fill: Color
-        get() = if (glass) color.copy(alpha = GlassTintAlpha) else color
+        get() = if (glass) glassFill else color
 
     /** The outline: the colour lightened to read on the dark background, or a bright edge with [glass] on. */
     val stroke: Color

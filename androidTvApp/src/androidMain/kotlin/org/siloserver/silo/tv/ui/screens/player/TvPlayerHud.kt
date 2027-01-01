@@ -475,7 +475,6 @@ internal fun TvPlayerHud(
                         overview = overview,
                         stats = statsSections,
                         onSelect = onDismiss,
-                        onUp = onDismiss,
                     )
                 }
                 TvPlayerMenu.Audio -> HudMenuPanel(hidden = pickerOpen) {
@@ -741,8 +740,6 @@ private fun HudReadOnlyPanel(
     scroll: androidx.compose.foundation.ScrollState? = null,
     /** OK leads back too, where nothing in the panel can be chosen. */
     onSelect: (() -> Unit)? = null,
-    /** BK: closes the panel on a fresh Up press at the top of [scroll]; Up opened Info, so Up closes it. */
-    onUp: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
@@ -759,11 +756,7 @@ private fun HudReadOnlyPanel(
                 val step = (scroll?.viewportSize ?: 0) * 0.85f
                 when (event.key) {
                     Key.DirectionUp, Key.DirectionDown -> {
-                        if (event.key == Key.DirectionUp && onUp != null && (scroll == null || scroll.value == 0) &&
-                            event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0
-                        ) {
-                            onUp()
-                        } else if (scroll != null && event.type == KeyEventType.KeyDown) {
+                        if (scroll != null && event.type == KeyEventType.KeyDown) {
                             scope.launch { scroll.animateScrollBy(if (event.key == Key.DirectionUp) -step else step) }
                         }
                         true
@@ -820,7 +813,6 @@ internal fun HudInfoPanel(
     overview: String?,
     stats: @Composable () -> List<PlaybackStatsSection>,
     onSelect: () -> Unit,
-    onUp: (() -> Unit)? = null,
 ) {
     val focus = rememberHudPanelFocus("info")
     Box(
@@ -836,7 +828,6 @@ internal fun HudInfoPanel(
             padding = HudInfoPadding,
             modifier = Modifier.width(HudInfoWidth).heightIn(max = HudInfoMaxHeight),
             onSelect = onSelect,
-            onUp = onUp,
             // A long synopsis runs past the screen; Up and Down page it.
             scroll = rememberScrollState(),
         ) {

@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -31,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,16 +44,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,7 +70,7 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
-import org.siloserver.silo.common.ui.BkRainbowBar
+import org.siloserver.silo.common.ui.BkProgressBar
 import org.siloserver.silo.tv.ui.focus.TvFocusAcquisitionBudgetMillis
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
@@ -77,6 +84,7 @@ import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.SelectedStroke
 import org.siloserver.silo.tv.ui.theme.TvAccent
 import org.siloserver.silo.tv.ui.theme.TvSelected
+import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
 import org.siloserver.silo.tv.ui.theme.TvThemeLook
 import org.siloserver.silo.tv.ui.theme.TvThemeLooks
 import org.siloserver.silo.tv.ui.theme.glassSheen
@@ -103,7 +111,7 @@ private fun customRow(id: String, active: Boolean, color: Color) = ThemeRow(
 )
 
 private fun accentRows(): List<ThemeRow> =
-    AccentPreset.entries.map { ThemeRow(it.id, it.label, it.color) } +
+    AccentPreset.offered(TvAccent.selectedId).map { ThemeRow(it.id, it.label, it.color) } +
         customRow(
             id = TvAccent.CustomId,
             active = TvAccent.selectedId == TvAccent.CustomId,
@@ -112,7 +120,7 @@ private fun accentRows(): List<ThemeRow> =
 
 private fun selectedRows(): List<ThemeRow> =
     listOf(ThemeRow(TvSelected.MatchId, "Same as accent", TvAccent.color)) +
-        AccentPreset.entries.map { ThemeRow(it.id, it.label, it.color) } +
+        AccentPreset.offered(TvSelected.selectedId).map { ThemeRow(it.id, it.label, it.color) } +
         customRow(
             id = TvSelected.CustomId,
             active = TvSelected.selectedId == TvSelected.CustomId,
@@ -120,8 +128,8 @@ private fun selectedRows(): List<ThemeRow> =
         )
 
 /**
- * Settings → General → Cards & Posters → Theme Colors. A row of ready-made
- * looks, then two independent lists, Accent and Selected, offering the same
+ * Settings → General → Cards & Posters → Theme Colors, laid out as in EmbX: the
+ * switches beside the title, a row of ready-made looks, then two independent lists, Accent and Selected, offering the same
  * colours. A pick applies at once and the panel stays open, with a live preview
  * underneath, until Back.
  */
@@ -192,6 +200,8 @@ private fun ThemePanel(
     val initialFocus = remember { FocusRequester() }
     var targetFocused by remember { mutableStateOf(false) }
     FocusTargetEffect(initialFocus) { targetFocused }
+    val glassFocus = remember { FocusRequester() }
+    val looksFocus = remember { FocusRequester() }
     val accentRows = accentRows()
     val selectedRows = selectedRows()
 
@@ -213,12 +223,8 @@ private fun ThemePanel(
                     .then(rememberTvDialogInitialFocus(initialFocus)),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    text = "Theme Colors", // i18n-ignore
-                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 21.sp, lineHeight = 25.sp),
-                    color = Color.White,
-                )
-                ThemeLooksRow()
+                ThemeTitleRow(glassFocus, looksFocus)
+                ThemeLooksRow(looksFocus, glassFocus)
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     ThemeColorList(
                         title = "Accent",
@@ -255,57 +261,85 @@ private fun ThemePanel(
     }
 }
 
-/** The ready-made looks, each a tile showing its selected and accent colours, then the Glass and Rainbow switches. */
+/** The panel's title, with the switches beside it. Down from a switch leads to the looks. */
 @Composable
-private fun ThemeLooksRow() {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        TvThemeLooks.all.forEach { look ->
-            ThemeLookTile(look, modifier = Modifier.weight(1f))
-        }
-        // Glass: the selected colour as a see-through pane instead of a solid fill.
-        ThemeSwitchTile("Glass", TvSelected.glass, { TvSelected.setGlassEnabled(!TvSelected.glass) }, Modifier.weight(1f)) // i18n-ignore
-        // Rainbow: the watched part of every progress bar.
-        ThemeSwitchTile("Rainbow", BkRainbowBar.enabled, BkRainbowBar::toggle, Modifier.weight(1f)) // i18n-ignore
+private fun ThemeTitleRow(glassFocus: FocusRequester, looksFocus: FocusRequester) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = "Theme Colors", // i18n-ignore
+            style = MaterialTheme.typography.displaySmall.copy(fontSize = 21.sp, lineHeight = 25.sp),
+            color = Color.White,
+            modifier = Modifier.weight(1f),
+        )
+        val toLooks = Modifier.focusProperties { down = looksFocus }
+        ThemeSwitchTile("Rainbow Progress Bar", BkProgressBar.rainbow, BkProgressBar::toggleRainbow, toLooks) // i18n-ignore
+        ThemeSwitchTile(
+            label = "Glass", // i18n-ignore
+            on = TvSelected.glass,
+            onToggle = { TvSelected.setGlassEnabled(!TvSelected.glass) },
+            modifier = toLooks.focusRequester(glassFocus),
+        )
     }
 }
 
-/** A tile that turns one part of the theme on and off. */
+/** The ready-made looks, each a tile showing its selected and accent colours. It opens at the one in use. */
+@Composable
+private fun ThemeLooksRow(looksFocus: FocusRequester, glassFocus: FocusRequester) {
+    val looks = TvThemeLooks.all
+    val opensAt = remember { looks.indexOfFirst { it.isCurrent }.coerceAtLeast(0) }
+    val entry = remember { FocusRequester() }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides TvSmoothBringIntoViewSpec) {
+        LazyRow(
+            state = rememberLazyListState(initialFirstVisibleItemIndex = (opensAt - 2).coerceAtLeast(0)),
+            modifier = Modifier
+                .focusRequester(looksFocus)
+                .focusRestorer(entry),
+            contentPadding = PaddingValues(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            itemsIndexed(looks, key = { _, look -> look.label }) { index, look ->
+                ThemeLookTile(
+                    look = look,
+                    modifier = Modifier
+                        .then(if (index == opensAt) Modifier.focusRequester(entry) else Modifier)
+                        .focusProperties { up = glassFocus },
+                )
+            }
+        }
+    }
+}
+
+/** A switch beside the title. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun ThemeSwitchTile(label: String, on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(8.dp)
-    val foreground = if (isFocused) FocusedContent else Color.White
 
     Surface(
         onClick = onToggle,
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
-        colors = themeItemColors(on),
+        colors = themeItemColors(current = false),
         border = themeItemBorder(shape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        modifier = modifier.semantics { selected = on },
+        modifier = modifier.semantics { toggleableState = ToggleableState(on) },
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
+                .height(35.dp)
+                .padding(horizontal = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                color = foreground,
+                color = if (isFocused) FocusedContent else Color.White,
                 maxLines = 1,
             )
-            Text(
-                text = if (on) "On" else "Off",
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                color = foreground.copy(alpha = 0.62f),
-                maxLines = 1,
-            )
+            TvGreenSwitch(checked = on, isFocused = isFocused)
         }
     }
 }
@@ -329,8 +363,9 @@ private fun ThemeLookTile(look: TvThemeLook, modifier: Modifier = Modifier) {
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(46.dp),
+                .widthIn(min = 86.dp)
+                .height(46.dp)
+                .padding(horizontal = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(5.dp, Alignment.CenterVertically),
         ) {
@@ -570,14 +605,10 @@ private fun PreviewSeasonChip(label: String, selected: Boolean) {
     }
 }
 
-/** A half-watched bar. */
 @Composable
-private fun PreviewProgressBar() {
-    Canvas(modifier = Modifier.size(width = 150.dp, height = 5.dp)) {
-        val radius = CornerRadius(size.height / 2f)
-        val watched = size.copy(width = size.width * 0.6f)
-        drawRoundRect(Color.White.copy(alpha = 0.24f), cornerRadius = radius)
-        drawRoundRect(BkRainbowBar.brush(watched.width) ?: SolidColor(Color.White), size = watched, cornerRadius = radius)
+private fun PreviewProgressBar(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.height(5.dp)) {
+        BkProgressBar.brush(size.width)?.let { drawRoundRect(it, cornerRadius = CornerRadius(size.height / 2f)) }
     }
 }
 
@@ -601,8 +632,6 @@ private fun ThemePreview() {
             PreviewTab("Movies", PreviewTabState.Focused)
             PreviewTab("Series", PreviewTabState.Idle)
             PreviewTab("Calendar", PreviewTabState.Idle)
-            Spacer(modifier = Modifier.weight(1f))
-            PreviewProgressBar()
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -617,7 +646,7 @@ private fun ThemePreview() {
             )
             PreviewSeasonChip("Season 1", selected = true)
             PreviewSeasonChip("Season 2", selected = false)
-            Spacer(modifier = Modifier.weight(1f))
+            PreviewProgressBar(modifier = Modifier.weight(1f).padding(horizontal = 10.dp))
             Text(
                 text = "Loading spinner", // i18n-ignore
                 fontSize = 14.sp,
@@ -753,7 +782,10 @@ private fun TvColorGrid(
                                 if (index == initialIndex) initialFocused = true
                             },
                             onClick = { onSelect(entry.color) },
-                            modifier = if (index == initialIndex) Modifier.focusRequester(initialFocus) else Modifier,
+                            modifier = Modifier
+                                .then(if (index == initialIndex) Modifier.focusRequester(initialFocus) else Modifier)
+                                // The short last row ends here, and Right would jump to a longer one.
+                                .focusProperties { if (index == palette.lastIndex) right = FocusRequester.Cancel },
                         )
                     }
                 }

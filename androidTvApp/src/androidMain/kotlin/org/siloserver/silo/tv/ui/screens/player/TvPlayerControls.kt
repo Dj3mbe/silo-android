@@ -308,7 +308,7 @@ internal fun TvPlayerIdleOverlay(
                     TvPlayerRemoteKeyAction.SkipForward -> onSkipForward()
                     TvPlayerRemoteKeyAction.OpenPlaybackMenu -> onOpenMenu(TvPlayerMenu.Playback)
                     TvPlayerRemoteKeyAction.Stop, TvPlayerRemoteKeyAction.ConsumeOnly -> Unit
-                    TvPlayerRemoteKeyAction.FocusTransport, TvPlayerRemoteKeyAction.OpenInfo, null -> return@onPreviewKeyEvent false
+                    TvPlayerRemoteKeyAction.FocusTransport, null -> return@onPreviewKeyEvent false
                 }
                 true
             },
@@ -492,10 +492,9 @@ internal fun TvPlayerControlsFrame(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    // They come at once and fade away. Replaced, they are gone already: closing Info onto the picture
-    // must not fade out controls that were never there.
+    // They come at once and fade away.
     val shown = animateFloatAsState(
-        targetValue = if (visible && !replaced) 1f else 0f,
+        targetValue = if (visible) 1f else 0f,
         animationSpec = if (visible) snap() else tween(TvPlayerMetrics.HIDE_MS),
         label = "controlsFade",
     )

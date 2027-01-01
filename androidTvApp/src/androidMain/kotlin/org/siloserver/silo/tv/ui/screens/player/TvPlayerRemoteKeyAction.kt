@@ -12,8 +12,6 @@ internal enum class TvPlayerRemoteKeyAction {
      * transport's Playback button does.
      */
     OpenPlaybackMenu,
-    /** Up from clean playback: opens Info at the top of the screen. */
-    OpenInfo,
     /**
      * The remote's Stop key. Ends playback and leaves the player, the same as
      * Back from a paused frame. Left unmapped, the key reaches the Media3
@@ -38,8 +36,7 @@ internal enum class TvPlayerRemoteKeyAction {
  * Compose focus navigation. The dedicated transport seek keys
  * (rewind/fast-forward/skip) are never focus navigation, so they skip in
  * every surface state and deliberately ignore [dpadHorizontalSeek]. Down
- * focuses the transport; Up opens Info from clean playback when
- * [upOpensInfo] is set; Menu/Settings open the Playback menu on key UP.
+ * focuses the transport; Menu/Settings open the Playback menu on key UP.
  *
  * A null action is what lets the player bridge reveal the controls for an
  * unknown key from clean playback and swallow the press — so every key that
@@ -53,9 +50,6 @@ internal fun tvPlayerRemoteKeyAction(
     // overlay, HUD, Up Next) is on screen. When one is, Left/Right must fall
     // through so Compose focus navigation keeps moving the selection.
     dpadHorizontalSeek: Boolean = true,
-    // Up opens Info only from clean playback. With the transport overlay up,
-    // Up still belongs to it — that is the press that reaches the scrubber.
-    upOpensInfo: Boolean = false,
     metaState: Int = 0,
 ): TvPlayerRemoteKeyAction? = if (
     // Ctrl+Space (and Alt/Meta+Space) are system shortcuts such as switching
@@ -86,15 +80,6 @@ internal fun tvPlayerRemoteKeyAction(
             action != KeyEvent.ACTION_DOWN -> null
             repeatCount != 0 -> TvPlayerRemoteKeyAction.ConsumeOnly
             else -> TvPlayerRemoteKeyAction.FocusTransport
-        }
-
-    // From clean playback Up opens Info. With the overlay up Up belongs to the
-    // transport row, so the key falls through to focus navigation.
-    KeyEvent.KEYCODE_DPAD_UP ->
-        when {
-            !upOpensInfo || action != KeyEvent.ACTION_DOWN -> null
-            repeatCount != 0 -> TvPlayerRemoteKeyAction.ConsumeOnly
-            else -> TvPlayerRemoteKeyAction.OpenInfo
         }
 
     KeyEvent.KEYCODE_DPAD_LEFT ->
