@@ -20,6 +20,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import kotlin.math.roundToInt
 
 /**
  * Renders [content] as a QR code into a square Compose Canvas of [size]×[size].
@@ -44,8 +45,8 @@ fun QrCodePanel(
             EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
             EncodeHintType.MARGIN to 4,
         )
-        // 256 is the requested matrix dimension; ZXing rounds to module count.
-        writer.encode(content, BarcodeFormat.QR_CODE, 256, 256, hints)
+        // No size: one cell per module, so there is little to draw.
+        writer.encode(content, BarcodeFormat.QR_CODE, 0, 0, hints)
     }
 
     Box(
@@ -64,25 +65,23 @@ fun QrCodePanel(
         Canvas(modifier = Modifier.fillMaxSize()) {
             val moduleCount = matrix.width
             val modulePx = this.size.minDimension / moduleCount
+            // Edges on whole pixels, or thin light lines show between modules.
+            fun edge(module: Int) = (module * modulePx).roundToInt().toFloat()
             for (y in 0 until moduleCount) {
-                for (x in 0 until moduleCount) {
-                    if (matrix.get(x, y)) {
-                        drawRectModule(
+                var x = 0
+                while (x < moduleCount) {
+                    val start = x
+                    while (x < moduleCount && matrix.get(x, y)) x++
+                    if (x > start) {
+                        drawRect(
                             color = foreground,
-                            topLeft = Offset(x * modulePx, y * modulePx),
-                            size = Size(modulePx, modulePx),
+                            topLeft = Offset(edge(start), edge(y)),
+                            size = Size(edge(x) - edge(start), edge(y + 1) - edge(y)),
                         )
                     }
+                    x++
                 }
             }
         }
     }
-}
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawRectModule(
-    color: Color,
-    topLeft: Offset,
-    size: Size,
-) {
-    drawRect(color = color, topLeft = topLeft, size = size)
 }

@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.stringResourceWithNames
+import org.siloserver.silo.tv.ui.components.TvButton
 import org.siloserver.silo.viewmodel.DevicePairingError
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -38,7 +39,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -182,7 +182,7 @@ fun TvPairDeviceScreen(
                 )
                 if (error == DevicePairingError.SignInFirst) {
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = onSignIn) { Text(stringResource(CommonR.string.common_signIn)) }
+                    TvButton(onClick = onSignIn) { Text(stringResource(CommonR.string.common_signIn)) }
                 }
             }
 
@@ -201,7 +201,7 @@ fun TvPairDeviceScreen(
             if (state.completedStatus == null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     if (canEnterCode) {
-                        Button(
+                        TvButton(
                             onClick = { showCodeEntry = true },
                             modifier = Modifier.focusRequester(enterCodeFocus),
                         ) {
@@ -210,7 +210,7 @@ fun TvPairDeviceScreen(
                             Text(stringResource(CommonR.string.tvPair_enterCode))
                         }
                     }
-                    Button(
+                    TvButton(
                         onClick = { checkState.perform { viewModel.lookup() } },
                         enabled = checkState.focusable,
                         modifier = Modifier
@@ -226,7 +226,7 @@ fun TvPairDeviceScreen(
                 Spacer(Modifier.height(16.dp))
 
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Button(
+                    TvButton(
                         onClick = { decisionState.perform(viewModel::deny) },
                         enabled = decisionState.focusable,
                         modifier = Modifier.tvControlSemantics(decisionState),
@@ -235,7 +235,7 @@ fun TvPairDeviceScreen(
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(CommonR.string.tvPair_deny))
                     }
-                    Button(
+                    TvButton(
                         onClick = { decisionState.perform(viewModel::approve) },
                         enabled = decisionState.focusable,
                         modifier = Modifier
@@ -248,7 +248,7 @@ fun TvPairDeviceScreen(
                     }
                 }
             } else {
-                Button(
+                TvButton(
                     onClick = onDone,
                     modifier = Modifier.focusRequester(doneFocus),
                 ) {

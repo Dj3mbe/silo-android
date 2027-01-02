@@ -46,6 +46,7 @@ import androidx.compose.runtime.snapshotFlow
 import org.siloserver.silo.common.requests.rememberRequestRouter
 import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.tv.ui.components.TvAccentSpinner
+import org.siloserver.silo.tv.ui.components.TvButton
 import org.siloserver.silo.tv.ui.components.rainbowFieldOutline
 import org.siloserver.silo.tv.ui.focus.TvReturnTarget
 import org.siloserver.silo.tv.ui.focus.TvReturnTargetSaver
@@ -86,7 +87,6 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -109,7 +109,9 @@ import org.siloserver.silo.common.ui.settings.TheatreGlassColors
 import org.siloserver.silo.tv.ui.components.tvDialogSurface
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusEdgeRoom
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.focusEdgeRoom
 import org.siloserver.silo.tv.ui.theme.inLayout
 import org.siloserver.silo.viewmodel.RequestSearchViewModel
 import kotlinx.coroutines.delay
@@ -1348,10 +1350,11 @@ private fun SearchStage(
 
         LazyRow(
             modifier = Modifier
+                .focusEdgeRoom()
                 .onFocusChanged { onChipsFocusChanged(it.hasFocus) }
                 .focusRestorer(firstFilterChipFocusRequester),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(end = Spacing.xs),
+            contentPadding = PaddingValues(start = FocusEdgeRoom, end = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             itemsIndexed(
@@ -1490,7 +1493,7 @@ private fun SearchFeedbackMessage(
             )
 
             if (actionLabel != null && onAction != null) {
-                Button(
+                TvButton(
                     onClick = onAction,
                     modifier = Modifier
                         .padding(top = Spacing.sm)

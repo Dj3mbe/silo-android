@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import org.siloserver.silo.tv.ui.components.TvButton
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
 import org.siloserver.silo.tv.ui.focus.TvFrameRelocationMaxAttempts
 import org.siloserver.silo.tv.ui.focus.rememberTvFlatReturnRestoration
@@ -65,7 +66,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.tv.material3.Border
-import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
@@ -319,7 +319,7 @@ internal fun TvPersonDetailContent(
                         // focusable below the chips. Keep retry in the scrolling
                         // header instead of dead-ending on the empty state.
                         run {
-                            Button(
+                            TvButton(
                                 onClick = onRetryItems,
                                 contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                             ) {

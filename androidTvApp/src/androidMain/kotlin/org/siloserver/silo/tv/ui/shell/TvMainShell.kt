@@ -1,5 +1,6 @@
 package org.siloserver.silo.tv.ui.shell
 
+import androidx.compose.animation.core.snap
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -1935,7 +1936,7 @@ fun TvMainShell(
                                 panelTopPx = with(density) { TvSkyline.dropdownTopInset.toPx() },
                             )
                         }
-                        .then(panelFade(active))
+                        .then(panelFade(active, anyOpen = focusState.openPanel != null))
                         .focusProperties { canFocus = active }
                         .zIndex(2f),
                 ) {
@@ -1971,7 +1972,7 @@ fun TvMainShell(
                             )
                         }
                         .widthIn(max = maxPanelWidthDp)
-                        .then(panelFade(active))
+                        .then(panelFade(active, anyOpen = focusState.openPanel != null))
                         .focusProperties { canFocus = active }
                         .zIndex(2f),
                 ) {
@@ -2053,12 +2054,18 @@ fun TvMainShell(
  * Fades a panel that stays composed while closed. Closed, it is left out of the
  * drawing: Android walks every layer in it once per frame, seen or not, and the
  * closed panels hold more layers than a page of cards has on screen.
+ *
+ * One panel replaces another at once. Faded into each other, half of both showed
+ * in two places, and the menu seemed to shake.
  */
 @Composable
-private fun panelFade(active: Boolean): Modifier {
+private fun panelFade(active: Boolean, anyOpen: Boolean): Modifier {
+    var wasAnyOpen by remember { mutableStateOf(anyOpen) }
+    val isSwitch = anyOpen && wasAnyOpen
+    LaunchedEffect(anyOpen) { wasAnyOpen = anyOpen }
     val alpha = animateFloatAsState(
         targetValue = if (active) 1f else 0f,
-        animationSpec = tween(durationMillis = if (active) 90 else 70),
+        animationSpec = if (isSwitch) snap() else tween(durationMillis = if (active) 90 else 70),
         label = "tvTopMenuPanelAlpha",
     )
     val isShown by remember { derivedStateOf { alpha.value > 0f } }

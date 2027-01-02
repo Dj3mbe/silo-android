@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.toArgb
  * chosen season, the highlighted row in a menu.
  *
  * It is chosen independently of the focus accent, from the same colour list.
- * New installs pair the gold accent with Graphite; it can also follow the
+ * New installs pair the gold accent with Violet; it can also follow the
  * accent ([MatchId]) or be a custom colour. With [glass] on, the colour is
  * drawn as a see-through tint with a bright edge and white text.
  *
@@ -53,8 +53,8 @@ object TvSelected {
 
     private var prefs: SharedPreferences? = null
 
-    /** [MatchId], [CustomId], or the id of an [AccentPreset]. New installs start on Graphite. */
-    var selectedId by mutableStateOf(AccentPreset.Graphite.id)
+    /** [MatchId], [CustomId], or the id of an [AccentPreset]. New installs start on Violet. */
+    var selectedId by mutableStateOf(AccentPreset.Purple.id)
         private set
 
     /** The viewer's own colour; used when [selectedId] is [CustomId]. */

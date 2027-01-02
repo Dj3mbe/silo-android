@@ -21,6 +21,7 @@ import org.siloserver.silo.tv.di.androidTvModule
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.TvAccent
 import org.siloserver.silo.tv.ui.theme.TvSelected
+import org.siloserver.silo.tv.ui.theme.TvThemeLooks
 import org.siloserver.silo.tv.watchnext.TvWorkerFactory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.retryWhen
@@ -43,6 +44,7 @@ class SiloTvApplication : Application(), Configuration.Provider, SingletonImageL
     override fun onCreate() {
         super.onCreate()
         // The accent colour must be known before the first screen draws.
+        TvThemeLooks.giveDefaultOnce(this)
         TvAccent.init(this)
         TvSelected.init(this)
         BkRainbow.init(this) { TvAccent.color }

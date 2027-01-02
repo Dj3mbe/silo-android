@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.ui.components.TvAccentSpinner
+import org.siloserver.silo.tv.ui.components.TvButton
 
 /**
  * TV description-translation affordance (Apple tvOS parity): a focusable
@@ -31,20 +32,20 @@ internal fun TvDescriptionTranslationSection(
     modifier: Modifier = Modifier,
 ) {
     when (phase) {
-        DescriptionTranslationPhase.Translating -> androidx.tv.material3.Button(
+        DescriptionTranslationPhase.Translating -> TvButton(
             onClick = {},
             enabled = false,
             modifier = modifier,
         ) {
             TvTranslatingDescriptionLabel()
         }
-        DescriptionTranslationPhase.Failed -> androidx.tv.material3.Button(
+        DescriptionTranslationPhase.Failed -> TvButton(
             onClick = onTranslate,
             modifier = modifier,
         ) {
             Text(stringResource(CommonR.string.detail_translation_failedRetry))
         }
-        DescriptionTranslationPhase.Idle -> androidx.tv.material3.Button(
+        DescriptionTranslationPhase.Idle -> TvButton(
             onClick = onTranslate,
             modifier = modifier,
         ) {

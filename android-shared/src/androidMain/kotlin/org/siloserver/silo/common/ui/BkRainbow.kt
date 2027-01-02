@@ -17,7 +17,7 @@ import kotlin.math.ceil
  * stays as it is. The phone app never loads it and keeps Silo's own colours.
  */
 object BkRainbow {
-    /** Whether viewers can turn it on. It is off until they do. */
+    /** Whether the switch is shown. It starts on. */
     const val IsOffered = true
 
     val Colors = listOf(
@@ -37,7 +37,7 @@ object BkRainbow {
     private var accent: () -> Color? = { null }
     private val bars = LruCache<Int, Brush>(BarsKept)
 
-    var on by mutableStateOf(false)
+    var on by mutableStateOf(IsOffered)
         private set
 
     /** Loads the saved choice. Call once from [android.app.Application.onCreate]. */
@@ -45,7 +45,7 @@ object BkRainbow {
         val stored = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs = stored
         this.accent = accent
-        on = IsOffered && stored.getBoolean(KeyOn, false)
+        on = IsOffered && stored.getBoolean(KeyOn, true)
     }
 
     fun toggle() {

@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -61,7 +60,7 @@ fun TvErrorScreen(
             )
             if (onRetry != null) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Button(
+                TvButton(
                     onClick = onRetry,
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {
@@ -69,7 +68,7 @@ fun TvErrorScreen(
                 }
             }
             if (secondaryActionLabel != null && onSecondaryAction != null) {
-                Button(
+                TvButton(
                     onClick = onSecondaryAction,
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {
@@ -77,7 +76,7 @@ fun TvErrorScreen(
                 }
             }
             if (onGoBack != null) {
-                Button(
+                TvButton(
                     onClick = onGoBack,
                     contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 ) {

@@ -20,7 +20,9 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.tv.R
 import org.siloserver.silo.tv.ui.components.TvFilterChip
+import org.siloserver.silo.tv.ui.theme.FocusEdgeRoom
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.focusEdgeRoom
 
 /**
  * BK: the profile's recent searches under the filters while the field is empty:
@@ -46,9 +48,9 @@ internal fun TvBkRecentSearchesRow(
             color = Color.White.copy(alpha = 0.72f),
         )
         LazyRow(
-            modifier = Modifier.focusRestorer(firstItemFocusRequester),
+            modifier = Modifier.focusEdgeRoom().focusRestorer(firstItemFocusRequester),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(end = Spacing.xs),
+            contentPadding = PaddingValues(start = FocusEdgeRoom, end = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             item(key = "clear-all") {

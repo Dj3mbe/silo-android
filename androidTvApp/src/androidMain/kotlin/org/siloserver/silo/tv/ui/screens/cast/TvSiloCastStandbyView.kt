@@ -36,12 +36,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.tv.material3.Button
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.cast.TvSiloCastReceiver
+import org.siloserver.silo.tv.ui.components.TvButton
 import org.siloserver.silo.tv.ui.theme.FocusAccent
 
 /** The standby screen owns focus until the player registers. */
@@ -156,7 +156,7 @@ private fun RemoteStatus(
                 )
             }
             if (onDisconnect != null && disconnectFocus != null) {
-                Button(onClick = onDisconnect, modifier = Modifier.focusRequester(disconnectFocus)) {
+                TvButton(onClick = onDisconnect, modifier = Modifier.focusRequester(disconnectFocus)) {
                     Icon(Icons.Outlined.TvOff, null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
                     Text(stringResource(CommonR.string.cast_standby_disconnect))
                 }

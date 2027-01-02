@@ -1,5 +1,7 @@
 package org.siloserver.silo.tv.ui.theme
 
+import android.content.Context
+
 /**
  * A ready-made accent and selected colour that look good together. A null
  * [selected] makes the selected colour follow the accent.
@@ -20,15 +22,16 @@ class TvThemeLook(
     }
 }
 
-/** The looks offered at the top of the Theme Colors panel, the same as in EmbX. */
+/** The looks offered at the top of the Theme Colors panel. */
 object TvThemeLooks {
     val all: List<TvThemeLook> = listOf(
+        TvThemeLook("Gold & Grey", AccentPreset.Gold, AccentPreset.Graphite),
         TvThemeLook("Aurora", AccentPreset.FreshMint, AccentPreset.Purple),
         TvThemeLook("Neon", AccentPreset.Cyan, AccentPreset.HotPink),
         TvThemeLook("Volt", AccentPreset.Lime, AccentPreset.Purple),
         TvThemeLook("Galaxy", AccentPreset.Cyan, AccentPreset.Purple),
         TvThemeLook("Sunset", AccentPreset.Sunshine, AccentPreset.HotPink),
-        TvThemeLook("Royal", AccentPreset.Sunshine, AccentPreset.Purple),
+        TvThemeLook("Royal", AccentPreset.Gold, AccentPreset.Purple),
         TvThemeLook("Miami", AccentPreset.FreshMint, AccentPreset.HotPink),
         TvThemeLook("Lagoon", AccentPreset.Aqua, AccentPreset.ElectricBlue),
         TvThemeLook("Candy", AccentPreset.Bubblegum, AccentPreset.Purple),
@@ -52,4 +55,22 @@ object TvThemeLooks {
         TvThemeLook("Diwali", AccentPreset.Sunshine, AccentPreset.Magenta),
         TvThemeLook("Xmas", AccentPreset.FreshMint, AccentPreset.FireRed),
     )
+
+    private const val PrefsName = "tv_appearance"
+    private const val KeyRoyalGiven = "royal_rainbow_given"
+
+    /**
+     * Moves every TV to the default look, Royal with Rainbow, once. What a viewer
+     * picks afterwards stays. Call before the theme's saved choices are read.
+     */
+    fun giveDefaultOnce(context: Context) {
+        val prefs = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KeyRoyalGiven, false)) return
+        prefs.edit()
+            .remove("accent_id")
+            .remove("selected_id")
+            .remove("rainbow")
+            .putBoolean(KeyRoyalGiven, true)
+            .apply()
+    }
 }

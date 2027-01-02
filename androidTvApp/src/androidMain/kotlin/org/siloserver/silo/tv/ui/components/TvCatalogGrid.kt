@@ -46,7 +46,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.LocalContentColor
 import androidx.tv.material3.MaterialTheme
@@ -488,7 +487,7 @@ internal fun TvLoadMoreRetryFooter(
                 // Keeps its place while the page loads, so the button doesn't move.
                 modifier = Modifier.alpha(if (failed) 1f else 0f),
             )
-            Button(
+            TvButton(
                 onClick = { if (failed) onRetry() },
                 contentPadding = PaddingValues(horizontal = 32.dp, vertical = 12.dp),
                 modifier = Modifier.onFocusChanged {

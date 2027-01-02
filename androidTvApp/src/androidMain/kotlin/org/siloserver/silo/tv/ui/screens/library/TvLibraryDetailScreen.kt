@@ -1,6 +1,9 @@
 package org.siloserver.silo.tv.ui.screens.library
 
 import org.siloserver.silo.tv.ui.components.TvAccentSpinner
+import org.siloserver.silo.tv.ui.components.TvButton
+import org.siloserver.silo.tv.ui.theme.FocusEdgeRoom
+import org.siloserver.silo.tv.ui.theme.focusEdgeRoom
 import org.siloserver.silo.viewmodel.DetailSeeds
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.text
@@ -68,7 +71,6 @@ import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.TvObservedFocusResult
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
 import androidx.tv.material3.Card
-import androidx.tv.material3.Button
 import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -394,7 +396,7 @@ private fun RecommendedTab(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(message.text(), modifier = Modifier.weight(1f))
-                        Button(onClick = viewModel::retryRecommended) { Text(stringResource(CommonR.string.common_retry)) }
+                        TvButton(onClick = viewModel::retryRecommended) { Text(stringResource(CommonR.string.common_retry)) }
                     }
                 }
             }
@@ -1134,9 +1136,11 @@ private fun GenreChipCloud(
         // half the viewport and read as clutter (QA 2026-07-08).
         androidx.compose.foundation.lazy.LazyRow(
             modifier = Modifier
+                .focusEdgeRoom()
                 .fillMaxWidth()
                 .focusGroup(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            contentPadding = PaddingValues(start = FocusEdgeRoom),
         ) {
             item(key = "genre-all") {
                 TvFilterChip(

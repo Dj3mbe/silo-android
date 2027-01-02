@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
@@ -156,13 +155,13 @@ fun TvTextInputDialog(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Spacer(modifier = Modifier.weight(1f))
-                        Button(
+                        TvButton(
                             onClick = onDismiss,
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         ) {
                             Text(text = stringResource(CommonR.string.common_cancel), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Button(
+                        TvButton(
                             onClick = submit,
                             enabled = canConfirm,
                             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
