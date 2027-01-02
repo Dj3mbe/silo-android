@@ -145,6 +145,18 @@
       "Calendar follows your device when its time zone changes",
       "A watched mark goes back to how it was if the change didn't save",
       "Pop-up boxes now dim the whole screen, plus other small improvements"
+    ],
+    "BK Jan 1 v1": [
+      "New Rainbow theme: rainbow outlines, progress bars and loading spinner. To turn it off, go to Settings > General > Theme Colors",
+      "New player: simpler controls at the bottom, with Subtitles, Audio and Playback on the right",
+      "Press OK once to pause, and again to play",
+      "Up or Down shows the controls. On shows, press Down again for the next episodes",
+      "Theme Colors has 26 looks, including holidays, and brighter colours",
+      "New splash screen in gold, silver and purple",
+      "Pick a second subtitle language for when your first isn't available",
+      "Subtitles no longer start in a language you didn't choose",
+      "The last episode of a season now shows as watched right away",
+      "Calendar stays on the day and title you picked, plus other small improvements"
     ]
   }
 }
