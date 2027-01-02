@@ -2,6 +2,8 @@ package org.siloserver.silo.tv.ui.screens.profiles
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +57,11 @@ import org.siloserver.silo.tv.ui.components.TvAuroraBackdrop
 import org.siloserver.silo.tv.ui.components.TvAuroraVariant
 import org.siloserver.silo.tv.ui.components.TvTextInputDialog
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.viewmodel.ProfileAllowancesUiState
 import org.siloserver.silo.viewmodel.ProfileAllowancesViewModel
 
@@ -270,25 +277,28 @@ private fun AllowanceRow(
     trailing: @Composable () -> Unit = {},
 ) {
     val shape = RoundedCornerShape(12.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.04f),
             contentColor = Color.White,
-            focusedContainerColor = Color.White.copy(alpha = 0.14f),
-            focusedContentColor = Color.White,
-            pressedContainerColor = Color.White.copy(alpha = 0.18f),
-            pressedContentColor = Color.White,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, Color.White.copy(alpha = 0.9f)), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.focusGlass(shape, visible = isFocused).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {

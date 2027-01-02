@@ -84,6 +84,7 @@ import org.siloserver.silo.tv.ui.focus.TvControlState
 import org.siloserver.silo.tv.ui.focus.tvControlSemantics
 import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
 import org.siloserver.silo.tv.ui.screens.auth.QrCodePanel
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.SiloSecondaryText
@@ -763,7 +764,7 @@ private fun TvPartySuggestionCard(
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
             border = ClickableSurfaceDefaults.border(
                 border = Border(BorderStroke(1.dp, PartyChromeBorder), shape = shape),
-                focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+                focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
             ),
             glow = ClickableSurfaceDefaults.glow(
                 focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.22f), elevation = 16.dp),
@@ -849,7 +850,7 @@ private fun TvPartySuggestCard(
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
             border = ClickableSurfaceDefaults.border(
                 border = Border(BorderStroke(0.dp, Color.Transparent), shape = shape),
-                focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+                focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
             ),
             modifier = modifier.tvControlSemantics(state),
         ) {

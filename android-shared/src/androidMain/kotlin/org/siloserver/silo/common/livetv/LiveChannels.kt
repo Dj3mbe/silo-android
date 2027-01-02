@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -16,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
 import org.siloserver.silo.common.R
+import org.siloserver.silo.common.ui.BkFocusGlass
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.livetv.OnNowEntry
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -88,14 +92,15 @@ fun LiveAction(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val tint = if (focused) Color.Black else Color.White
+    val glass = focused && tv
+    val tint = if (focused && !tv) Color.Black else Color.White
     Box(
         modifier.onFocusChanged { focused = it.isFocused }.clip(CircleShape)
-            .background(when {
+            .then(if (glass) Modifier.bkFocusGlass(CircleShape) else Modifier.background(when {
                 focused -> Color.White
                 selected -> Color(0xFF595B68)
                 else -> Color(0xBD292A30)
-            })
+            }))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { this.selected = selected }
             .then(if (compact) Modifier.height(28.dp) else if (tv) Modifier.height(36.dp).widthIn(min = 36.dp) else Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)),
@@ -164,7 +169,11 @@ fun LiveSearch(
                 true
             }.onFocusChanged { focused = it.isFocused }
                 .background(Color(0xFF25262D), CircleShape)
-                .border(if (focused) 2.dp else 1.dp, if (focused) Color.White else Color(0xFF555660), CircleShape)
+                .border(
+                    if (focused) 2.dp else 1.dp,
+                    if (!focused) SolidColor(Color(0xFF555660)) else if (tv) BkFocusGlass.outline() else SolidColor(Color.White),
+                    CircleShape,
+                )
                 .padding(horizontal = 16.dp, vertical = 9.dp).semantics { contentDescription = label },
             textStyle = TextStyle(Color.White, 16.sp),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),

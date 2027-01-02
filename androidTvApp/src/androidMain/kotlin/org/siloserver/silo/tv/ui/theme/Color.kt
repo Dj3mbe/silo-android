@@ -28,11 +28,6 @@ val DarkOutline = Color.White.copy(alpha = 0.12f)
 val DarkOutlineVariant = Color.White.copy(alpha = 0.08f)
 val Scrim = Color(0xFF000000)
 
-// Focus signature — tvOS uses a white-on-white card style with a soft shadow.
-// The ring colour is the user-selected accent, see Accent.kt.
-val FocusedContainer = SiloOnSurface
-val FocusedContent = DarkBackground
-
 // Selection signature — a hue distinct from the focus accent, so "this is the
 // current choice" and "this is where the cursor is" never look alike.
 // The colour is user-selected, see Selected.kt.

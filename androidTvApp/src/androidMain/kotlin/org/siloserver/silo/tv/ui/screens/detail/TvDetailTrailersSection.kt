@@ -56,6 +56,7 @@ import org.siloserver.silo.model.catalog.ItemVideo
 import org.siloserver.silo.model.catalog.TrailerRailEntry
 import org.siloserver.silo.model.catalog.trailerRailDurationLabel
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.SiloSecondaryText
@@ -182,7 +183,7 @@ private fun TvDetailTrailerCard(
                 .clip(cardShape)
                 .background(DarkSurfaceElevated)
                 .then(
-                    if (isFocused) Modifier.border(2.dp, FocusOutline, cardShape)
+                    if (isFocused) Modifier.border(FocusGlassRing, FocusOutline, cardShape)
                     else Modifier,
                 ),
             contentAlignment = Alignment.Center,

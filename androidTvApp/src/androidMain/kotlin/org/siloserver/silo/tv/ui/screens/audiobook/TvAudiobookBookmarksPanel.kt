@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.tv.material3.Border
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
 import org.siloserver.silo.tv.ui.focus.TvObservedFocusResult
@@ -45,7 +46,11 @@ import androidx.tv.material3.Text
 import org.siloserver.silo.model.audiobook.AudiobookBookmark
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * TV audiobook Bookmarks overlay. Mirrors the phone's bookmarks sheet over the
@@ -137,8 +142,7 @@ private fun BookmarkActionRow(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(if (isFocused) Color.White else Color.White.copy(alpha = 0.12f))
-            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (isFocused) Modifier.bkFocusGlass(RoundedCornerShape(8.dp)) else Modifier.background(Color.White.copy(alpha = 0.12f)))
             .focusRequester(focusRequester)
             .focusable(interactionSource = interactionSource)
             .combinedClickable(
@@ -153,7 +157,7 @@ private fun BookmarkActionRow(
             text = "+  $label", // i18n-ignore
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            color = if (isFocused) Color.Black else Color.White,
+            color = if (isFocused) FocusGlassContent else Color.White,
         )
     }
 }
@@ -168,7 +172,7 @@ private fun BookmarkRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val fg = if (isFocused) Color.Black else Color.White
+    val fg = if (isFocused) FocusGlassContent else Color.White
     // TV Surface (same pattern as TvMediaCard's Card): foundation
     // combinedClickable's onLongClick is unreliable for hardware D-pad
     // long-press, and delete is the only removal path for a bookmark.
@@ -180,14 +184,14 @@ private fun BookmarkRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = Color.White,
-            focusedContainerColor = Color.White,
-            focusedContentColor = Color.Black,
-            pressedContainerColor = Color.White,
-            pressedContentColor = Color.Black,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RoundedCornerShape(8.dp)),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RoundedCornerShape(8.dp)),
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -195,6 +199,7 @@ private fun BookmarkRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RoundedCornerShape(8.dp), visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,

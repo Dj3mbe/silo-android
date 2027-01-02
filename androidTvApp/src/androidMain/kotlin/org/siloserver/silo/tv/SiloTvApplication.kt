@@ -14,9 +14,11 @@ import org.siloserver.silo.common.direct.SiloDirectStarter
 import org.siloserver.silo.common.diagnostics.DiagnosticsCoordinator
 import org.siloserver.silo.common.diagnostics.DiagnosticsStartup
 import org.siloserver.silo.common.diagnostics.diagnosticsModule
+import org.siloserver.silo.common.ui.BkFocusGlass
 import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.di.sharedModules
 import org.siloserver.silo.tv.di.androidTvModule
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.TvAccent
 import org.siloserver.silo.tv.ui.theme.TvSelected
 import org.siloserver.silo.tv.watchnext.TvWorkerFactory
@@ -44,6 +46,7 @@ class SiloTvApplication : Application(), Configuration.Provider, SingletonImageL
         TvAccent.init(this)
         TvSelected.init(this)
         BkRainbow.init(this) { TvAccent.color }
+        BkFocusGlass.outline = { FocusOutline }
         DiagnosticsStartup.installCrashCapture(this)
         // Before any request: every HTTP client sends this as its User-Agent.
         org.siloserver.silo.network.SiloUserAgent.install(

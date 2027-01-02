@@ -182,12 +182,13 @@ import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvDiagnosticsViewM
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.dimWhenDisabled
 import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.endTextAlign
 import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
-import org.siloserver.silo.tv.ui.theme.endTextAlign
 import org.siloserver.silo.tv.ui.theme.inLayout
 import org.siloserver.silo.watchtogether.RoomSession
 
@@ -2967,7 +2968,7 @@ private fun TvSettingsPickerOptionRow(
         shape = ClickableSurfaceDefaults.shape(shape = RowShape),
         colors = ClickableSurfaceDefaults.colors(
             // The current option keeps the theme's "selected" fill at rest.
-            containerColor = if (selected) SelectedFill else TheatreGlassColors.TvRowResting,
+            containerColor = if (selected) OpenItemFill else TheatreGlassColors.TvRowResting,
             contentColor = TheatreGlassColors.PrimaryText,
             focusedContainerColor = TheatreGlassColors.TvRowFocused,
             focusedContentColor = TheatreGlassColors.TvRowFocusedContent,

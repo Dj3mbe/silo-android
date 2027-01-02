@@ -18,9 +18,9 @@ import org.siloserver.silo.tv.ui.theme.InterFamily
 import org.siloserver.silo.tv.ui.theme.startTextAlign
 
 /**
- * The TV player's visual language: tvOS's glass over the picture, Paper for
- * whatever has focus, Inter with tabular figures for anything that counts time.
- * Focus is an inversion to Paper with Ink content, never a scale, as on tvOS.
+ * The TV player's visual language: tvOS's glass over the picture, smoked
+ * glass for whatever has focus, Inter with tabular figures for anything that counts time.
+ * Focus is never a scale, as on tvOS.
  *
  * The video is on a surface of its own that nothing in the app can sample, so
  * the glass here is a flat wash without the blur.
@@ -30,7 +30,6 @@ internal object TvPlayerChrome {
     val Ink = Color(0xFF0B0B0C)
     val Graphite = Paper.copy(alpha = 0.60f)
     val Faint = Paper.copy(alpha = 0.38f)
-    val InkMuted = Ink.copy(alpha = 0.58f)
 
     /** Panels and menus over the picture: the fill tvOS uses on an Apple TV that can't blur video. */
     val PanelGlass = Color(0xFF1A1A1A).copy(alpha = 0.88f)

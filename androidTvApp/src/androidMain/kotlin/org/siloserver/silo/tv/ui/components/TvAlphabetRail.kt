@@ -2,7 +2,9 @@ package org.siloserver.silo.tv.ui.components
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +37,18 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * Right-edge vertical A–Z jump rail for the library Browse grid, following
@@ -208,7 +216,6 @@ private fun LetterButton(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val isAll = letter == "All"
-    val chip = isFocused || isSelected
 
     val shape = when {
         !expanded -> CircleShape
@@ -217,17 +224,15 @@ private fun LetterButton(
     }
     val containerColor = when {
         !expanded -> Color.Transparent
-        isAll && isFocused -> Color.White.copy(alpha = 0.94f)
-        isAll && isSelected -> Color.White.copy(alpha = 0.22f)
+        isFocused -> FocusGlassFill
+        isSelected -> Color.White.copy(alpha = 0.22f)
         isAll -> Color.White.copy(alpha = 0.08f)
-        chip -> Color.White
         else -> Color.Transparent
     }
     val contentColor = when {
         !expanded -> Color.Transparent
-        isFocused -> Color.Black
-        isAll && isSelected -> Color.White
-        isSelected -> Color.Black
+        isFocused -> FocusGlassContent
+        isSelected -> Color.White
         isAll -> Color.White.copy(alpha = 0.85f)
         else -> Color.White.copy(alpha = 0.55f)
     }
@@ -239,14 +244,13 @@ private fun LetterButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = containerColor,
             contentColor = contentColor,
-            focusedContainerColor = when {
-                !expanded -> Color.Transparent
-                isAll -> Color.White.copy(alpha = 0.94f)
-                else -> Color.White
-            },
-            focusedContentColor = Color.Black,
-            pressedContainerColor = Color.White,
-            pressedContentColor = Color.Black,
+            focusedContainerColor = if (expanded) FocusGlassFill else Color.Transparent,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = if (expanded) Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape) else Border.None,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = if (expanded && isAll) 1.05f else 1f),
         modifier = when {
@@ -283,9 +287,9 @@ private fun LetterButton(
                 color = contentColor,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                modifier = Modifier.focusGlass(shape, visible = isFocused).padding(horizontal = 14.dp, vertical = 6.dp),
             )
-            else -> Box(modifier = Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+            else -> Box(modifier = Modifier.focusGlass(shape, visible = isFocused).size(42.dp), contentAlignment = Alignment.Center) {
                 Text(
                     text = letter,
                     fontFamily = FontFamily.Monospace,

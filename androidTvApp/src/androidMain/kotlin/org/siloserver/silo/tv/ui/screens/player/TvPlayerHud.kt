@@ -152,11 +152,14 @@ import org.siloserver.silo.tv.ui.focus.TvFocusLog
 import org.siloserver.silo.tv.ui.focus.TvFrameRelocationMaxAttempts
 import org.siloserver.silo.tv.ui.focus.rememberTvContentInitialFocus
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
-import org.siloserver.silo.common.i18n.text
 import org.siloserver.silo.common.i18n.currentNumberLocale
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.SelectedFill
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.common.ui.components.RoomsIcon
 import org.siloserver.silo.model.catalog.EpisodeLabel
@@ -1913,17 +1916,17 @@ private fun HudEyebrow(text: String, modifier: Modifier = Modifier, trailing: St
 
 /** A small uppercase tag: SDH, FORCED, a resolution, an HDR format. */
 @Composable
-private fun HudChip(text: String, onPaper: Boolean = false) {
+private fun HudChip(text: String) {
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
-            .background(if (onPaper) TvPlayerChrome.Ink.copy(alpha = 0.10f) else TvPlayerChrome.Chip)
+            .background(TvPlayerChrome.Chip)
             .padding(horizontal = 5.dp, vertical = 2.dp),
     ) {
         Text(
             text = text.uppercase(),
             style = TvPlayerType.Chip,
-            color = if (onPaper) TvPlayerChrome.InkMuted else TvPlayerType.Chip.color,
+            color = TvPlayerType.Chip.color,
             maxLines = 1,
         )
     }
@@ -2255,7 +2258,7 @@ private fun HudSubtitleTrackRow(
                 )
                 parts.chips.forEach { chip ->
                     Spacer(modifier = Modifier.width(6.dp))
-                    HudChip(TvSubtitleChipLabels[chip]?.let { stringResource(it) } ?: chip, onPaper = isFocused)
+                    HudChip(TvSubtitleChipLabels[chip]?.let { stringResource(it) } ?: chip)
                 }
                 Spacer(modifier = Modifier.width(12.dp))
             }
@@ -2420,7 +2423,7 @@ private fun StyleColorSwatch(
     val isLightSwatch = isLightHexColor(hex)
     val checkTint = if (isLightSwatch) Color.Black.copy(alpha = 0.78f) else Color.White
     val selectedDescription = stringResource(CommonR.string.search_filterSelected, label)
-    // Focus is a Paper ring outside the swatch, so it reads on any colour.
+    // Focus is a ring outside the swatch, so it reads on any colour.
     Box(
         modifier = Modifier
             .size(32.dp)
@@ -2596,13 +2599,13 @@ private data class HudRowColors(
 
 private fun hudRowColors(focused: Boolean, current: Boolean = false): HudRowColors = when {
     focused -> HudRowColors(
-        background = TvPlayerChrome.Paper,
-        content = TvPlayerChrome.Ink,
-        detail = TvPlayerChrome.InkMuted,
-        chevron = TvPlayerChrome.Ink.copy(alpha = 0.45f),
+        background = FocusGlassFill,
+        content = FocusGlassContent,
+        detail = FocusGlassContent.copy(alpha = 0.72f),
+        chevron = FocusGlassContent.copy(alpha = 0.55f),
     )
     current -> HudRowColors(
-        background = SelectedFill,
+        background = OpenItemFill,
         content = SelectedContent,
         detail = SelectedContent.copy(alpha = 0.72f),
         chevron = SelectedContent.copy(alpha = 0.55f),
@@ -2620,8 +2623,9 @@ private fun Modifier.hudRow(background: Color, focused: Boolean = false, current
     heightIn(min = HudRowHeight)
         .clip(RoundedCornerShape(HudRowCorner))
         .background(background)
+        .focusGlass(RoundedCornerShape(HudRowCorner), visible = focused)
         .glassSheen(RoundedCornerShape(HudRowCorner), visible = current && !focused)
-        .then(if (focused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(HudRowCorner)) else Modifier)
+        .then(if (focused) Modifier.border(FocusGlassRing, FocusOutline, RoundedCornerShape(HudRowCorner)) else Modifier)
 
 /** The leading column, kept so labels line up; the current row is marked by its fill. */
 @Composable
@@ -2802,7 +2806,7 @@ private fun delayPicker(
 }
 
 /**
- * Drill-in setting row: label, current value, chevron, inverting to Paper on
+ * Drill-in setting row: label, current value, chevron, turning to glass on
  * focus. Activating (Select) runs [onActivate], which the caller wires to
  * present a [HudPickerDialog] or a page. Mirrors tvOS `HUDFocusedSettingRow`.
  */

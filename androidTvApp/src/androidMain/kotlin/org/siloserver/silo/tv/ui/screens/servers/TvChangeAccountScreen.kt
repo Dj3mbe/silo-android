@@ -68,6 +68,7 @@ import org.koin.core.context.GlobalContext
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.displayUppercase
 import org.siloserver.silo.common.i18n.stringResourceWithNames
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.common.ui.marquee.MarqueeColors
 import org.siloserver.silo.common.ui.marquee.MarqueeScene
 import org.siloserver.silo.common.ui.marquee.MarqueeScrim
@@ -83,6 +84,7 @@ import org.siloserver.silo.tv.ui.components.marquee.TvMarqueeBody
 import org.siloserver.silo.tv.ui.components.marquee.TvMarqueeHeadline
 import org.siloserver.silo.tv.ui.focus.TvFrameRelocationMaxAttempts
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.InterFamily
 import org.siloserver.silo.common.i18n.currentInterfaceLocale
 import org.siloserver.silo.util.firstInitial
@@ -112,9 +114,6 @@ private val CardTextGap = 11.dp
 private val CardFocusScale = 1.03f
 private val RailShape = RoundedCornerShape(8.dp)
 private val CardShape = RoundedCornerShape(15.dp)
-private val FocusFill = MarqueeColors.Ink
-private val OnFocus = Color.Black
-private val OnFocusFaint = Color.Black.copy(alpha = 0.40f)
 
 private const val AddServerKey = "add-server"
 private const val RailKeyPrefix = "server/"
@@ -377,8 +376,8 @@ private fun ScrollArrow(icon: ImageVector, visible: Boolean, label: String) {
 }
 
 /**
- * A server on the rail (or Add server): the focused row fills #EDEDED with
- * black text, the shown server keeps a dim fill (Roku CHROME_SELECTED_FILL).
+ * A server on the rail (or Add server): the focused row is smoked glass,
+ * the shown server keeps a dim fill (Roku CHROME_SELECTED_FILL).
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -391,17 +390,17 @@ private fun RailRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val ink = if (focused) OnFocus else MarqueeColors.Ink
+    val ink = if (focused) FocusGlassContent else MarqueeColors.Ink
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(RailRowHeight)
             .clip(RailShape)
-            .background(
+            .then(
                 when {
-                    focused -> FocusFill
-                    selected -> Color.White.copy(alpha = 0.14f)
-                    else -> Color.Transparent
+                    focused -> Modifier.bkFocusGlass(RailShape)
+                    selected -> Modifier.background(Color.White.copy(alpha = 0.14f))
+                    else -> Modifier
                 },
             )
             .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
@@ -475,7 +474,7 @@ private fun AddAccountCardRow(serverName: String, onClick: () -> Unit, modifier:
 /**
  * Roku's ServerCard: a warm tile with an initial, a bold title over a faint
  * line, and an optional trailing badge, on white 7% under a white 14%
- * outline. Focused, it fills #EDEDED with black text and grows 3%.
+ * outline. Focused, it is smoked glass and grows 3%.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -499,8 +498,10 @@ private fun ServerCardSurface(
                 scaleY = scale
             }
             .clip(CardShape)
-            .background(if (focused) FocusFill else Color.White.copy(alpha = 0.07f))
-            .then(if (focused) Modifier else Modifier.border(1.dp, MarqueeColors.Hairline, CardShape))
+            .then(
+                if (focused) Modifier.bkFocusGlass(CardShape)
+                else Modifier.background(Color.White.copy(alpha = 0.07f)).border(1.dp, MarqueeColors.Hairline, CardShape),
+            )
             .clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = CardPadding),
         verticalAlignment = Alignment.CenterVertically,
@@ -513,7 +514,7 @@ private fun ServerCardSurface(
                 fontFamily = InterFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (focused) OnFocus else MarqueeColors.Ink,
+                color = if (focused) FocusGlassContent else MarqueeColors.Ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -522,7 +523,7 @@ private fun ServerCardSurface(
                     text = subtitle,
                     fontFamily = InterFamily,
                     fontSize = 14.sp,
-                    color = if (focused) OnFocusFaint else MarqueeColors.InkTertiary,
+                    color = if (focused) FocusGlassContent.copy(alpha = 0.72f) else MarqueeColors.InkTertiary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 1.dp),

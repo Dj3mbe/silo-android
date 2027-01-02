@@ -105,6 +105,7 @@ import org.siloserver.silo.common.livetv.detailCell
 import org.siloserver.silo.common.livetv.glideToTop
 import org.siloserver.silo.common.livetv.prepareGlide
 import org.siloserver.silo.common.livetv.rowsOnScreen
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.common.ui.components.ThumbhashImage
 import org.siloserver.silo.livetv.GUIDE_SHIFT_MS
 import org.siloserver.silo.livetv.GUIDE_STEP_MS
@@ -121,12 +122,14 @@ import org.siloserver.silo.model.livetv.TvChannel
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.DarkOutline
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedContainer
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.SiloSecondaryText
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.inLayout
 
 // One minute of the guide on a TV: half an hour is 150 dp, so the grid shows
@@ -490,7 +493,7 @@ private fun LoadingRow(focused: Boolean, channelWidth: Dp) {
         LivePlaceholder(Modifier.width(channelWidth).fillMaxHeight().padding(end = 6.dp))
         Box(Modifier.weight(1f).fillMaxHeight()) {
             LivePlaceholder(Modifier.fillMaxSize())
-            if (focused) Box(Modifier.fillMaxSize().border(2.dp, FocusOutline, RoundedCornerShape(8.dp)))
+            if (focused) Box(Modifier.fillMaxSize().border(FocusGlassRing, FocusOutline, RoundedCornerShape(8.dp)))
         }
     }
 }
@@ -504,14 +507,13 @@ private fun ChannelHeader(
     val spoken = listOfNotNull(
         format.channelSpoken(channel), unplayable.takeIf { channel.cannotPlay },
     ).joinToString(", ")
-    val color = if (focused) FocusedContent else SiloOnSurface
+    val color = if (focused) FocusGlassContent else SiloOnSurface
     Row(
         modifier = modifier
             .fillMaxHeight()
             .padding(end = 6.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(if (focused) FocusedContainer else Color.Transparent)
-            .then(if (focused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (focused) Modifier.bkFocusGlass(RoundedCornerShape(8.dp)) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = spoken
                 heading()
@@ -533,7 +535,7 @@ private fun ChannelHeader(
                 maxLines = if (above == null) 2 else 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        if (channel.favorite) Icon(Icons.Rounded.Star, null, Modifier.size(14.dp), tint = if (focused) Color(0xFF885400) else Color(0xFFFBBF24))
+        if (channel.favorite) Icon(Icons.Rounded.Star, null, Modifier.size(14.dp), tint = Color(0xFFFBBF24))
     }
 }
 
@@ -634,7 +636,7 @@ private fun RowScope.BlockStrip(
             },
         ) {
             LivePlaceholder(Modifier.fillMaxSize().padding(horizontal = 1.dp))
-            if (unreadFocus) Box(Modifier.fillMaxSize().border(2.dp, FocusOutline, RoundedCornerShape(8.dp)))
+            if (unreadFocus) Box(Modifier.fillMaxSize().border(FocusGlassRing, FocusOutline, RoundedCornerShape(8.dp)))
         }
         visible.forEach { index ->
             val block = blocks.getOrNull(index) ?: return@forEach
@@ -696,7 +698,7 @@ private fun GuideBlockCell(
         }
     }
     val color = when {
-        focused -> FocusedContent
+        focused -> FocusGlassContent
         block.empty -> SiloSecondaryText
         else -> SiloOnSurface
     }
@@ -714,15 +716,16 @@ private fun GuideBlockCell(
             .background(if (block.empty) Color.Transparent else DarkBackground)
             .background(
                 when {
-                    focused -> FocusedContainer
+                    focused -> FocusGlassFill
                     block.empty -> Color.Transparent
                     onNow -> SelectedContainer
                     else -> DarkSurfaceElevated
                 },
             )
+            .focusGlass(shape, visible = focused)
             // What is on now carries its channel's color.
             .border(
-                if (focused) 2.dp else 1.dp,
+                if (focused) FocusGlassRing else 1.dp,
                 when {
                     focused -> FocusOutline
                     onNow && !block.empty -> SolidColor(LiveTvChannelColors.accent(channel).copy(alpha = 0.7f))

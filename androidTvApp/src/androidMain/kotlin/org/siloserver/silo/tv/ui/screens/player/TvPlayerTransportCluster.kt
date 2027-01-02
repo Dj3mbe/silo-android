@@ -55,7 +55,11 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * One focus requester per transport control, kept by the overlay so a closing
@@ -246,17 +250,18 @@ internal fun TvPlayerButton(
     // The color changes at once. Animated, it would trail behind the row as
     // the rows open, and look as if the button slid.
     val fill = when {
-        isFocused && progress == null -> Color.White
+        isFocused && progress == null -> FocusGlassFill
         isOpen -> OpenMenuFill
         isProminent -> Color.Black.copy(alpha = 0.8f)
         else -> TvPlayerChrome.ButtonRest
     }
-    val tint = if (isFocused && progress == null) Color.Black else Color.White
+    val tint = if (isFocused && progress == null) FocusGlassContent else Color.White
     val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier = modifier
             .height(TvPlayerMetrics.ButtonHeight)
             .background(fill, shape)
+            .focusGlass(shape, visible = isFocused && progress == null)
             .then(
                 if (progress == null) Modifier else Modifier.clip(shape).drawBehind {
                     drawRect(
@@ -267,7 +272,7 @@ internal fun TvPlayerButton(
             )
             .then(
                 if (isFocused) {
-                    Modifier.border(2.dp, FocusOutline, shape)
+                    Modifier.border(FocusGlassRing, FocusOutline, shape)
                 } else Modifier.border(0.75.dp, if (isProminent) Color.White.copy(alpha = 0.6f) else TvPlayerChrome.ButtonRing, shape),
             )
             .focusRequester(focus.requester(target))

@@ -1,6 +1,7 @@
 package org.siloserver.silo.tv.ui.screens.watchparty
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.border
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -94,12 +95,14 @@ import org.siloserver.silo.tv.ui.focus.TvRestoreFocusOnModalDismiss
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
 import org.siloserver.silo.tv.ui.theme.DarkBackground
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.SiloSecondaryText
 import org.siloserver.silo.tv.ui.theme.TvSkyline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.viewmodel.WatchPartyEpisodePicker
 import org.siloserver.silo.viewmodel.WatchPartyHomeShelves
 import org.siloserver.silo.viewmodel.WatchPartyItem
@@ -830,20 +833,23 @@ private fun ChromeIcon(icon: ImageVector, label: String, onClick: () -> Unit, mo
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
-            focusedContainerColor = FocusedContainer,
-            pressedContainerColor = FocusedContainer,
+            focusedContainerColor = FocusGlassFill,
+            pressedContainerColor = FocusGlassFill,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = modifier.size(TvSkyline.barIconSize),
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier.focusGlass(shape, visible = isFocused).fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (isFocused) FocusedContent else Color.White.copy(alpha = 0.62f),
+                tint = if (isFocused) FocusGlassContent else Color.White.copy(alpha = 0.62f),
                 modifier = Modifier.size(15.dp),
             )
         }

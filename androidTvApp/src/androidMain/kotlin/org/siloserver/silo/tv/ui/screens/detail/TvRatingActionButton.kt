@@ -5,6 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -74,6 +75,11 @@ import org.siloserver.silo.common.ui.adjustableRating
 import org.siloserver.silo.common.ui.display
 import org.siloserver.silo.model.catalog.RatingScore
 import org.siloserver.silo.repository.TitleRatings
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * What the star button does with the remote. OK opens an edit in place, from
@@ -152,7 +158,7 @@ internal fun TvRatingActionButton(
     val lit = isFocused || draft != null
     val nudges = isWatched && !current.isRated && !lit
     val fill by animateColorAsState(
-        targetValue = if (lit) Color.White else Color.White.copy(alpha = 0.10f),
+        targetValue = if (lit) FocusGlassFill else Color.White.copy(alpha = 0.10f),
         animationSpec = tween(180),
         label = "ratingFill",
     )
@@ -187,6 +193,8 @@ internal fun TvRatingActionButton(
                 )
             }
             .background(fill, CircleShape)
+            .focusGlass(CircleShape, visible = lit)
+            .then(if (lit) Modifier.border(FocusGlassRing, FocusOutline, CircleShape) else Modifier)
             .clip(CircleShape)
             .focusRequester(focusRequester)
             .onFocusChanged { if (!it.isFocused) editor.cancel() }
@@ -223,15 +231,15 @@ internal fun TvRatingActionButton(
             RatingStar(
                 fill = if (current.isRated) 1f else 0f,
                 size = 19.dp,
-                outline = if (isFocused) Color.Black else if (nudges) RatingStarColor else Color.White,
-                accent = if (isFocused) Color.Black else RatingStarColor,
+                outline = if (nudges) RatingStarColor else Color.White,
+                accent = RatingStarColor,
             )
             if (isFocused) {
                 Text(
                     text = stringResource(
                         if (isSeries) CommonR.string.detail_rating_rateSeries else CommonR.string.detail_rating_rate,
                     ),
-                    color = Color.Black,
+                    color = FocusGlassContent,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -246,7 +254,7 @@ private fun RatingEdit(draft: RatingScore, isSeries: Boolean) {
     if (isSeries) {
         Text(
             text = stringResource(CommonR.string.detail_rating_seriesCaption),
-            color = Color.Black.copy(alpha = 0.6f),
+            color = FocusGlassContent.copy(alpha = 0.72f),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.9.sp,
@@ -259,14 +267,14 @@ private fun RatingEdit(draft: RatingScore, isSeries: Boolean) {
         RatingStar(
             fill = draft.fillOfStar(index),
             size = 24.dp,
-            outline = Color.Black.copy(alpha = 0.28f),
-            accent = Color.Black,
+            outline = FocusGlassContent.copy(alpha = 0.45f),
+            accent = RatingStarColor,
         )
     }
     StepArrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, enabled = !draft.isMax)
     Text(
         text = if (draft.isRated) draft.display() else "–",
-        color = Color.Black,
+        color = FocusGlassContent,
         fontSize = 15.sp,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.End,
@@ -277,7 +285,7 @@ private fun RatingEdit(draft: RatingScore, isSeries: Boolean) {
 
 @Composable
 private fun StepArrow(icon: ImageVector, enabled: Boolean) {
-    Icon(icon, contentDescription = null, tint = Color.Black.copy(alpha = if (enabled) 0.85f else 0.22f), modifier = Modifier.size(18.dp))
+    Icon(icon, contentDescription = null, tint = FocusGlassContent.copy(alpha = if (enabled) 0.85f else 0.28f), modifier = Modifier.size(18.dp))
 }
 
 /**

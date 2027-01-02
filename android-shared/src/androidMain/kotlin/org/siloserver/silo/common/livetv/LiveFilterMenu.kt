@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,6 +37,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.flow.first
 import org.siloserver.silo.common.R
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.viewmodel.GuideFilter
 
 private val ChannelFilter.icon: ImageVector
@@ -143,10 +145,10 @@ private fun FilterRow(
     onClick: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val color = if (focused) Color.Black else Color.White
+    val color = if (focused && !tv) Color.Black else Color.White
     Row(
         modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.clip(RoundedCornerShape(10.dp))
-            .background(if (focused) Color.White else Color.Transparent)
+            .then(if (!focused) Modifier else if (tv) Modifier.bkFocusGlass(RoundedCornerShape(10.dp)) else Modifier.background(Color.White))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { if (checked != null) selected = checked }
             .heightIn(min = if (tv) 36.dp else 48.dp).padding(horizontal = 10.dp, vertical = 6.dp),

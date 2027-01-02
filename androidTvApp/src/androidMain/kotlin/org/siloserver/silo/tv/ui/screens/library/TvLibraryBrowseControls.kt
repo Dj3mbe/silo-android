@@ -1,5 +1,6 @@
 package org.siloserver.silo.tv.ui.screens.library
 
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -98,7 +99,11 @@ import org.siloserver.silo.tv.ui.components.tvSkylinePanelChrome
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.currentNumberLocale
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.fromLayoutStart
 import org.siloserver.silo.tv.ui.theme.inLayout
 
@@ -168,11 +173,7 @@ fun TvBrowseControlRow(
             Text(
                 text = sortDirection,
                 style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                color = if (foreground == Color.Black) {
-                    Color.Black.copy(alpha = 0.55f)
-                } else {
-                    BrowseSecondaryText
-                },
+                color = BrowseSecondaryText,
                 fontWeight = FontWeight.Medium,
                 maxLines = 1,
             )
@@ -279,11 +280,11 @@ internal fun BrowseControlPill(
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     val container = when {
-        isFocused -> Color.White.copy(alpha = 0.94f)
+        isFocused -> FocusGlassFill
         active -> Color.White.copy(alpha = 0.22f)
         else -> Color.White.copy(alpha = 0.08f)
     }
-    val foreground = if (isFocused) Color.Black else Color.White
+    val foreground = if (isFocused) FocusGlassContent else Color.White
 
     Surface(
         onClick = onClick,
@@ -292,10 +293,10 @@ internal fun BrowseControlPill(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = container,
             contentColor = foreground,
-            focusedContainerColor = Color.White.copy(alpha = 0.94f),
-            focusedContentColor = Color.Black,
-            pressedContainerColor = Color.White.copy(alpha = 0.94f),
-            pressedContentColor = Color.Black,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
         border = ClickableSurfaceDefaults.border(
@@ -304,7 +305,7 @@ internal fun BrowseControlPill(
                 shape = RoundedCornerShape(999.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = RoundedCornerShape(999.dp),
             ),
         ),
@@ -313,7 +314,7 @@ internal fun BrowseControlPill(
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+            modifier = Modifier.focusGlass(RoundedCornerShape(999.dp), visible = isFocused).padding(horizontal = 14.dp, vertical = 7.dp),
         ) {
             content(foreground)
         }
@@ -400,11 +401,7 @@ fun TvBrowseSortPanel(
                             Text(
                                 text = option.directionLabel(order),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                                color = if (foreground == Color.Black) {
-                                    Color.Black.copy(alpha = 0.55f)
-                                } else {
-                                    BrowseSecondaryText
-                                },
+                                color = BrowseSecondaryText,
                                 maxLines = 1,
                             )
                             Icon(
@@ -887,8 +884,8 @@ private fun BrowsePanelMonoHeader(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * A full-width panel list row: transparent at rest, white rounded fill with
- * black content while focused (tvOS `TVBrowsePanelRowStyle`).
+ * A full-width panel list row: transparent at rest, smoked glass while
+ * focused (tvOS `TVBrowsePanelRowStyle`).
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -900,7 +897,7 @@ private fun BrowsePanelRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val foreground = (if (isFocused) Color.Black else Color.White).copy(
+    val foreground = (if (isFocused) FocusGlassContent else Color.White).copy(
         alpha = if (isFocused) 1f else contentAlpha,
     )
 
@@ -911,14 +908,14 @@ private fun BrowsePanelRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = foreground,
-            focusedContainerColor = Color.White,
-            focusedContentColor = Color.Black,
-            pressedContainerColor = Color.White,
-            pressedContentColor = Color.Black,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RoundedCornerShape(8.dp)),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RoundedCornerShape(8.dp)),
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -928,6 +925,7 @@ private fun BrowsePanelRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .focusGlass(RoundedCornerShape(8.dp), visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 9.dp),
         ) {

@@ -41,11 +41,13 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 
 /** One row of a [TvChoiceSheet]: an icon, a title and the line under it. */
 data class TvChoice(
@@ -122,7 +124,7 @@ fun TvChoiceSheet(
     }
 }
 
-/** The focused row fills Paper with dark text; the others rest on white 7%. */
+/** The focused row is smoked glass; the others rest on white 7%. */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun ChoiceRow(
@@ -134,13 +136,13 @@ private fun ChoiceRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val ink = if (focused) TvPlayerChrome.Ink else TvPlayerChrome.Paper
+    val ink = if (focused) FocusGlassContent else TvPlayerChrome.Paper
     Row(
         modifier = modifier
             .fillMaxWidth()
             .height(if (detail == null) 44.dp else RowHeight)
             .clip(RowShape)
-            .background(if (focused) TvPlayerChrome.Paper else Color.White.copy(alpha = 0.07f))
+            .then(if (focused) Modifier.bkFocusGlass(RowShape) else Modifier.background(Color.White.copy(alpha = 0.07f)))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -156,7 +158,7 @@ private fun ChoiceRow(
                 modifier = Modifier
                     .size(IconTile)
                     .clip(RoundedCornerShape(9.dp))
-                    .background(if (focused) Color.Black.copy(alpha = 0.08f) else Color(0xFF3A3A3C)),
+                    .background(if (focused) Color.White.copy(alpha = 0.14f) else Color(0xFF3A3A3C)),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(icon, contentDescription = null, tint = ink, modifier = Modifier.size(IconGlyph))
@@ -169,7 +171,7 @@ private fun ChoiceRow(
                 Text(
                     text = detail,
                     style = TvPlayerType.RowDetail,
-                    color = if (focused) TvPlayerChrome.InkMuted else TvPlayerChrome.Graphite,
+                    color = if (focused) FocusGlassContent.copy(alpha = 0.72f) else TvPlayerChrome.Graphite,
                     maxLines = 1,
                     modifier = Modifier.padding(top = 2.dp),
                 )

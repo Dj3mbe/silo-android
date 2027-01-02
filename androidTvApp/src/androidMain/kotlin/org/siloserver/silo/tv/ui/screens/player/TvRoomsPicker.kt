@@ -1,7 +1,10 @@
 package org.siloserver.silo.tv.ui.screens.player
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -96,7 +100,12 @@ import org.siloserver.silo.tv.ui.components.TvTextInputDialog
 import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
 import org.siloserver.silo.tv.ui.components.tvDialogSurface
 import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.LeftToRight
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /** What the picker names. Everything is empty until the catalog answers. */
 internal data class TvRoomsTitle(val heading: String = "", val code: UiText? = null, val episode: String? = null)
@@ -303,16 +312,22 @@ private fun TvPressable(
     onHold: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    val shape = if (round) CircleShape else RoundedCornerShape(12.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
-        onClick = onClick, onLongClick = onHold, modifier = modifier,
-        shape = ClickableSurfaceDefaults.shape(if (round) CircleShape else RoundedCornerShape(12.dp)),
+        onClick = onClick, onLongClick = onHold, modifier = modifier, interactionSource = interactionSource,
+        shape = ClickableSurfaceDefaults.shape(shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = rest, contentColor = TvPlayerChrome.Paper,
-            focusedContainerColor = TvPlayerChrome.Paper, focusedContentColor = TvPlayerChrome.Ink,
-            pressedContainerColor = TvPlayerChrome.Paper, pressedContentColor = TvPlayerChrome.Ink,
+            focusedContainerColor = FocusGlassFill, focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill, pressedContentColor = FocusGlassContent,
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-    ) { content() }
+    ) { Box(Modifier.focusGlass(shape, visible = isFocused), propagateMinConstraints = true) { content() } }
 }
 
 @Composable
@@ -378,9 +393,7 @@ private fun RoomRow(
             Column(Modifier.weight(1f)) {
                 Text(name, style = TvPlayerType.Row, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (status != null) {
-                    // Red does not read on the light fill of a focused row.
-                    val alert = failed && tint == TvPlayerChrome.Paper
-                    Text(status, style = TvPlayerType.RowDetail, color = if (alert) TvPlayerChrome.StopText else tint.copy(alpha = 0.66f))
+                    Text(status, style = TvPlayerType.RowDetail, color = if (failed) TvPlayerChrome.StopText else tint.copy(alpha = 0.66f))
                 }
             }
             if (on != null) RoomCheck(on, joining, tint)
@@ -398,9 +411,8 @@ private fun RoomCheck(on: Boolean, joining: Boolean, tint: Color) {
             else CircularProgressIndicator(Modifier.size(32.dp), tint, 1.5.dp, track)
         }
         if (on) {
-            val mark = if (tint == TvPlayerChrome.Paper) TvPlayerChrome.Ink else TvPlayerChrome.Paper
             Box(Modifier.size(24.dp).background(tint, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = mark)
+                Icon(Icons.Filled.Check, null, Modifier.size(16.dp), tint = TvPlayerChrome.Ink)
             }
         } else {
             Box(Modifier.size(24.dp).border(1.5.dp, tint.copy(alpha = 0.45f), CircleShape))

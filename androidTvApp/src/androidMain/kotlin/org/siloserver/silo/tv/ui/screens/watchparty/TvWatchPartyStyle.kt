@@ -82,11 +82,13 @@ import org.siloserver.silo.tv.ui.focus.tvControlSemantics
 import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.SiloSecondaryText
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.mirrored
 import org.siloserver.silo.common.i18n.currentInterfaceLocale
 import org.siloserver.silo.util.firstInitial
@@ -132,7 +134,7 @@ internal val PartyAmberText = Color(0xFFF5C563)
 internal val PartyEmerald = Color(0xFF34D399)
 internal val PartyRose = Color(0xFFFB7185)
 internal val PartyDestructive = Color(0xFFF2667D)
-internal val PartyDestructiveFocused = Color(0xFFC8243B)
+internal val PartyDestructiveFocused = Color(0xFFFF8A9B)
 internal val PartyChromeFill = Color.White.copy(alpha = 0.10f)
 internal val PartyChromeBorder = Color.White.copy(alpha = 0.14f)
 
@@ -248,8 +250,8 @@ internal fun TvPartyBackdrop(
 internal enum class TvPartyButtonKind { Primary, Secondary, Outlined }
 
 /**
- * The room's pill button: white primary, chrome secondary, outlined. Focus
- * always inverts to the white capsule, as the rest of the TV app does. A
+ * The room's pill button: bright primary, chrome secondary, outlined. Focus
+ * is always smoked glass, as the rest of the TV app does. A
  * [state] gated by work in flight stays focusable and dims.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -269,11 +271,11 @@ internal fun TvPartyButton(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(100.dp)
     val (restFill, restContent, restBorder) = when (kind) {
-        TvPartyButtonKind.Primary -> Triple(SiloOnSurface, DarkBackground, Color.Transparent)
+        TvPartyButtonKind.Primary -> Triple(SiloOnSurface.copy(alpha = 0.22f), SiloOnSurface, Color.Transparent)
         TvPartyButtonKind.Secondary -> Triple(PartyChromeFill, SiloOnSurface, PartyChromeBorder)
         TvPartyButtonKind.Outlined -> Triple(Color.Transparent, SiloOnSurface, SiloOnSurface.copy(alpha = 0.8f))
     }
-    val content = if (isFocused) FocusedContent else restContent
+    val content = if (isFocused) FocusGlassContent else restContent
     Surface(
         onClick = { state.perform(onClick) },
         enabled = state.focusable,
@@ -282,17 +284,17 @@ internal fun TvPartyButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = restFill,
             contentColor = restContent,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = restFill,
             disabledContentColor = restContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, restBorder), shape = shape),
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.22f), elevation = 16.dp),
@@ -303,6 +305,7 @@ internal fun TvPartyButton(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .height(height)
                 .padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -342,15 +345,15 @@ internal fun TvPartyCodePill(code: String, onClick: () -> Unit, modifier: Modifi
         colors = ClickableSurfaceDefaults.colors(
             containerColor = PartyChromeFill,
             contentColor = SiloOnSurface,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, PartyChromeBorder), shape = shape),
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.22f), elevation = 16.dp),
@@ -359,6 +362,7 @@ internal fun TvPartyCodePill(code: String, onClick: () -> Unit, modifier: Modifi
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .height(34.dp)
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -369,7 +373,7 @@ internal fun TvPartyCodePill(code: String, onClick: () -> Unit, modifier: Modifi
                 fontSize = TvPartyMetrics.caption,
                 fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.4.sp,
-                color = if (isFocused) Color.Black.copy(alpha = 0.5f) else SiloSecondaryText,
+                color = if (isFocused) FocusGlassContent.copy(alpha = 0.72f) else SiloSecondaryText,
             )
             Text(
                 text = code,
@@ -377,12 +381,12 @@ internal fun TvPartyCodePill(code: String, onClick: () -> Unit, modifier: Modifi
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 3.sp,
-                color = if (isFocused) FocusedContent else SiloOnSurface,
+                color = if (isFocused) FocusGlassContent else SiloOnSurface,
             )
             Icon(
                 imageVector = Icons.Filled.QrCode2,
                 contentDescription = stringResource(CommonR.string.watchParty_invite_friends),
-                tint = if (isFocused) Color.Black.copy(alpha = 0.6f) else SiloSecondaryText,
+                tint = if (isFocused) FocusGlassContent.copy(alpha = 0.72f) else SiloSecondaryText,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -403,26 +407,29 @@ internal fun TvPartyOptionsButton(onClick: () -> Unit, modifier: Modifier = Modi
         colors = ClickableSurfaceDefaults.colors(
             containerColor = PartyChromeFill,
             contentColor = SiloOnSurface,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, PartyChromeBorder), shape = shape),
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.22f), elevation = 16.dp),
         ),
         modifier = modifier,
     ) {
-        Box(modifier = Modifier.size(width = 68.dp, height = 38.dp), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier.focusGlass(shape, visible = isFocused).size(width = 68.dp, height = 38.dp),
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 imageVector = Icons.Filled.MoreHoriz,
                 contentDescription = stringResource(CommonR.string.watchParty_options_title),
-                tint = if (isFocused) FocusedContent else SiloOnSurface,
+                tint = if (isFocused) FocusGlassContent else SiloOnSurface,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -628,15 +635,15 @@ internal fun TvPartyInviteSeat(onClick: () -> Unit, modifier: Modifier = Modifie
             colors = ClickableSurfaceDefaults.colors(
                 containerColor = Color.Transparent,
                 contentColor = SiloSecondaryText,
-                focusedContainerColor = FocusedContainer,
-                focusedContentColor = FocusedContent,
-                pressedContainerColor = FocusedContainer,
-                pressedContentColor = FocusedContent,
+                focusedContainerColor = FocusGlassFill,
+                focusedContentColor = FocusGlassContent,
+                pressedContainerColor = FocusGlassFill,
+                pressedContentColor = FocusGlassContent,
             ),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
             border = ClickableSurfaceDefaults.border(
                 border = Border(BorderStroke(size * 0.035f, Color.White.copy(alpha = 0.22f)), shape = CircleShape),
-                focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = CircleShape),
+                focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = CircleShape),
             ),
             glow = ClickableSurfaceDefaults.glow(
                 focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.22f), elevation = 16.dp),
@@ -645,11 +652,14 @@ internal fun TvPartyInviteSeat(onClick: () -> Unit, modifier: Modifier = Modifie
                 .padding(top = size * 0.12f)
                 .size(size * 1.14f),
         ) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.focusGlass(CircleShape, visible = isFocused).fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
                 Icon(
                     imageVector = Icons.Filled.Add,
                     contentDescription = stringResource(CommonR.string.watchParty_invite_friends),
-                    tint = if (isFocused) FocusedContent else SiloSecondaryText,
+                    tint = if (isFocused) FocusGlassContent else SiloSecondaryText,
                     modifier = Modifier.size(size * 0.42f),
                 )
             }
@@ -712,7 +722,7 @@ internal fun TvPartyOptionRow(
     val shape = RoundedCornerShape(10.dp)
     val titleColor = when {
         isFocused && destructive -> PartyDestructiveFocused
-        isFocused -> FocusedContent
+        isFocused -> FocusGlassContent
         destructive -> PartyDestructive
         else -> SiloOnSurface
     }
@@ -724,17 +734,17 @@ internal fun TvPartyOptionRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.04f),
             contentColor = SiloOnSurface,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.04f),
             disabledContentColor = SiloOnSurface,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)), shape = shape),
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         glow = ClickableSurfaceDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.18f), elevation = 12.dp),
@@ -747,6 +757,7 @@ internal fun TvPartyOptionRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -764,7 +775,7 @@ internal fun TvPartyOptionRow(
                 Text(
                     text = value,
                     fontSize = 14.sp,
-                    color = (if (isFocused) FocusedContent else SiloOnSurface).copy(alpha = 0.7f),
+                    color = (if (isFocused) FocusGlassContent else SiloOnSurface).copy(alpha = 0.7f),
                     maxLines = 1,
                 )
             }

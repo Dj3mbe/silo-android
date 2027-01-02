@@ -16,7 +16,6 @@ import android.content.ComponentName
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -97,6 +96,7 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.i18n.LocaleFormat
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.common.ui.components.DefaultArtworkKind
 import org.siloserver.silo.common.player.AudiobookPlayerViewModel
 import org.siloserver.silo.common.player.SiloPlaybackService
@@ -118,7 +118,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import org.siloserver.silo.common.player.errorText
 import org.siloserver.silo.common.player.skipIntervalErrorText
-import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.LeftToRight
 import org.siloserver.silo.tv.ui.theme.inLayout
 
@@ -735,7 +735,6 @@ private val TvAudiobookFallbackAccent = Color(0xFFEDEDED)
 
 /** tvOS `.bordered` buttons: a translucent fill with white glyphs until focused. */
 internal val TvAudiobookControlFill = Color.White.copy(alpha = 0.12f)
-internal val TvAudiobookControlFocusedFill = Color(0xFFF2F2F2)
 
 /** How long the remote rests before the timeline jumps to the previewed time. */
 private const val TvAudiobookScrubCommitMillis = 900L
@@ -1036,14 +1035,12 @@ private fun TvAudiobookMoreRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val bg = if (isFocused) Color.White else Color.White.copy(alpha = 0.08f)
-    val fg = if (isFocused) Color.Black else Color.White
+    val fg = if (isFocused) FocusGlassContent else Color.White
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(bg)
-            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(14.dp)) else Modifier)
+            .then(if (isFocused) Modifier.bkFocusGlass(RoundedCornerShape(14.dp)) else Modifier.background(Color.White.copy(alpha = 0.08f)))
             .let { mod -> if (focusRequester != null) mod.focusRequester(focusRequester) else mod }
             .focusable(interactionSource = interactionSource)
             .onPreviewKeyEvent { e ->
@@ -1080,13 +1077,12 @@ private fun TvAudiobookPillButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val bg = if (isFocused) TvAudiobookControlFocusedFill else TvAudiobookControlFill
-    val fg = if (isFocused) Color.Black else Color.White
+    val fg = if (isFocused) FocusGlassContent else Color.White
     Row(
         modifier = modifier
             .height(height)
             .clip(RoundedCornerShape(height / 2))
-            .background(bg)
+            .then(if (isFocused) Modifier.bkFocusGlass(RoundedCornerShape(height / 2)) else Modifier.background(TvAudiobookControlFill))
             .let { mod -> if (focusRequester != null) mod.focusRequester(focusRequester) else mod }
             // Ahead of the focusable, so it binds to this pill's own focus target.
             .tvFocusSuppressed(focusSuppressed)

@@ -2,7 +2,9 @@ package org.siloserver.silo.tv.ui.screens.detail
 
 import android.content.res.Resources
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -62,7 +65,12 @@ import org.siloserver.silo.model.catalog.ItemDetail
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /** One place to jump to: a chapter, or a part of a book without chapters. */
 internal data class TvAudiobookPickerEntry(
@@ -243,22 +251,26 @@ private fun PickerRowButton(
     val isCurrent = row.progress != null
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val content = if (isFocused) Color.Black else Color.White
-    val quiet = content.copy(alpha = if (isFocused) 0.6f else 0.55f)
+    val content = if (isFocused) FocusGlassContent else Color.White
+    val quiet = content.copy(alpha = if (isFocused) 0.72f else 0.55f)
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(8.dp)),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = if (isCurrent) 0.14f else 0.06f),
-            focusedContainerColor = Color.White,
-            pressedContainerColor = Color.White,
+            focusedContainerColor = FocusGlassFill,
+            pressedContainerColor = FocusGlassFill,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = RoundedCornerShape(8.dp)),
+        ),
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RoundedCornerShape(8.dp), visible = isFocused)
                 .fillMaxWidth()
                 // Progress through the chapter fills left to right in every language.
                 .drawWithContent {
@@ -307,7 +319,7 @@ private fun PickerRowButton(
                         fontSize = 14.sp,
                         lineHeight = 16.sp,
                         fontWeight = FontWeight.Bold,
-                        color = if (isFocused) Color.White else Color.Black,
+                        color = Color.Black,
                         maxLines = 1,
                         modifier = Modifier
                             .background(content, RoundedCornerShape(3.dp))

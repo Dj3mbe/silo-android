@@ -51,6 +51,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -66,6 +67,11 @@ import org.siloserver.silo.common.ui.components.rememberNoticeCountdownFill
 import org.siloserver.silo.domain.player.BufferingQualityController
 import org.siloserver.silo.domain.player.BufferingQualityPill
 import org.siloserver.silo.tv.ui.focus.rememberTvContentInitialFocus
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /** The buffering-pill action that has focus, so the screen's root Select can act on it. */
 enum class TvBufferingPillAction { Lower, Keep, Restore }
@@ -368,7 +374,7 @@ private fun TvBufferingPillCard(
 
 /**
  * One action capsule. The primary action reads as primary even unfocused (a
- * filled capsule; the secondary is outlined); focus lights either white.
+ * filled capsule; the secondary is outlined); focus turns either to glass.
  */
 @Composable
 private fun TvBufferingPillButton(
@@ -382,17 +388,17 @@ private fun TvBufferingPillButton(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(percent = 50)
     val background = when {
-        isFocused -> Color.White
+        isFocused -> FocusGlassFill
         emphasized -> Color.White.copy(alpha = 0.24f)
         else -> Color.Transparent
     }
-    val borderColor = when {
-        isFocused -> Color.White
-        emphasized -> Color.Transparent
-        else -> Color.White.copy(alpha = 0.35f)
+    val outline = when {
+        isFocused -> FocusOutline
+        emphasized -> SolidColor(Color.Transparent)
+        else -> SolidColor(Color.White.copy(alpha = 0.35f))
     }
     val textColor = when {
-        isFocused -> Color.Black
+        isFocused -> FocusGlassContent
         emphasized -> Color.White
         else -> Color.White.copy(alpha = 0.8f)
     }
@@ -402,7 +408,8 @@ private fun TvBufferingPillButton(
             .onFocusChanged { onFocused(it.isFocused) }
             .clip(shape)
             .background(background, shape)
-            .border(BorderStroke(2.dp, borderColor), shape)
+            .focusGlass(shape, visible = isFocused)
+            .border(BorderStroke(FocusGlassRing, outline), shape)
             .clickable(interactionSource = interactionSource, indication = null) { onClick() },
     ) {
         Text(

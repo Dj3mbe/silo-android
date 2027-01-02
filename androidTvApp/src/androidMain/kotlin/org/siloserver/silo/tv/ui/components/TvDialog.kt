@@ -48,6 +48,11 @@ import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
 import org.siloserver.silo.tv.ui.screens.player.outerShadow
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /** How a dialog button reads: the safe way out, the recommended action, or a destructive one. */
 enum class TvDialogActionStyle { Default, Primary, Destructive }
@@ -213,7 +218,7 @@ fun TvDialogCard(
 
 /**
  * A dialog button. At rest it is a quiet capsule (destructive: bright red on
- * a red tint, legible on the dark card); focused, it fills Paper, or red for
+ * a red tint, legible on the dark card); focused, it is smoked glass, or red for
  * a destructive action, so the button you are on is never in doubt.
  */
 @Composable
@@ -229,7 +234,7 @@ fun TvDialogButton(
     val destructive = style == TvDialogActionStyle.Destructive
     val (fill, textColor) = when {
         isFocused && destructive -> TvPlayerChrome.Stop to Color.White
-        isFocused -> TvPlayerChrome.Paper to TvPlayerChrome.Ink
+        isFocused -> FocusGlassFill to FocusGlassContent
         destructive -> TvPlayerChrome.StopRest to TvPlayerChrome.StopText
         else -> Color.White.copy(alpha = 0.08f) to TvPlayerChrome.Paper
     }
@@ -246,6 +251,8 @@ fun TvDialogButton(
             )
             .clip(shape)
             .background(fill)
+            .focusGlass(shape, visible = isFocused && !destructive)
+            .then(if (isFocused) Modifier.border(FocusGlassRing, FocusOutline, shape) else Modifier)
             .clickable(
                 enabled = enabled,
                 interactionSource = interactionSource,

@@ -83,8 +83,12 @@ import org.siloserver.silo.tv.ui.components.TvErrorScreen
 import org.siloserver.silo.tv.ui.components.TvLoadingScreen
 import org.siloserver.silo.tv.ui.components.tvDialogSurface
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.tvPresetGridColumns
 import java.time.LocalDate
 import org.koin.compose.viewmodel.koinViewModel
@@ -700,12 +704,12 @@ private fun FilterChoiceChip(
     val isFocused by interactionSource.collectIsFocusedAsState()
 
     val container = when {
-        isFocused -> Color.White.copy(alpha = 0.94f)
+        isFocused -> FocusGlassFill
         selected -> Color.White.copy(alpha = 0.22f)
         else -> Color.White.copy(alpha = 0.08f)
     }
     val foreground = when {
-        isFocused -> Color.Black
+        isFocused -> FocusGlassContent
         selected -> Color.White
         else -> Color.White.copy(alpha = 0.85f)
     }
@@ -717,10 +721,10 @@ private fun FilterChoiceChip(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = container,
             contentColor = foreground,
-            focusedContainerColor = Color.White.copy(alpha = 0.94f),
-            focusedContentColor = Color.Black,
-            pressedContainerColor = Color.White.copy(alpha = 0.94f),
-            pressedContentColor = Color.Black,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
@@ -732,7 +736,7 @@ private fun FilterChoiceChip(
                 shape = RoundedCornerShape(999.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = RoundedCornerShape(999.dp),
             ),
         ),
@@ -749,7 +753,7 @@ private fun FilterChoiceChip(
             color = foreground,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
-            modifier = Modifier.padding(horizontal = 13.dp, vertical = 6.dp),
+            modifier = Modifier.focusGlass(RoundedCornerShape(999.dp), visible = isFocused).padding(horizontal = 13.dp, vertical = 6.dp),
         )
     }
 }

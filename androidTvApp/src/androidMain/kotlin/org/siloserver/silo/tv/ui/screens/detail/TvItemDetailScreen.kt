@@ -193,6 +193,9 @@ import org.siloserver.silo.tv.ui.screens.watchparty.rememberTvWatchPartyDetailOp
 import org.siloserver.silo.tv.ui.screens.watchparty.rememberTvWatchPartyPlayGuard
 import org.siloserver.silo.tv.ui.screens.watchparty.tvWatchPartyItem
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.watchtogether.WatchPartyDestination
 import org.siloserver.silo.tv.ui.theme.Spacing
@@ -3506,7 +3509,7 @@ private fun TvAudiobookDetailActionRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val secondaryColor = if (isFocused) Color.Black.copy(alpha = 0.62f) else Color.White.copy(alpha = 0.58f)
+    val secondaryColor = if (isFocused) FocusGlassContent.copy(alpha = 0.72f) else Color.White.copy(alpha = 0.58f)
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
@@ -3514,10 +3517,10 @@ private fun TvAudiobookDetailActionRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.06f),
             contentColor = Color.White,
-            focusedContainerColor = Color.White,
-            focusedContentColor = Color.Black,
-            pressedContainerColor = Color.White,
-            pressedContentColor = Color.Black,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.015f),
         border = ClickableSurfaceDefaults.border(
@@ -3526,7 +3529,7 @@ private fun TvAudiobookDetailActionRow(
                 shape = RoundedCornerShape(8.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = RoundedCornerShape(8.dp),
             ),
         ),

@@ -68,12 +68,16 @@ import org.siloserver.silo.common.ui.plainClip
 import org.siloserver.silo.model.personal.UserLibrary
 import org.siloserver.silo.tv.ui.shell.TvLibraryPill
 import org.siloserver.silo.tv.ui.shell.TvLibraryTabType
-import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.SelectedFill
-import org.siloserver.silo.tv.ui.theme.glassSheen
-import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.DarkBackground
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
+import org.siloserver.silo.tv.ui.theme.SelectedContent
+import org.siloserver.silo.tv.ui.theme.SiloOnSurface
+import org.siloserver.silo.tv.ui.theme.focusGlass
+import org.siloserver.silo.tv.ui.theme.glassSheen
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import org.siloserver.silo.tv.ui.theme.inLayout
@@ -704,8 +708,7 @@ private fun CascadeActionRow(
 }
 
 /**
- * Shared inverted-capsule row chrome for both levels: solid white fill +
- * background-colored content on focus, bare at rest. The [androidx.compose.ui.input.key.Key]
+ * Shared row chrome for both levels: smoked glass on focus, bare at rest. The [androidx.compose.ui.input.key.Key]
  * contract is handled by the caller via [onKey]; this row is focusable only
  * while [focusable] (the host has handed focus into the panel).
  */
@@ -731,7 +734,7 @@ private fun CascadeRowChrome(
 ) {
     val shape = RoundedCornerShape(cornerRadius)
     val contentColor = when {
-        isFocused -> DarkBackground
+        isFocused -> FocusGlassContent
         isCurrent -> SelectedContent
         else -> SiloOnSurface.copy(alpha = 0.9f)
     }
@@ -742,16 +745,17 @@ private fun CascadeRowChrome(
         .plainClip(shape)
         .plainBackground(
             when {
-                isFocused -> SiloOnSurface
-                isCurrent -> SelectedFill
+                isFocused -> FocusGlassFill
+                isCurrent -> OpenItemFill
                 else -> Color.Transparent
             },
             RectangleShape,
         )
+        .focusGlass(shape, visible = isFocused)
         .glassSheen(shape, visible = isCurrent && !isFocused)
         .then(
             if (isFocused) {
-                Modifier.border(2.dp, FocusOutline, shape)
+                Modifier.border(FocusGlassRing, FocusOutline, shape)
             } else {
                 Modifier
             },

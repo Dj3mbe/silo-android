@@ -3,6 +3,8 @@ package org.siloserver.silo.tv.ui.screens.settings
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,6 +94,7 @@ import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.FocusGlassFill
 import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.util.visibleOnTv
 import org.siloserver.silo.viewmodel.HomeSectionsEditorViewModel
 import org.siloserver.silo.viewmodel.HomeSwitch
@@ -212,8 +215,11 @@ private fun SectionPagesDialog(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun SectionPageButton(label: String, active: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         modifier = modifier.fillMaxWidth().semantics { selected = active },
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = if (active) 0.18f else 0.05f),
@@ -227,7 +233,7 @@ private fun SectionPageButton(label: String, active: Boolean, modifier: Modifier
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
+        Row(Modifier.focusGlass(RoundedCornerShape(8.dp), visible = isFocused).fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(label, Modifier.weight(1f), fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal)
@@ -724,9 +730,12 @@ internal fun HomeSectionsControlButton(
     onFocusChanged: ((Boolean) -> Unit)? = null,
 ) {
     val shape = RoundedCornerShape(6.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.09f),
@@ -770,7 +779,7 @@ internal fun HomeSectionsControlButton(
             // only centred inside its own measured width, which left the eye
             // and reorder arrows visibly offset within the 38dp surface.
             Box(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.focusGlass(shape, visible = isFocused).fillMaxSize(),
                 contentAlignment = Alignment.Center,
             ) {
                 icon?.let {
@@ -784,6 +793,7 @@ internal fun HomeSectionsControlButton(
         } else {
             Row(
                 modifier = Modifier
+                    .focusGlass(shape, visible = isFocused)
                     .fillMaxHeight()
                     // Mirror the Surface's minimum width inside its content.
                     // Surface does not centre a wrap-content child when its

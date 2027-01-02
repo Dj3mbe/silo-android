@@ -647,7 +647,7 @@ private fun ThemePreview() {
                 modifier = Modifier
                     .size(width = 30.dp, height = 42.dp)
                     .background(Color.White.copy(alpha = 0.08f), posterShape)
-                    .border(2.dp, FocusOutline, posterShape),
+                    .border(FocusGlassRing, FocusOutline, posterShape),
             )
             PreviewSeasonChip("Season 1", selected = true)
             PreviewSeasonChip("Season 2", selected = false)

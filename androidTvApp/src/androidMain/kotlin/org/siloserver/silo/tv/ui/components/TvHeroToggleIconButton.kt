@@ -1,6 +1,7 @@
 package org.siloserver.silo.tv.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -30,11 +31,13 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Glow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
+import org.siloserver.silo.tv.ui.theme.DarkBackground
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloBlueGlow
-import org.siloserver.silo.tv.ui.theme.DarkBackground
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -75,10 +78,10 @@ internal fun TvHeroToggleIconButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = restBackground,
             contentColor = restContent,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
         border = ClickableSurfaceDefaults.border(
@@ -87,7 +90,7 @@ internal fun TvHeroToggleIconButton(
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.5.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -122,13 +125,13 @@ internal fun TvHeroToggleIconButton(
             .height(54.dp),
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.focusGlass(shape, visible = isFocused).fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = if (isFocused) FocusedContent else restContent,
+                tint = if (isFocused) FocusGlassContent else restContent,
                 modifier = Modifier.size(24.dp),
             )
         }

@@ -3,6 +3,9 @@ package org.siloserver.silo.tv.ui.screens.settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,6 +82,7 @@ import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.FocusGlassFill
 import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 private enum class AddRowTab(val title: Int) {
     Rows(CommonR.string.home_addRow_sectionRows),
@@ -251,8 +255,11 @@ private fun CardGrid(source: RowSource<*>, retry: () -> Unit, emptyText: Int, ca
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun AddRowTabButton(label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         modifier = modifier.semantics { selected = active },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(50)),
         colors = ClickableSurfaceDefaults.colors(
@@ -266,7 +273,7 @@ private fun AddRowTabButton(label: String, active: Boolean, modifier: Modifier, 
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
     ) {
-        Text(label, Modifier.padding(horizontal = 18.dp, vertical = 9.dp), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, Modifier.focusGlass(RoundedCornerShape(50), visible = isFocused).padding(horizontal = 18.dp, vertical = 9.dp), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -274,8 +281,11 @@ private fun AddRowTabButton(label: String, active: Boolean, modifier: Modifier, 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun AddRowCard(title: String, subtitle: String, addedLabel: String?, onAdd: () -> Unit, art: @Composable () -> Unit) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = { if (addedLabel == null) onAdd() },
+        interactionSource = interactionSource,
         modifier = Modifier.fillMaxWidth().height(82.dp),
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         colors = ClickableSurfaceDefaults.colors(
@@ -290,7 +300,7 @@ private fun AddRowCard(title: String, subtitle: String, addedLabel: String?, onA
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
     ) {
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.focusGlass(RoundedCornerShape(10.dp), visible = isFocused).fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {

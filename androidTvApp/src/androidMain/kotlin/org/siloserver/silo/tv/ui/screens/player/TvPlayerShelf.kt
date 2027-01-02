@@ -95,9 +95,13 @@ import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
 import org.siloserver.silo.tv.ui.theme.endTextAlign
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * Where everything stands in the TV player, measured from the edges of the
@@ -481,12 +485,13 @@ internal fun Modifier.givesWay(pressed: State<Boolean>): Modifier = graphicsLaye
     scaleY = scale
 }
 
-/** The surface of a card that turns white with focus, as every control of the player does. */
-internal fun Modifier.playerCard(isFocused: Boolean, isCurrent: Boolean, focusBorder: Dp = 2.5.dp): Modifier = this
+/** The surface of a card that turns to smoked glass with focus, as every control of the player does. */
+internal fun Modifier.playerCard(isFocused: Boolean, isCurrent: Boolean): Modifier = this
     .clip(CardShape)
-    .background(if (isFocused) Color.White else if (isCurrent) Color.White.copy(alpha = 0.2f) else CardRest)
+    .background(if (isFocused) FocusGlassFill else if (isCurrent) Color.White.copy(alpha = 0.2f) else CardRest)
+    .focusGlass(CardShape, visible = isFocused)
     .border(
-        if (isFocused) focusBorder else 0.5.dp,
+        if (isFocused) FocusGlassRing else 0.5.dp,
         if (isFocused) FocusOutline else SolidColor(Color.White.copy(alpha = if (isCurrent) 0.4f else 0.14f)),
         CardShape,
     )
@@ -618,13 +623,13 @@ internal fun TvPlayerEpisodeCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val isFocused by interaction.collectIsFocusedAsState()
-    val ink = if (isFocused) Color.Black else Color.White
+    val ink = if (isFocused) FocusGlassContent else Color.White
     Column(
         modifier = focus
             .size(PictureCardSize)
             .givesWay(interaction.collectIsPressedAsState())
-            // Around the picture too, which the white behind it doesn't reach.
-            .playerCard(isFocused, isCurrent = false, focusBorder = 2.5.dp)
+            // Around the picture too, which the glass behind it doesn't reach.
+            .playerCard(isFocused, isCurrent = false)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = listOfNotNull(mark, title.ifBlank { null }, runtime).joinToString(", ") },
     ) {
@@ -664,7 +669,7 @@ internal fun TvPlayerTextCard(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val isFocused by interaction.collectIsFocusedAsState()
-    val ink = if (isFocused) Color.Black else Color.White
+    val ink = if (isFocused) FocusGlassContent else Color.White
     val detail = TvPlayerType.CardDetail.copy(color = ink.copy(alpha = DETAIL_ALPHA))
     Column(
         modifier = focus
@@ -714,7 +719,7 @@ internal fun TvPlayerInfoCard(
             .then(modifier)
             .reachesOut(InfoReach)
             .background(if (isFocused) Color.White.copy(alpha = 0.13f) else Color.Transparent, CardShape)
-            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, CardShape) else Modifier)
+            .then(if (isFocused) Modifier.border(FocusGlassRing, FocusOutline, CardShape) else Modifier)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = hint, onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button }
             .padding(horizontal = InfoReach, vertical = 7.dp),

@@ -120,9 +120,11 @@ import org.siloserver.silo.common.diagnostics.DiagnosticsFocusLogger
 import org.siloserver.silo.common.ui.components.ThumbhashImage
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
-import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.common.network.ServerReachabilityMonitor
 import org.siloserver.silo.common.network.ServerReachabilityStatus
 import org.siloserver.silo.common.ui.components.profileAvatarDisplayText
@@ -174,6 +176,7 @@ import org.siloserver.silo.tv.ui.screens.search.TvSearchScreen
 import org.siloserver.silo.tv.ui.screens.settings.TvSettingsScreen
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.TvSkyline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.util.visibleOnTv
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -2486,27 +2489,30 @@ private fun TvServerOfflinePill(
     modifier: Modifier = Modifier,
 ) {
     val pillShape = RoundedCornerShape(999.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         modifier = modifier.widthIn(max = 460.dp),
         onClick = onRetry,
+        interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(pillShape),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color(0xFF3A1F22).copy(alpha = 0.94f),
             contentColor = Color.White,
-            focusedContainerColor = SiloOnSurface,
-            focusedContentColor = DarkBackground,
-            pressedContainerColor = SiloOnSurface,
-            pressedContentColor = DarkBackground,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)), shape = pillShape),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = pillShape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = pillShape),
         ),
     ) {
         Text(
             text = stringResource(CommonR.string.shell_offline_selectToRetry),
-            modifier = Modifier.padding(horizontal = 22.dp, vertical = 10.dp),
+            modifier = Modifier.focusGlass(pillShape, visible = isFocused).padding(horizontal = 22.dp, vertical = 10.dp),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -2516,11 +2522,10 @@ private fun TvServerOfflinePill(
 }
 
 /**
- * Inverted-capsule dropdown row (tvOS §5.8 / cascade grammar): a leading icon
- * and label that invert to a solid [SiloOnSurface] fill with
- * [DarkBackground] content on focus, bare at rest. A [destructive] row draws
- * its icon and label in the destructive red at rest, as tvOS and Roku do,
- * and inverts like the others on focus.
+ * Dropdown row (tvOS §5.8 / cascade grammar): a leading icon and label on
+ * smoked glass with focus, bare at rest. A [destructive] row draws its icon
+ * and label in the destructive red at rest, as tvOS and Roku do, and looks
+ * like the others with focus.
  */
 @Composable
 private fun ProfileDropdownRow(
@@ -2533,7 +2538,7 @@ private fun ProfileDropdownRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val contentColor = when {
-        isFocused -> DarkBackground
+        isFocused -> FocusGlassContent
         destructive -> TvPlayerChrome.StopText
         else -> SiloOnSurface.copy(alpha = 0.9f)
     }
@@ -2551,18 +2556,19 @@ private fun ProfileDropdownRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = SiloOnSurface,
-            focusedContainerColor = SiloOnSurface,
-            focusedContentColor = DarkBackground,
-            pressedContainerColor = SiloOnSurface,
-            pressedContentColor = DarkBackground,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(border = BorderStroke(0.dp, Color.Transparent), shape = rowShape),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = rowShape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = rowShape),
         ),
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(rowShape, visible = isFocused)
                 .fillMaxWidth()
                 .padding(
                     horizontal = TvSkyline.profileMenuRowContentHorizontalPadding,

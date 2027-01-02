@@ -36,13 +36,14 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import org.siloserver.silo.tv.ui.theme.DarkBackground
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.DarkBackground
-import org.siloserver.silo.tv.ui.theme.DarkOnPrimary
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.navRailLabel
 
@@ -60,8 +61,8 @@ enum class TvPillVariant {
 
 /**
  * Signature action pill used on heroes, detail screens, auth screens, and
- * any primary/secondary CTA in the TV UI. Focused state always inverts to a
- * white tvOS-style capsule so navigation reads consistently across variants.
+ * any primary/secondary CTA in the TV UI. Focused state is always
+ * smoked glass so navigation reads consistently across variants.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -92,9 +93,9 @@ fun TvHeroActionPill(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val (baseRestBg, restFg, baseRestBorder) = when (variant) {
         TvPillVariant.Filled -> Triple(
-            Color.White.copy(alpha = 0.92f),
-            DarkOnPrimary,
-            Color.White.copy(alpha = 0.42f),
+            Color.White.copy(alpha = 0.20f),
+            Color.White,
+            Color.White.copy(alpha = 0.30f),
         )
         TvPillVariant.Hollow -> Triple(
             DarkBackground.copy(alpha = 0.42f),
@@ -122,7 +123,7 @@ fun TvHeroActionPill(
         TvPillVariant.Ghost -> 16.dp
     }
     val focusedBorder = FocusOutline
-    val focusedBorderWidth = focusedBorderWidthOverride ?: 2.2.dp
+    val focusedBorderWidth = focusedBorderWidthOverride ?: FocusGlassRing
 
     Surface(
         onClick = onClick,
@@ -132,10 +133,10 @@ fun TvHeroActionPill(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = restBg,
             contentColor = restFg,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = focusedScaleOverride ?: 1.05f),
         border = ClickableSurfaceDefaults.border(
@@ -200,6 +201,7 @@ fun TvHeroActionPill(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(pillShape, visible = isFocused)
                 .glassSheen(pillShape, visible = variant == TvPillVariant.Ghost && !selected && !isFocused)
                 .height(controlHeight)
                 .padding(horizontal = horizontalPadding),
@@ -222,7 +224,7 @@ fun TvHeroActionPill(
                 Text(
                     text = label,
                     style = labelStyle,
-                    color = (if (isFocused) FocusedContent else restFg).copy(alpha = if (enabled) 1f else 0.48f),
+                    color = (if (isFocused) FocusGlassContent else restFg).copy(alpha = if (enabled) 1f else 0.48f),
                     maxLines = 1,
                 )
             }

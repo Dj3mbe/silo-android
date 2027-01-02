@@ -61,9 +61,11 @@ import org.siloserver.silo.tv.ui.components.TvOptionDialog
 import org.siloserver.silo.model.subtitles.SubtitleResult
 import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
 import org.siloserver.silo.tv.ui.theme.DarkBackground
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.inLayout
 
 /**
@@ -342,17 +344,17 @@ private fun TvSubtitleResultRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.04f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.03f),
             disabledContentColor = Color.White.copy(alpha = 0.38f),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -364,17 +366,11 @@ private fun TvSubtitleResultRow(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .then(
-                if (isFocused) {
-                    Modifier.border(2.dp, Color.White.copy(alpha = 0.98f), shape)
-                } else {
-                    Modifier
-                },
-            ),
+            .heightIn(min = 56.dp),
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -408,7 +404,7 @@ private fun TvSubtitleResultRow(
                     ),
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    color = if (isFocused) FocusedContent else Color.White,
+                    color = if (isFocused) FocusGlassContent else Color.White,
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -437,7 +433,7 @@ private fun TvSubtitleResultRow(
                                 fontWeight = FontWeight.Bold,
                             ),
                             color = if (isFocused) {
-                                FocusedContent.copy(alpha = 0.70f)
+                                FocusGlassContent.copy(alpha = 0.70f)
                             } else {
                                 Color.White.copy(alpha = 0.66f)
                             },
@@ -455,7 +451,7 @@ private fun TvSubtitleResultRow(
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (isFocused) {
-                            FocusedContent.copy(alpha = 0.70f)
+                            FocusGlassContent.copy(alpha = 0.70f)
                         } else {
                             Color.White.copy(alpha = 0.56f)
                         },
@@ -464,7 +460,7 @@ private fun TvSubtitleResultRow(
             }
             if (isDownloading) {
                 CircularProgressIndicator(
-                    color = if (isFocused) FocusedContent else Color.White,
+                    color = if (isFocused) FocusGlassContent else Color.White,
                     strokeWidth = 2.dp,
                     modifier = Modifier.size(20.dp),
                 )
@@ -501,17 +497,17 @@ internal fun TvDialogCyclerRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.04f),
             contentColor = if (enabled) Color.White else Color.White.copy(alpha = 0.42f),
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.03f),
             disabledContentColor = Color.White.copy(alpha = 0.38f),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.025f),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -531,17 +527,11 @@ internal fun TvDialogCyclerRow(
                     Key.DirectionRight -> { onNext(); true }
                     else -> false
                 }
-            }
-            .then(
-                if (isFocused) {
-                    Modifier.border(2.dp, Color.White.copy(alpha = 0.98f), shape)
-                } else {
-                    Modifier
-                },
-            ),
+            },
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -554,14 +544,14 @@ internal fun TvDialogCyclerRow(
                     fontWeight = FontWeight.SemiBold,
                 ),
                 maxLines = 1,
-                color = if (isFocused) FocusedContent else Color.White,
+                color = if (isFocused) FocusGlassContent else Color.White,
             )
             // One line: a long value (an audio track like "German AAC Stereo
             // (Deutsch)") must not grow the row and push the dialog's other
             // rows out of D-pad reach. Only the value truncates; both chevrons
             // stay visible as the cue that Left/Right cycle it.
             val valueStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)
-            val valueColor = if (isFocused) FocusedContent else Color.White.copy(alpha = 0.80f)
+            val valueColor = if (isFocused) FocusGlassContent else Color.White.copy(alpha = 0.80f)
             Row(
                 modifier = Modifier.weight(1f),
                 horizontalArrangement = Arrangement.End,
@@ -602,17 +592,17 @@ internal fun TvDialogActionRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.08f),
             contentColor = if (enabled) Color.White else Color.White.copy(alpha = 0.42f),
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.03f),
             disabledContentColor = Color.White.copy(alpha = 0.38f),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.025f),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -624,17 +614,11 @@ internal fun TvDialogActionRow(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
-            .then(
-                if (isFocused) {
-                    Modifier.border(2.dp, Color.White.copy(alpha = 0.98f), shape)
-                } else {
-                    Modifier
-                },
-            ),
+            .heightIn(min = 52.dp),
     ) {
         Box(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
             contentAlignment = Alignment.Center,
@@ -645,7 +629,7 @@ internal fun TvDialogActionRow(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = if (isFocused) FocusedContent else Color.White,
+                color = if (isFocused) FocusGlassContent else Color.White,
             )
         }
     }

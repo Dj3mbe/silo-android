@@ -3,7 +3,6 @@ package org.siloserver.silo.tv.ui.screens.audiobook
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -18,6 +17,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.runtime.Composable
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.tv.ui.components.TvSeekIntervalIcon
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,6 +46,7 @@ import org.siloserver.silo.tv.ui.focus.tvFocusSuppressed
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
 import androidx.compose.ui.res.pluralStringResource
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 
 /**
  * Five-button audiobook transport, D-pad navigable. Mirrors the video player's
@@ -153,9 +154,8 @@ private fun TransportIconButton(
     val buttonHeight = if (isPrimary) primaryButtonHeight else buttonSize
     val buttonShape = RoundedCornerShape(buttonHeight / 2)
     val symbolSize = if (isPrimary) (buttonHeight * 0.44f) else (buttonSize * 0.40f)
-    val focusBg = if (isFocused) TvAudiobookControlFocusedFill else TvAudiobookControlFill
     val iconTint = when {
-        isFocused -> Color.Black
+        isFocused -> FocusGlassContent
         else -> Color.White
     }.copy(alpha = if (enabled) 1f else 0.30f)
     val scale by animateFloatAsState(
@@ -169,12 +169,7 @@ private fun TransportIconButton(
             .size(buttonWidth, buttonHeight)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(buttonShape)
-            .background(focusBg)
-            .border(
-                width = if (isFocused) 0.dp else 1.dp,
-                color = Color.Transparent,
-                shape = buttonShape,
-            )
+            .then(if (isFocused) Modifier.bkFocusGlass(buttonShape) else Modifier.background(TvAudiobookControlFill))
             .let { mod -> if (focusRequester != null) mod.focusRequester(focusRequester) else mod }
             // Ahead of the focusable, so it binds to this button's own focus
             // target rather than being inherited from somewhere up the tree.

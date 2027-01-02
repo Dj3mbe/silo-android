@@ -68,12 +68,14 @@ import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material3.CircularProgressIndicator
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.stringResourceWithNames
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.common.ui.marquee.MarqueeColors
 import org.siloserver.silo.common.ui.marquee.MarqueeScrim
 import org.siloserver.silo.common.ui.marquee.MarqueeScrimStyle
 import org.siloserver.silo.common.ui.marquee.MarqueeServerMark
 import org.siloserver.silo.common.ui.marquee.rememberReduceMotion
 import org.siloserver.silo.tv.R
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.InterFamily
 
 /**
@@ -95,7 +97,7 @@ object TvMarqueeMetrics {
 
 /**
  * Every TV first-run button rests as glass (plain ones as bare text) and
- * fills white when focused, like the rest of the TV app.
+ * is smoked glass when focused, like the rest of the TV app.
  */
 enum class TvMarqueeButtonKind { Primary, Glass, Plain }
 
@@ -119,7 +121,7 @@ fun TvMarqueeButton(
     val reduceMotion = rememberReduceMotion()
     val scale by animateFloatAsState(if (focused && !reduceMotion) 1.06f else 1f, label = "tvMarqueeButtonScale")
     val ink = when {
-        focused -> Color.Black
+        focused -> FocusGlassContent
         kind == TvMarqueeButtonKind.Plain -> MarqueeColors.InkSecondary
         else -> MarqueeColors.Ink
     }
@@ -132,7 +134,7 @@ fun TvMarqueeButton(
             .clip(CircleShape)
             .then(
                 when {
-                    focused -> Modifier.background(MarqueeColors.Ink)
+                    focused -> Modifier.bkFocusGlass(CircleShape)
                     kind == TvMarqueeButtonKind.Plain -> Modifier
                     else -> Modifier.background(MarqueeColors.GlassFill).border(1.dp, MarqueeColors.Hairline, CircleShape)
                 },

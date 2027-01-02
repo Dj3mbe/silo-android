@@ -1,5 +1,6 @@
 package org.siloserver.silo.tv.ui.screens.notifications
 
+import androidx.compose.foundation.border
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
@@ -59,9 +60,10 @@ import org.siloserver.silo.common.ui.components.ThumbhashImage
 import org.siloserver.silo.repository.NotificationsRepository
 import org.siloserver.silo.tv.ui.components.TvLoadingScreen
 import org.siloserver.silo.tv.ui.shell.TvTopMenuLayout
+import org.siloserver.silo.tv.ui.theme.ElevatedSurface
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloBlue
-import org.siloserver.silo.tv.ui.theme.ElevatedSurface
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.sectionEyebrow
 import kotlinx.coroutines.launch
@@ -263,7 +265,7 @@ private fun MarkAllReadCard(
         shape = CardDefaults.shape(shape = cardShape),
         scale = CardDefaults.scale(focusedScale = 1.02f),
         border = CardDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = cardShape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = cardShape),
         ),
         glow = CardDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.25f), elevation = 16.dp),
@@ -305,7 +307,7 @@ private fun TvInboxRow(
         shape = CardDefaults.shape(shape = cardShape),
         scale = CardDefaults.scale(focusedScale = 1.02f),
         border = CardDefaults.border(
-            focusedBorder = Border(BorderStroke(2.dp, FocusOutline), shape = cardShape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = cardShape),
         ),
         glow = CardDefaults.glow(
             focusedGlow = Glow(elevationColor = Color.White.copy(alpha = 0.25f), elevation = 16.dp),

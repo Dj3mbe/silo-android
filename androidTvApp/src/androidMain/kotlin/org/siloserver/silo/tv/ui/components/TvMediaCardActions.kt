@@ -55,9 +55,11 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * Bundle of optional callbacks for the TV long-press / DPAD-center-hold
@@ -291,15 +293,15 @@ private fun TvMenuRow(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.04f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -312,6 +314,7 @@ private fun TvMenuRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .fillMaxSize()
                 .padding(horizontal = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -320,7 +323,7 @@ private fun TvMenuRow(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (isFocused) FocusedContent else Color.White,
+                tint = if (isFocused) FocusGlassContent else Color.White,
                 modifier = Modifier.size(17.dp),
             )
             Text(
@@ -329,7 +332,7 @@ private fun TvMenuRow(
                     fontSize = 14.sp,
                     lineHeight = 18.sp,
                 ),
-                color = if (isFocused) FocusedContent else Color.White,
+                color = if (isFocused) FocusGlassContent else Color.White,
             )
         }
     }

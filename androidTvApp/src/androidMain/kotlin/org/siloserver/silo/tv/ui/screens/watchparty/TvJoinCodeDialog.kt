@@ -44,11 +44,13 @@ import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
 import org.siloserver.silo.tv.ui.focus.TvControlState
 import org.siloserver.silo.tv.ui.focus.tvControlSemantics
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.LeftToRight
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.watchtogether.WATCH_PARTY_CODE_ALPHABET
 import org.siloserver.silo.watchtogether.WATCH_PARTY_CODE_LENGTH
 import org.siloserver.silo.watchtogether.canDismissRoomEntry
@@ -256,17 +258,17 @@ private fun JoinCodeKey(
                 Color.White.copy(alpha = 0.03f)
             },
             contentColor = if (enabled) Color.White else Color.White.copy(alpha = 0.42f),
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.03f),
             disabledContentColor = Color.White.copy(alpha = 0.38f),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -281,7 +283,7 @@ private fun JoinCodeKey(
             .tvControlSemantics(controlState),
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.focusGlass(shape, visible = isFocused).fillMaxSize(),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -291,7 +293,7 @@ private fun JoinCodeKey(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.SemiBold,
                 ),
-                color = if (isFocused) FocusedContent else Color.White,
+                color = if (isFocused) FocusGlassContent else Color.White,
             )
         }
     }

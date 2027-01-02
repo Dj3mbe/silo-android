@@ -4,6 +4,7 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -120,17 +121,20 @@ import org.siloserver.silo.tv.ui.focus.rememberTvRowPlace
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.resolveTvReturnTarget
 import org.siloserver.silo.tv.ui.shell.TvTopMenuLayout
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
-import org.siloserver.silo.tv.ui.theme.SelectedFill
-import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.SelectedStroke
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
 import org.siloserver.silo.tv.ui.theme.cardScaled
+import org.siloserver.silo.tv.ui.theme.focusGlass
+import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.mirroredEntry
+import org.siloserver.silo.tv.ui.theme.openItemMark
 import org.siloserver.silo.tv.ui.theme.siloCardDefaults
 import org.siloserver.silo.viewmodel.CalendarViewModel
 import org.siloserver.silo.common.i18n.isRightToLeftText
@@ -762,17 +766,17 @@ private fun FilterSegment(
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (selected) SelectedFill else Color.Transparent,
+            containerColor = if (selected) OpenItemFill else Color.Transparent,
             contentColor = if (selected) SelectedContent else Color.White.copy(alpha = 0.70f),
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = Modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -780,7 +784,9 @@ private fun FilterSegment(
     ) {
         Box(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .glassSheen(shape, visible = selected && !isFocused)
+                .openItemMark(visible = selected && !isFocused)
                 .padding(horizontal = 12.dp, vertical = 5.dp),
             contentAlignment = Alignment.Center,
         ) {
@@ -882,26 +888,29 @@ private fun ChevronButton(
     onFocused: () -> Unit,
 ) {
     val shape = CircleShape
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.08f),
             contentColor = Color.White.copy(alpha = 0.70f),
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = Modifier
             .onFocusChanged { if (it.isFocused) onFocused() }
             .size(28.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.focusGlass(shape, visible = isFocused).fillMaxSize()) {
             Icon(
                 imageVector = when (arrow) {
                     NavArrow.Prev -> Icons.AutoMirrored.Filled.KeyboardArrowLeft
@@ -920,25 +929,28 @@ private fun ChevronButton(
 @Composable
 private fun TodayButton(onClick: () -> Unit, onFocused: () -> Unit) {
     val shape = RoundedCornerShape(100.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     Surface(
         onClick = onClick,
+        interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.08f),
             contentColor = Color.White.copy(alpha = 0.82f),
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = Modifier.onFocusChanged { if (it.isFocused) onFocused() },
     ) {
         Box(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+            modifier = Modifier.focusGlass(shape, visible = isFocused).padding(horizontal = 10.dp, vertical = 7.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -978,12 +990,12 @@ private fun DayCell(
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) SelectedFill else Color.White.copy(alpha = 0.05f),
+            containerColor = if (isSelected) OpenItemFill else Color.White.copy(alpha = 0.05f),
             contentColor = if (isSelected) SelectedContent else Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         border = ClickableSurfaceDefaults.border(
@@ -998,7 +1010,7 @@ private fun DayCell(
                 ),
                 shape = shape,
             ),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = Modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -1008,7 +1020,9 @@ private fun DayCell(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .glassSheen(shape, visible = isSelected && !isFocused),
+                .focusGlass(shape, visible = isFocused)
+                .glassSheen(shape, visible = isSelected && !isFocused)
+                .openItemMark(visible = isSelected && !isFocused),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         ) {
@@ -1019,7 +1033,7 @@ private fun DayCell(
                     lineHeight = 18.sp,
                 ),
                 color = when {
-                    isFocused -> FocusedContent.copy(alpha = 0.7f)
+                    isFocused -> FocusGlassContent.copy(alpha = 0.7f)
                     isSelected -> SelectedContent.copy(alpha = 0.75f)
                     else -> Color.White.copy(alpha = 0.75f)
                 },
@@ -1039,7 +1053,7 @@ private fun DayCell(
                     .background(
                         if (hasEvents) {
                             when {
-                                isFocused -> FocusedContent
+                                isFocused -> FocusGlassContent
                                 isSelected -> SelectedContent
                                 else -> Color.White.copy(alpha = 0.8f)
                             }
@@ -1786,25 +1800,30 @@ private fun CalendarMessage(
             Spacer(modifier = Modifier.height(2.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 actions.forEach { action ->
+                    val shape = RoundedCornerShape(100.dp)
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isFocused by interactionSource.collectIsFocusedAsState()
                     Surface(
                         onClick = action.onClick,
-                        shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(100.dp)),
+                        interactionSource = interactionSource,
+                        shape = ClickableSurfaceDefaults.shape(shape = shape),
                         colors = ClickableSurfaceDefaults.colors(
                             containerColor = Color.White.copy(alpha = 0.10f),
                             contentColor = Color.White,
-                            focusedContainerColor = FocusedContainer,
-                            focusedContentColor = FocusedContent,
-                            pressedContainerColor = FocusedContainer,
-                            pressedContentColor = FocusedContent,
+                            focusedContainerColor = FocusGlassFill,
+                            focusedContentColor = FocusGlassContent,
+                            pressedContainerColor = FocusGlassFill,
+                            pressedContentColor = FocusGlassContent,
                         ),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
                         border = ClickableSurfaceDefaults.border(
-                            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RoundedCornerShape(100.dp)),
+                            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
                         ),
                         modifier = Modifier.onFocusChanged { if (it.isFocused) onActionFocused() },
                     ) {
                         Box(
                             modifier = Modifier
+                                .focusGlass(shape, visible = isFocused)
                                 .width(140.dp)
                                 .padding(vertical = 7.dp),
                             contentAlignment = Alignment.Center,

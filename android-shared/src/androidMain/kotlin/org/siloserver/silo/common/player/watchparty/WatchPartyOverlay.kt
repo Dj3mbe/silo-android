@@ -52,6 +52,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.siloserver.silo.common.R
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.stringResourceWithNames
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.common.watchparty.watchPartyTime
 import org.siloserver.silo.model.watchtogether.PartyActivity
 import org.siloserver.silo.model.watchtogether.PartyTransition
@@ -214,13 +215,13 @@ internal fun PartyCountdown(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.padding(top = 8.dp),
                 ) {
-                    CountdownButton(stringResource(R.string.watchParty_next_playNow), !tv, enabled, Modifier.focusRequester(focus)) {
+                    CountdownButton(stringResource(R.string.watchParty_next_playNow), !tv, tv, enabled, Modifier.focusRequester(focus)) {
                         onAction(CountdownChoice.PlayNow)
                     }
-                    CountdownButton(stringResource(R.string.watchParty_next_cancel), false, enabled) { onAction(CountdownChoice.Cancel) }
-                    if (tv) CountdownButton(changeTitle, false, enabled) { onAction(CountdownChoice.ChangeTitle) }
+                    CountdownButton(stringResource(R.string.watchParty_next_cancel), false, tv, enabled) { onAction(CountdownChoice.Cancel) }
+                    if (tv) CountdownButton(changeTitle, false, tv, enabled) { onAction(CountdownChoice.ChangeTitle) }
                 }
-                if (!tv) CountdownButton(changeTitle, false, enabled) { onAction(CountdownChoice.ChangeTitle) }
+                if (!tv) CountdownButton(changeTitle, false, tv, enabled) { onAction(CountdownChoice.ChangeTitle) }
             }
         }
     }
@@ -231,20 +232,23 @@ internal fun PartyCountdown(
 private fun CountdownButton(
     label: String,
     primary: Boolean,
+    tv: Boolean,
     enabled: Boolean,
     modifier: Modifier = Modifier,
     action: () -> Unit,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val glass = focused && tv
+    val shape = RoundedCornerShape(30.dp)
     BasicText(
         label,
         style = TextStyle(
-            color = if (focused || primary) Color.Black else Color.White,
+            color = if (!glass && (focused || primary)) Color.Black else Color.White,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
         ),
         modifier = modifier.onFocusChanged { focused = it.isFocused }
-            .background(if (focused || primary) Color.White else Color(0xFF303440), RoundedCornerShape(30.dp))
+            .then(if (glass) Modifier.bkFocusGlass(shape) else Modifier.background(if (focused || primary) Color.White else Color(0xFF303440), shape))
             .clickable(enabled = enabled, role = Role.Button, onClick = action)
             .padding(horizontal = 22.dp, vertical = 14.dp),
     )

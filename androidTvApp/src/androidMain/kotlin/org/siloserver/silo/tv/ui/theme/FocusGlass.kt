@@ -6,31 +6,23 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
-import org.siloserver.silo.common.ui.settings.TheatreGlassColors
+import org.siloserver.silo.common.ui.BkFocusGlass
 
 /** Smoked glass: the fill of the control that has focus. Pair it with [focusGlass] and [FocusOutline]. */
-val FocusGlassFill = TheatreGlassColors.TvRowFocused
+val FocusGlassFill = BkFocusGlass.Fill
 
 /** Text and icons on [FocusGlassFill]. */
-val FocusGlassContent = TheatreGlassColors.TvRowFocusedContent
+val FocusGlassContent = BkFocusGlass.Content
 
 /** The [FocusOutline] around [FocusGlassFill]. */
-val FocusGlassRing = 2.5.dp
-
-private val FocusGlassLight = Brush.verticalGradient(
-    0f to Color.White.copy(alpha = 0.42f),
-    0.12f to Color.White.copy(alpha = 0.22f),
-    0.45f to Color.Transparent,
-    1f to Color.Black.copy(alpha = 0.28f),
-)
+val FocusGlassRing = BkFocusGlass.Ring
 
 /** Lights [FocusGlassFill] from above. */
 fun Modifier.focusGlass(shape: Shape, visible: Boolean): Modifier =
-    if (visible) background(FocusGlassLight, shape) else this
+    if (visible) background(BkFocusGlass.Light, shape) else this
 
 /** The fill of an open tab or season while focus is elsewhere, weaker than the focused one. */
 val OpenItemFill: Color

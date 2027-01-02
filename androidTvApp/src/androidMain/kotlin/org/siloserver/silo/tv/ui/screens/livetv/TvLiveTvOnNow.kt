@@ -2,6 +2,7 @@ package org.siloserver.silo.tv.ui.screens.livetv
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,9 +74,10 @@ import org.siloserver.silo.common.livetv.cardsOnScreen
 import org.siloserver.silo.livetv.ListWindow
 import org.siloserver.silo.livetv.OnNowEntry
 import org.siloserver.silo.tv.ui.focus.requestTvContentInitialFocus
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 
 private const val ON_NOW_COLUMNS = 4
@@ -227,13 +229,13 @@ internal fun TvOnNowCard(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.Transparent,
             contentColor = SiloOnSurface,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(3.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
         modifier = modifier

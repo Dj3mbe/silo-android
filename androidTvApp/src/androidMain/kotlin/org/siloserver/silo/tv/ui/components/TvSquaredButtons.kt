@@ -125,7 +125,7 @@ internal enum class PillKind { Primary, Secondary }
  * Mirrors `TVPrimaryPillButton` + `TVPillButtonStyle(kind: .primary,
  * focusTreatment: .compact)`.
  *
- * Padding 54h/26v, radius [TvControlCorner], black foreground, fill white@0.76 →
+ * Padding 54h/26v, radius [TvControlCorner], white foreground, fill white@0.22 →
  * focus smoked glass with a light foreground, inner border white@0.12/0.8dp.
  */
 @Composable
@@ -285,12 +285,6 @@ internal fun SquaredPillSurface(
     val foreground by animateColorAsState(
         targetValue = when {
             isFocused -> FocusGlassContent
-            stableHero -> Color.White
-            // The Play pill remains the bright primary action at rest. Making
-            // it use the same translucent treatment as the circular utility
-            // buttons erased the hierarchy and made the whole action cluster
-            // look malformed whenever focus moved down to the selector.
-            kind == PillKind.Primary -> Color.Black
             else -> Color.White
         },
         animationSpec = focusSpring(),
@@ -300,7 +294,7 @@ internal fun SquaredPillSurface(
         targetValue = when {
             isFocused -> FocusGlassFill
             stableHero -> Color.White.copy(alpha = 0.10f)
-            kind == PillKind.Primary -> Color.White.copy(alpha = 0.76f)
+            kind == PillKind.Primary -> Color.White.copy(alpha = 0.22f)
             else -> Color.Black.copy(alpha = 0.52f)
         },
         animationSpec = focusSpring(),
@@ -393,7 +387,7 @@ internal fun SquaredPillSurface(
             .then(if (stableHero) Modifier else Modifier.border(innerBorderWidth, innerBorderColor, shape))
             .then(
                 if (progress == null) Modifier
-                else Modifier.clip(shape).resumeFill(progress, darkBackground = stableHero || isFocused),
+                else Modifier.clip(shape).resumeFill(progress, darkBackground = true),
             )
             .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
             .onFocusChanged { isFocused = it.isFocused }

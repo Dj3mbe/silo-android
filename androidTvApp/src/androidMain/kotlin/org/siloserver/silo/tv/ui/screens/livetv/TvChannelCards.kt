@@ -48,7 +48,6 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -80,6 +79,7 @@ import org.siloserver.silo.common.livetv.LiveTvChannelTile
 import org.siloserver.silo.common.livetv.LiveTvFormat
 import org.siloserver.silo.common.livetv.LiveHeldPress
 import org.siloserver.silo.common.livetv.LiveVerticalPress
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.livetv.LiveTvStore
 import org.siloserver.silo.livetv.OnNowEntry
 import org.siloserver.silo.model.livetv.TvProgram
@@ -92,7 +92,7 @@ import org.siloserver.silo.tv.ui.screens.player.TvPlayerMetrics
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
 import org.siloserver.silo.tv.ui.screens.player.givesWay
 import org.siloserver.silo.tv.ui.screens.player.playerCard
-import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 
 /**
  * OK for a short press, and [onHold] after half a second of it. [onHeldReleased] ends such a press.
@@ -175,7 +175,7 @@ internal fun TvChannelCard(
     val interaction = remember { MutableInteractionSource() }
     val hasFocus by interaction.collectIsFocusedAsState()
     val focused = hasFocus || lit
-    val ink = if (focused) Color.Black else Color.White
+    val ink = if (focused) FocusGlassContent else Color.White
     val faint = ink.copy(alpha = 0.74f)
     val shown = entry.at(nowMs)
     val onAir = shown.now
@@ -245,7 +245,7 @@ internal val ChannelCardSize = DpSize(205.dp, 113.dp)
 internal fun TvAllChannelsCard(scope: String, focus: Modifier, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val ink = if (focused) Color.Black else Color.White
+    val ink = if (focused) FocusGlassContent else Color.White
     Column(
         focus
             .size(ChannelCardSize)
@@ -411,12 +411,14 @@ private fun PanelButton(label: String, icon: ImageVector, enabled: Boolean, lit:
     val interaction = remember { MutableInteractionSource() }
     val hasFocus by interaction.collectIsFocusedAsState()
     val focused = hasFocus || lit
-    val ink = if (focused) Color.Black else Color.White
+    val ink = if (focused) FocusGlassContent else Color.White
     Row(
         modifier
             .height(TvPlayerMetrics.ButtonHeight)
-            .background(if (focused) Color.White else TvPlayerChrome.ButtonRest, CircleShape)
-            .border(if (focused) 2.dp else 0.75.dp, if (focused) FocusOutline else SolidColor(TvPlayerChrome.ButtonRing), CircleShape)
+            .then(
+                if (focused) Modifier.bkFocusGlass(CircleShape)
+                else Modifier.background(TvPlayerChrome.ButtonRest, CircleShape).border(0.75.dp, TvPlayerChrome.ButtonRing, CircleShape),
+            )
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

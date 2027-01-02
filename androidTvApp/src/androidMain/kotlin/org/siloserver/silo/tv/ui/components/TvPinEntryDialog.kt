@@ -57,11 +57,13 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import org.siloserver.silo.tv.ui.focus.TvControlState
 import org.siloserver.silo.tv.ui.focus.tvControlSemantics
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.LeftToRight
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 private const val PIN_LENGTH = 4
 private val PinKeySize = 50.dp
@@ -249,10 +251,10 @@ private fun PinKey(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.13f),
             contentColor = SiloOnSurface,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.13f),
             disabledContentColor = SiloOnSurface,
         ),
@@ -263,7 +265,7 @@ private fun PinKey(
                 shape = keyShape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = keyShape,
             ),
         ),
@@ -271,7 +273,7 @@ private fun PinKey(
             .size(PinKeySize)
             .tvControlSemantics(controlState),
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.focusGlass(keyShape, visible = isFocused).fillMaxSize(), contentAlignment = Alignment.Center) {
             if (label != null) {
                 Text(
                     text = label,
@@ -280,13 +282,13 @@ private fun PinKey(
                         lineHeight = 26.sp,
                         fontWeight = FontWeight.Normal,
                     ),
-                    color = if (isFocused) FocusedContent else SiloOnSurface,
+                    color = if (isFocused) FocusGlassContent else SiloOnSurface,
                 )
             } else if (icon != null) {
                 Icon(
                     imageVector = icon,
                     contentDescription = stringResource(CommonR.string.shell_keypad_backspace),
-                    tint = if (isFocused) FocusedContent else SiloOnSurface,
+                    tint = if (isFocused) FocusGlassContent else SiloOnSurface,
                     modifier = Modifier.size(17.dp),
                 )
             }

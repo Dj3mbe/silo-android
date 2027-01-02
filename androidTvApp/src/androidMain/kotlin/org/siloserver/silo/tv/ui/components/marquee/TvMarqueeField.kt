@@ -50,9 +50,11 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.common.ui.marquee.MarqueeColors
 import org.siloserver.silo.common.ui.marquee.rememberReduceMotion
 import org.siloserver.silo.tv.ui.components.tvShowImeOnSelect
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.fromLayoutStart
 
 /**
@@ -88,7 +90,7 @@ fun TvMarqueeField(
     val reduceMotion = rememberReduceMotion()
     val scale by animateFloatAsState(if (focused && !reduceMotion) 1.04f else 1f, label = "tvMarqueeFieldScale")
     val shape = RoundedCornerShape(TvMarqueeMetrics.FieldCorner)
-    val ink = if (focused) Color.Black else MarqueeColors.Ink
+    val ink = if (focused) FocusGlassContent else MarqueeColors.Ink
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -99,7 +101,7 @@ fun TvMarqueeField(
             fontSize = TvMarqueeMetrics.FieldFont,
             textDirection = TextDirection.Content,
         ).fromLayoutStart(),
-        cursorBrush = SolidColor(if (focused) Color.Black else MarqueeColors.Ink),
+        cursorBrush = SolidColor(ink),
         visualTransformation = if (isSecure && !revealed) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(
             keyboardType = if (isSecure) KeyboardType.Password else keyboardType,
@@ -113,7 +115,10 @@ fun TvMarqueeField(
             .fillMaxWidth()
             .height(TvMarqueeMetrics.FieldHeight)
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .background(if (focused) MarqueeColors.Ink else Color.White.copy(alpha = if (isError) 0.06f else 0.08f), shape)
+            .then(
+                if (focused) Modifier.bkFocusGlass(shape)
+                else Modifier.background(Color.White.copy(alpha = if (isError) 0.06f else 0.08f), shape),
+            )
             .border(
                 width = if (isError) 1.5.dp else 1.dp,
                 color = when {
@@ -148,14 +153,14 @@ fun TvMarqueeField(
                 Icon(
                     icon,
                     contentDescription = null,
-                    tint = if (focused) Color.Black.copy(alpha = 0.45f) else MarqueeColors.InkTertiary,
+                    tint = if (focused) FocusGlassContent.copy(alpha = 0.72f) else MarqueeColors.InkTertiary,
                     modifier = Modifier.size(16.dp),
                 )
                 Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
                         Text(
                             placeholder,
-                            color = if (focused) Color.Black.copy(alpha = 0.4f) else MarqueeColors.InkTertiary,
+                            color = if (focused) FocusGlassContent.copy(alpha = 0.66f) else MarqueeColors.InkTertiary,
                             fontSize = TvMarqueeMetrics.FieldFont,
                             maxLines = 1,
                         )

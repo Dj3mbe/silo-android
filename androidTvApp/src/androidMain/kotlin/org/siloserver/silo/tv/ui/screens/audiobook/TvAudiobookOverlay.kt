@@ -44,10 +44,12 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.i18n.LocaleFormat
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.tv.ui.focus.TvFocusAcquisitionBudgetMillis
 import org.siloserver.silo.tv.ui.focus.TvFocusRelocationBudgetMillis
 import org.siloserver.silo.tv.ui.focus.TvObservedFocusResult
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 
 private const val TvAudiobookPanelFocusRetryDelayMillis = 60L
 
@@ -181,7 +183,7 @@ internal fun TvAudiobookOverlayScaffold(
 
 /**
  * Focusable D-pad row used inside the audiobook overlay panels. Select fires
- * [onSelect]; the current selection is tinted, the focused row inverts. An
+ * [onSelect]; the current selection is tinted, the focused row is smoked glass. An
  * optional [trailing] string (e.g. a chapter timestamp) is right-aligned.
  */
 @Composable
@@ -195,18 +197,14 @@ internal fun TvAudiobookOverlayRow(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
-    val bg = when {
-        isFocused -> Color.White
-        isCurrent -> Color.White.copy(alpha = 0.12f)
-        else -> Color.Transparent
-    }
-    val fg = if (isFocused) Color.Black else Color.White
+    val bg = if (isCurrent) Color.White.copy(alpha = 0.12f) else Color.Transparent
+    val fg = if (isFocused) FocusGlassContent else Color.White
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(bg)
+            .then(if (isFocused) Modifier.bkFocusGlass(RoundedCornerShape(8.dp)) else Modifier.background(bg))
             .let { mod -> if (focusRequester != null) mod.focusRequester(focusRequester) else mod }
             .focusable(interactionSource = interactionSource)
             .onPreviewKeyEvent { event ->

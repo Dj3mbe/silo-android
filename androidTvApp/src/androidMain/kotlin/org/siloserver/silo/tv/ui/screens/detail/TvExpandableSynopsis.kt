@@ -2,7 +2,6 @@ package org.siloserver.silo.tv.ui.screens.detail
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -61,6 +60,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.tv.ui.components.TvDialogDefaults
 import org.siloserver.silo.tv.ui.components.TvSquareToggleButton
 import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
@@ -70,6 +70,7 @@ import org.siloserver.silo.tv.ui.focus.tvModalFocusBoundary
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
 import org.siloserver.silo.common.R as CommonR
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.tv.ui.theme.fromLayoutStart
 
 /** Also used for an episode name when its synopsis is hidden. */
@@ -108,8 +109,7 @@ internal fun TvExpandableSynopsis(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val highlighted = truncated && isFocused && !showFullSynopsis
     val focusHighlight = if (highlighted) {
-        val shape = RoundedCornerShape(10.dp)
-        Modifier.background(TvPlayerChrome.Paper, shape).border(1.dp, Color.White, shape)
+        Modifier.bkFocusGlass(RoundedCornerShape(10.dp))
     } else {
         Modifier
     }
@@ -128,7 +128,7 @@ internal fun TvExpandableSynopsis(
     Text(
         text = previewText,
         style = TvSynopsisPreviewStyle.fromLayoutStart(),
-        color = if (highlighted) TvPlayerChrome.Ink else TvSynopsisPreviewStyle.color,
+        color = if (highlighted) FocusGlassContent else TvSynopsisPreviewStyle.color,
         maxLines = collapsedMaxLines,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { truncated = it.hasVisualOverflow },

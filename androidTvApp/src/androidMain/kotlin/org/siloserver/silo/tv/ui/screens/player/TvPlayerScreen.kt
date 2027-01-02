@@ -2,6 +2,7 @@
 
 package org.siloserver.silo.tv.ui.screens.player
 
+import androidx.compose.foundation.shape.CircleShape
 import org.siloserver.silo.common.player.clearAfterStop
 import org.siloserver.silo.common.remote.RemoteDevices
 import org.siloserver.silo.common.remote.RemotePlayer
@@ -12,6 +13,7 @@ import org.siloserver.silo.common.remote.RemoteOutput
 import org.siloserver.silo.common.remote.activeRooms
 import org.siloserver.silo.common.remote.isPlayingInGroup
 import org.siloserver.silo.common.remote.isCueing
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.player.trackLanguageDisplayName
 import org.siloserver.silo.common.player.PlaybackStatsContext
 import org.siloserver.silo.common.player.watchparty.WatchPartyOverlay
@@ -232,6 +234,7 @@ import org.siloserver.silo.model.settings.SubtitleDynamicRange
 import org.siloserver.silo.model.settings.SubtitlePositionPreset
 import org.siloserver.silo.model.watchtogether.RoomSnapshot
 import org.siloserver.silo.tv.ui.components.TvAccentSpinner
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.watchtogether.RoomTransportIntent
 import org.siloserver.silo.watchtogether.roomTransportAuthorized
 import org.siloserver.silo.player.formatSubtitleTrackDisplayLabel
@@ -253,7 +256,6 @@ import org.siloserver.silo.common.i18n.isRightToLeftText
 import org.siloserver.silo.common.i18n.currentNumberLocale
 import org.siloserver.silo.model.catalog.EpisodeLabel
 import org.siloserver.silo.model.catalog.EpisodeCodeStyle
-import org.siloserver.silo.common.i18n.text
 
 private const val CONTROLS_AUTO_HIDE_MS = 5_000L
 // Pre-revision-9 relative seeks: 10s back, 30s forward, matching tvOS
@@ -4411,12 +4413,12 @@ private fun TvPlayerNextUpOverlay(
                                     text = stringResource(
                                         if (autoPlayEnabled) CommonR.string.upNext_autoPlayOn else CommonR.string.upNext_autoPlayOff,
                                     ),
-                                    color = if (autoPlayToggleFocused) Color.Black else Color.White.copy(alpha = 0.54f),
+                                    color = if (autoPlayToggleFocused) FocusGlassContent else Color.White.copy(alpha = 0.54f),
                                     style = androidx.tv.material3.MaterialTheme.typography.labelMedium,
                                     modifier = Modifier
                                         .onFocusChanged { autoPlayToggleFocused = it.isFocused }
                                         .clip(RoundedCornerShape(percent = 50))
-                                        .background(if (autoPlayToggleFocused) Color.White else Color.Transparent)
+                                        .then(if (autoPlayToggleFocused) Modifier.bkFocusGlass(CircleShape) else Modifier)
                                         .clickable { onToggleAutoPlay() }
                                         .padding(horizontal = 12.dp, vertical = 4.dp),
                                 )
@@ -4429,12 +4431,12 @@ private fun TvPlayerNextUpOverlay(
                                     )
                                     androidx.tv.material3.Text(
                                         text = stringResource(CommonR.string.upNext_stopShuffling),
-                                        color = if (stopFocused) Color.Black else Color.White.copy(alpha = 0.54f),
+                                        color = if (stopFocused) FocusGlassContent else Color.White.copy(alpha = 0.54f),
                                         style = androidx.tv.material3.MaterialTheme.typography.labelMedium,
                                         modifier = Modifier
                                             .onFocusChanged { stopFocused = it.isFocused }
                                             .clip(RoundedCornerShape(percent = 50))
-                                            .background(if (stopFocused) Color.White else Color.Transparent)
+                                            .then(if (stopFocused) Modifier.bkFocusGlass(CircleShape) else Modifier)
                                             .clickable { onStopShuffling() }
                                             .padding(horizontal = 12.dp, vertical = 4.dp),
                                     )

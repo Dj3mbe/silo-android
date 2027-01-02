@@ -71,7 +71,11 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.common.i18n.displayUppercase
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
@@ -467,12 +471,12 @@ private fun ConnectedSelectorTrigger(
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val foreground by animateColorAsState(
-        targetValue = if (focused) Color.Black else Color.White,
+        targetValue = if (focused) FocusGlassContent else Color.White,
         animationSpec = tween(120),
         label = "selectorSegmentForeground",
     )
     val fill by animateColorAsState(
-        targetValue = if (focused) Color.White else Color.Transparent,
+        targetValue = if (focused) FocusGlassFill else Color.Transparent,
         animationSpec = tween(120),
         label = "selectorSegmentFill",
     )
@@ -487,11 +491,8 @@ private fun ConnectedSelectorTrigger(
             .height(23.dp)
             .clip(CircleShape)
             .background(fill)
-            .border(
-                width = if (focused) 1.25.dp else 0.dp,
-                color = if (focused) Color.White.copy(alpha = 0.95f) else Color.Transparent,
-                shape = CircleShape,
-            )
+            .focusGlass(CircleShape, visible = focused)
+            .then(if (focused) Modifier.border(FocusGlassRing, FocusOutline, CircleShape) else Modifier)
             .focusRequester(focusRequester)
             .semantics { contentDescription = "$label, $value" }
             // Keep single-choice values focusable, matching tvOS
@@ -592,7 +593,7 @@ private fun SelectorMenuScrollEdge(visible: Boolean, top: Boolean, modifier: Mod
 /**
  * One option row: a leading check slot (kept even when unselected so titles
  * stay aligned), the title, and the detail on its own line so it never
- * competes with the option name. Focus inverts to a Paper capsule; the
+ * competes with the option name. Focus is smoked glass; the
  * current choice keeps a soft fill. Disabled rows are dimmed and skipped by
  * focus.
  */
@@ -611,8 +612,9 @@ private fun SelectorMenuRow(
             .fillMaxWidth()
             .clip(shape)
             .background(visual.container)
+            .focusGlass(shape, visible = focused)
             .glassSheen(shape, visible = option.selected && option.enabled && !focused)
-            .then(if (focused) Modifier.border(2.dp, FocusOutline, shape) else Modifier)
+            .then(if (focused) Modifier.border(FocusGlassRing, FocusOutline, shape) else Modifier)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

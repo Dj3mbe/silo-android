@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
@@ -75,5 +76,5 @@ fun tvOutlinedTextFieldColors(
 internal fun Modifier.rainbowFieldOutline(shape: Shape): Modifier = composed {
     var focused by remember { mutableStateOf(false) }
     onFocusChanged { focused = it.hasFocus }
-        .then(if (focused && BkRainbow.on) Modifier.border(2.dp, FocusOutline, shape) else Modifier)
+        .then(if (focused && BkRainbow.on) Modifier.border(FocusGlassRing, FocusOutline, shape) else Modifier)
 }

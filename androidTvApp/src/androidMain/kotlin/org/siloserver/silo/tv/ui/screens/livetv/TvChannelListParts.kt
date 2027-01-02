@@ -5,7 +5,6 @@ import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -109,6 +108,7 @@ import org.siloserver.silo.common.livetv.LiveTvFormat
 import org.siloserver.silo.common.livetv.LiveTvList
 import org.siloserver.silo.common.livetv.LiveTvListMetrics
 import org.siloserver.silo.common.livetv.rowsOnScreen
+import org.siloserver.silo.common.ui.bkFocusGlass
 import org.siloserver.silo.livetv.OnNowEntry
 import org.siloserver.silo.livetv.OnNowProgram
 import org.siloserver.silo.livetv.TvChannelColor
@@ -120,7 +120,7 @@ import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.screens.player.LiveRed
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerTypeStyles
-import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
 import org.siloserver.silo.viewmodel.GuideFilter
 
 private val RowShape = RoundedCornerShape(9.dp)
@@ -136,7 +136,7 @@ private val TvPlayerTypeStyles.ListText get() = ControlLabel.copy(color = Color.
 
 private fun white(alpha: Float) = Color.White.copy(alpha = alpha)
 
-/** A row, white with focus. The highlight snaps: a fade would draw the text anew in every frame of it. */
+/** A row, smoked glass with focus. The highlight snaps: a fade would draw the text anew in every frame of it. */
 @Composable
 private fun ListRow(
     modifier: Modifier,
@@ -163,14 +163,13 @@ private fun ListRow(
                 alpha = if (dim && !focused) 0.5f else 1f
             }
             .fillMaxWidth()
-            .background(if (focused) Color.White else resting, RowShape)
-            .then(if (focused) Modifier.border(2.dp, FocusOutline, RowShape) else Modifier)
+            .then(if (focused) Modifier.bkFocusGlass(RowShape) else Modifier.background(resting, RowShape))
             .clickable(interactionSource = presses, indication = null, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { selected = current }
             .padding(padding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing),
-    ) { content(if (focused) Color.Black else Color.White, focused) }
+    ) { content(if (focused) FocusGlassContent else Color.White, focused) }
 }
 
 /** An arrow that takes no more room than it draws: the icon's own margins would move what stands beside it. */
@@ -275,7 +274,7 @@ private fun RowScope.ChannelRowContent(
                 style = TvPlayerType.RowDetail.copy(color = ink.copy(alpha = 0.66f), fontWeight = FontWeight.SemiBold), maxLines = 1,
             )
         }
-        ProgressLine(entry.now?.takeIf { later == null }?.progress(nowMs), onWhite = focused)
+        ProgressLine(entry.now?.takeIf { later == null }?.progress(nowMs))
     }
     // Its room is kept on every row, so the bars keep their length.
     Box(Modifier.width(14.dp)) {
@@ -284,9 +283,9 @@ private fun RowScope.ChannelRowContent(
 }
 
 @Composable
-private fun ProgressLine(progress: Float?, onWhite: Boolean) = Box(
+private fun ProgressLine(progress: Float?) = Box(
     Modifier.padding(top = 3.dp).fillMaxWidth().height(2.5.dp).background(
-        if (progress == null) Color.Transparent else if (onWhite) Color.Black.copy(alpha = 0.2f) else white(0.22f), CircleShape,
+        if (progress == null) Color.Transparent else white(0.22f), CircleShape,
     ),
 ) {
     if (progress != null) Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(LiveRed, CircleShape))

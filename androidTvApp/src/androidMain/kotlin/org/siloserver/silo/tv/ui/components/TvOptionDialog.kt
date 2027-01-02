@@ -1,6 +1,7 @@
 package org.siloserver.silo.tv.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
@@ -54,9 +55,13 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.SelectedFill
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 
 data class TvDialogOption(
@@ -226,7 +231,7 @@ private fun TvOptionDialogRow(
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(10.dp)
     val content = when {
-        isFocused -> TvPlayerChrome.Ink
+        isFocused -> FocusGlassContent
         !enabled -> TvPlayerChrome.Faint
         selected -> SelectedContent
         else -> TvPlayerChrome.Paper
@@ -238,19 +243,19 @@ private fun TvOptionDialogRow(
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            // The current choice keeps a soft fill at rest; focus inverts to Paper.
-            containerColor = if (selected) SelectedFill else Color.Transparent,
+            // The current choice keeps a soft fill at rest.
+            containerColor = if (selected) OpenItemFill else Color.Transparent,
             contentColor = content,
-            focusedContainerColor = TvPlayerChrome.Paper,
-            focusedContentColor = TvPlayerChrome.Ink,
-            pressedContainerColor = TvPlayerChrome.Paper,
-            pressedContentColor = TvPlayerChrome.Ink,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.Transparent,
             disabledContentColor = TvPlayerChrome.Faint,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
         ),
         modifier = modifier
             .fillMaxWidth()
@@ -259,6 +264,7 @@ private fun TvOptionDialogRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .glassSheen(shape, visible = selected && !isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 10.dp, vertical = 9.dp),
@@ -284,7 +290,7 @@ private fun TvOptionDialogRow(
                     Text(
                         text = it,
                         style = TvPlayerType.RowDetail,
-                        color = if (isFocused) TvPlayerChrome.InkMuted else TvPlayerChrome.Graphite,
+                        color = if (isFocused) FocusGlassContent.copy(alpha = 0.72f) else TvPlayerChrome.Graphite,
                         modifier = Modifier.padding(top = 2.dp),
                     )
                 }

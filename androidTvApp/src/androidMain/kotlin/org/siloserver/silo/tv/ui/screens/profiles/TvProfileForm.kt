@@ -91,7 +91,14 @@ import org.siloserver.silo.tv.ui.components.TvHeroActionPill
 import org.siloserver.silo.tv.ui.components.TvPillVariant
 import org.siloserver.silo.tv.ui.components.TvTextInputDialog
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.SelectedContent
+import org.siloserver.silo.tv.ui.theme.SelectedFill
+import org.siloserver.silo.tv.ui.theme.SelectedStroke
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.viewmodel.AllowancesEntry
 
 private val ProfileEditorHeaderPadding = 80.dp
@@ -719,7 +726,7 @@ internal fun TvProfileTextEntryField(
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -760,12 +767,12 @@ internal fun TvChoiceChip(
         interactionSource = interactionSource,
         shape = ClickableSurfaceDefaults.shape(shape = shape),
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = if (isSelected) Color.White else Color.White.copy(alpha = if (isFocused) 0.12f else 0.06f),
-            contentColor = if (isSelected) Color.Black else Color.White.copy(alpha = if (isFocused) 1f else 0.75f),
-            focusedContainerColor = if (isSelected) Color.White else Color.White.copy(alpha = 0.12f),
-            focusedContentColor = if (isSelected) Color.Black else Color.White,
-            pressedContainerColor = Color.White,
-            pressedContentColor = Color.Black,
+            containerColor = if (isSelected) SelectedFill else Color.White.copy(alpha = if (isFocused) 0.12f else 0.06f),
+            contentColor = if (isSelected) SelectedContent else Color.White.copy(alpha = if (isFocused) 1f else 0.75f),
+            focusedContainerColor = if (isSelected) FocusGlassFill else Color.White.copy(alpha = 0.12f),
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
         modifier = modifier,
@@ -773,12 +780,12 @@ internal fun TvChoiceChip(
             border = Border(
                 border = BorderStroke(
                     width = if (isSelected) 1.5.dp else 1.dp,
-                    color = if (isSelected) Color.White else Color.White.copy(alpha = 0.18f),
+                    color = if (isSelected) SelectedStroke else Color.White.copy(alpha = 0.18f),
                 ),
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -788,7 +795,7 @@ internal fun TvChoiceChip(
             fontSize = 14.sp,
             lineHeight = 18.sp,
             fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 6.dp),
+            modifier = Modifier.focusGlass(shape, visible = isSelected && isFocused).padding(horizontal = 7.dp, vertical = 6.dp),
         )
     }
 }
@@ -894,7 +901,7 @@ internal fun TvSwitchRow(
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusOutline),
+                border = BorderStroke(FocusGlassRing, FocusOutline),
                 shape = shape,
             ),
         ),
