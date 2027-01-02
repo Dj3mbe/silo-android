@@ -621,7 +621,7 @@ private fun TvDetailEpisodeCard(
                 .background(DarkSurfaceElevated)
                 .then(
                     if (isFocused || isCurrent) {
-                        Modifier.border(CardOutline.width, CardOutline.color, shape)
+                        Modifier.border(CardOutline.width, CardOutline.brush, shape)
                     } else {
                         Modifier
                     },

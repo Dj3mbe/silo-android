@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,7 +19,6 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 
 @Composable
 fun TvLoadingScreen(modifier: Modifier = Modifier) {
@@ -28,7 +26,7 @@ fun TvLoadingScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(color = FocusAccent, modifier = Modifier.size(64.dp))
+        TvAccentSpinner(modifier = Modifier.size(64.dp))
     }
 }
 

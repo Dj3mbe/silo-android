@@ -54,9 +54,9 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.glassSheen
 
 data class TvDialogOption(
@@ -250,7 +250,7 @@ private fun TvOptionDialogRow(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = shape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
         ),
         modifier = modifier
             .fillMaxWidth()

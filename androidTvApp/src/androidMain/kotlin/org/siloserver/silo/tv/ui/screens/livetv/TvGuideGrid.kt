@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -120,7 +121,7 @@ import org.siloserver.silo.model.livetv.TvChannel
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.DarkOutline
 import org.siloserver.silo.tv.ui.theme.DarkSurfaceElevated
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedContainer
@@ -489,7 +490,7 @@ private fun LoadingRow(focused: Boolean, channelWidth: Dp) {
         LivePlaceholder(Modifier.width(channelWidth).fillMaxHeight().padding(end = 6.dp))
         Box(Modifier.weight(1f).fillMaxHeight()) {
             LivePlaceholder(Modifier.fillMaxSize())
-            if (focused) Box(Modifier.fillMaxSize().border(2.dp, FocusAccent, RoundedCornerShape(8.dp)))
+            if (focused) Box(Modifier.fillMaxSize().border(2.dp, FocusOutline, RoundedCornerShape(8.dp)))
         }
     }
 }
@@ -510,7 +511,7 @@ private fun ChannelHeader(
             .padding(end = 6.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (focused) FocusedContainer else Color.Transparent)
-            .then(if (focused) Modifier.border(2.dp, FocusAccent, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(8.dp)) else Modifier)
             .clearAndSetSemantics {
                 contentDescription = spoken
                 heading()
@@ -633,7 +634,7 @@ private fun RowScope.BlockStrip(
             },
         ) {
             LivePlaceholder(Modifier.fillMaxSize().padding(horizontal = 1.dp))
-            if (unreadFocus) Box(Modifier.fillMaxSize().border(2.dp, FocusAccent, RoundedCornerShape(8.dp)))
+            if (unreadFocus) Box(Modifier.fillMaxSize().border(2.dp, FocusOutline, RoundedCornerShape(8.dp)))
         }
         visible.forEach { index ->
             val block = blocks.getOrNull(index) ?: return@forEach
@@ -723,9 +724,9 @@ private fun GuideBlockCell(
             .border(
                 if (focused) 2.dp else 1.dp,
                 when {
-                    focused -> FocusAccent
-                    onNow && !block.empty -> LiveTvChannelColors.accent(channel).copy(alpha = 0.7f)
-                    else -> DarkOutline
+                    focused -> FocusOutline
+                    onNow && !block.empty -> SolidColor(LiveTvChannelColors.accent(channel).copy(alpha = 0.7f))
+                    else -> SolidColor(DarkOutline)
                 },
                 shape,
             )

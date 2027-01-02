@@ -80,7 +80,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.livetv.LiveSpan
-import org.siloserver.silo.common.ui.BkProgressBar
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
@@ -93,6 +92,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.isRightToLeftText
+import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.domain.player.MarkerKind
 import org.siloserver.silo.domain.player.MarkerTimeline
 
@@ -543,7 +543,7 @@ fun TvPlayerScrubber(
                     bufferedFraction = bufferedFrac.coerceAtLeast(totalProgress),
                     played = Color.White.copy(alpha = playedAlpha),
                     playedFraction = totalProgress,
-                    playedBrush = if (channel == null) BkProgressBar.brush(size.width * totalProgress) else null,
+                    playedBrush = if (channel == null) BkRainbow.bar(size.width * totalProgress) else null,
                     fromFraction = if (isLive) earliestFrac else 0f,
                     bands = markerBands,
                     ticks = ticks,

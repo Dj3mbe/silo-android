@@ -119,8 +119,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import org.siloserver.silo.common.diagnostics.DiagnosticsFocusLogger
 import org.siloserver.silo.common.ui.components.ThumbhashImage
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.common.network.ServerReachabilityMonitor
@@ -2501,7 +2501,7 @@ private fun TvServerOfflinePill(
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)), shape = pillShape),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = pillShape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = pillShape),
         ),
     ) {
         Text(
@@ -2558,7 +2558,7 @@ private fun ProfileDropdownRow(
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(border = BorderStroke(0.dp, Color.Transparent), shape = rowShape),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = rowShape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = rowShape),
         ),
     ) {
         Row(

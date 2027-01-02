@@ -12,8 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ExperimentalTvMaterial3Api
@@ -39,7 +41,7 @@ fun Modifier.siloFocus(
     interactionSource: MutableInteractionSource,
     shape: Shape = RoundedCornerShape(6.dp),
     focusedScale: Float = 1.06f,
-    borderColor: Color = FocusAccent,
+    outline: Brush = FocusOutline,
     borderWidth: androidx.compose.ui.unit.Dp = 2.dp,
 ): Modifier = composed {
     val focused by interactionSource.collectIsFocusedAsState()
@@ -72,7 +74,7 @@ fun Modifier.siloFocus(
         .border(
             border = BorderStroke(
                 width = if (focused) borderWidth else 0.dp,
-                color = if (focused) borderColor else Color.Transparent,
+                brush = if (focused) outline else SolidColor(Color.Transparent),
             ),
             shape = shape,
         )
@@ -84,7 +86,7 @@ fun Modifier.siloFocus(
  */
 object CardOutline {
     val width = 2.dp
-    val color: Color get() = FocusAccent
+    val brush: Brush get() = FocusOutline
     /** A small lift; tvOS uses the same 5% on every card. */
     const val FocusedScale = 1.05f
     /** The focused card's drop shadow, in place of a light glow. */
@@ -133,7 +135,7 @@ fun siloCardDefaults(
 ): SiloCardFocus {
     val scale = cardFocusedScale(focusedScale)
     val outline = Border(
-        border = BorderStroke(CardOutline.width, CardOutline.color),
+        border = BorderStroke(CardOutline.width, CardOutline.brush),
         shape = shape,
     )
     return SiloCardFocus(

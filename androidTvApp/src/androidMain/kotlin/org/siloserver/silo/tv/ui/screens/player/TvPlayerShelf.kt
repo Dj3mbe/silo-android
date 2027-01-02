@@ -58,7 +58,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -93,9 +95,9 @@ import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
 import org.siloserver.silo.tv.ui.theme.endTextAlign
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 
 /**
  * Where everything stands in the TV player, measured from the edges of the
@@ -485,7 +487,7 @@ internal fun Modifier.playerCard(isFocused: Boolean, isCurrent: Boolean, focusBo
     .background(if (isFocused) Color.White else if (isCurrent) Color.White.copy(alpha = 0.2f) else CardRest)
     .border(
         if (isFocused) focusBorder else 0.5.dp,
-        if (isFocused) FocusAccent else Color.White.copy(alpha = if (isCurrent) 0.4f else 0.14f),
+        if (isFocused) FocusOutline else SolidColor(Color.White.copy(alpha = if (isCurrent) 0.4f else 0.14f)),
         CardShape,
     )
 
@@ -540,8 +542,8 @@ internal fun TvPlayerPictureCard(
                 .drawWithContent {
                     drawContent()
                     // Around the picture with a gap, or right on its edge.
-                    if (isFocused) drawRing(outset = 4.5.dp, width = 3.dp, corner = 11.5.dp, color = FocusAccent)
-                    else if (isCurrent) drawRing(outset = 0.dp, width = 1.5.dp, corner = 7.dp, color = Color.White.copy(alpha = 0.65f))
+                    if (isFocused) drawRing(outset = 4.5.dp, width = 3.dp, corner = 11.5.dp, brush = FocusOutline)
+                    else if (isCurrent) drawRing(outset = 0.dp, width = 1.5.dp, corner = 7.dp, brush = SolidColor(Color.White.copy(alpha = 0.65f)))
                 }
                 .clip(PictureShape)
                 .background(PictureRest),
@@ -566,11 +568,11 @@ internal fun TvPlayerPictureCard(
     }
 }
 
-private fun DrawScope.drawRing(outset: Dp, width: Dp, corner: Dp, color: Color) {
+private fun DrawScope.drawRing(outset: Dp, width: Dp, corner: Dp, brush: Brush) {
     // A stroke is drawn to both sides of its line.
     val inset = (width / 2 - outset).toPx()
     drawRoundRect(
-        color = color,
+        brush = brush,
         topLeft = Offset(inset, inset),
         size = Size(size.width - inset * 2, size.height - inset * 2),
         cornerRadius = CornerRadius((corner - width / 2).toPx()),
@@ -712,7 +714,7 @@ internal fun TvPlayerInfoCard(
             .then(modifier)
             .reachesOut(InfoReach)
             .background(if (isFocused) Color.White.copy(alpha = 0.13f) else Color.Transparent, CardShape)
-            .then(if (isFocused) Modifier.border(2.dp, FocusAccent, CardShape) else Modifier)
+            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, CardShape) else Modifier)
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClickLabel = hint, onClick = onClick)
             .semantics(mergeDescendants = true) { role = Role.Button }
             .padding(horizontal = InfoReach, vertical = 7.dp),

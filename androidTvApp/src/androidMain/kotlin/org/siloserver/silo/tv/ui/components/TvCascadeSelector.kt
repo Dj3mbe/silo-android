@@ -68,8 +68,8 @@ import org.siloserver.silo.common.ui.plainClip
 import org.siloserver.silo.model.personal.UserLibrary
 import org.siloserver.silo.tv.ui.shell.TvLibraryPill
 import org.siloserver.silo.tv.ui.shell.TvLibraryTabType
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
@@ -751,7 +751,7 @@ private fun CascadeRowChrome(
         .glassSheen(shape, visible = isCurrent && !isFocused)
         .then(
             if (isFocused) {
-                Modifier.border(2.dp, FocusAccent, shape)
+                Modifier.border(2.dp, FocusOutline, shape)
             } else {
                 Modifier
             },

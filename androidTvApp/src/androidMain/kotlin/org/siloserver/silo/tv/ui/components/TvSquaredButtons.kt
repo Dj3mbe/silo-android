@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -57,9 +58,9 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.common.episodegaps.GapSpinner
 import org.siloserver.silo.common.ui.resumeFill
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.TvControlCorner
 
@@ -94,7 +95,7 @@ private fun <T> pressTween() = tween<T>(durationMillis = 120)
  */
 private fun Modifier.focusRing(
     visible: Boolean,
-    color: Color,
+    brush: Brush,
     width: Dp,
     inset: Dp,
     corner: Dp,
@@ -105,7 +106,7 @@ private fun Modifier.focusRing(
     val strokePx = width.toPx()
     val cornerPx = corner.toPx()
     drawRoundRect(
-        color = color,
+        brush = brush,
         topLeft = Offset(-insetPx, -insetPx),
         size = Size(size.width + insetPx * 2f, size.height + insetPx * 2f),
         cornerRadius = CornerRadius(cornerPx, cornerPx),
@@ -323,7 +324,7 @@ internal fun SquaredPillSurface(
     )
 
     // --- Compact focus treatment (shared by both pills) ---
-    val focusOutlineColor = FocusAccent
+    val focusOutline = FocusOutline
     val focusOutlineShape = if (capsule) RoundedCornerShape(percent = 50) else RoundedCornerShape(TvControlCorner + 2.dp)
     val shadowOpacity by animateFloatAsState(
         targetValue = if (isFocused) 0.24f else 0.14f,
@@ -378,7 +379,7 @@ internal fun SquaredPillSurface(
             // Compact focus outline, half-scale port of tvOS width 2.5 / inset 3.
             .focusRing(
                 visible = isFocused,
-                color = focusOutlineColor,
+                brush = focusOutline,
                 width = if (stableHero) 2.5.dp else 2.dp,
                 // Hero buttons draw the ring inside their edge so a clipping parent can't cut it.
                 inset = if (stableHero) (-1.25).dp else 1.5.dp,
@@ -519,7 +520,7 @@ fun TvSquareToggleButton(
             // Focus ring: white@0.96, 3dp, inset −2.5.
             .focusRing(
                 visible = isFocused,
-                color = FocusAccent,
+                brush = FocusOutline,
                 width = if (titleOnFocus == null) 2.dp else 2.5.dp,
                 inset = if (titleOnFocus == null) 2.5.dp else (-1.25).dp,
                 corner = if (titleOnFocus == null) 22.dp else 50.dp,

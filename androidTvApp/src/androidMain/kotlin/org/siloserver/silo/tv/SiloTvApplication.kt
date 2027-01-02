@@ -14,7 +14,7 @@ import org.siloserver.silo.common.direct.SiloDirectStarter
 import org.siloserver.silo.common.diagnostics.DiagnosticsCoordinator
 import org.siloserver.silo.common.diagnostics.DiagnosticsStartup
 import org.siloserver.silo.common.diagnostics.diagnosticsModule
-import org.siloserver.silo.common.ui.BkProgressBar
+import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.di.sharedModules
 import org.siloserver.silo.tv.di.androidTvModule
 import org.siloserver.silo.tv.ui.theme.TvAccent
@@ -43,7 +43,7 @@ class SiloTvApplication : Application(), Configuration.Provider, SingletonImageL
         // The accent colour must be known before the first screen draws.
         TvAccent.init(this)
         TvSelected.init(this)
-        BkProgressBar.init(this) { TvAccent.color }
+        BkRainbow.init(this) { TvAccent.color }
         DiagnosticsStartup.installCrashCapture(this)
         // Before any request: every HTTP client sends this as its User-Agent.
         org.siloserver.silo.network.SiloUserAgent.install(

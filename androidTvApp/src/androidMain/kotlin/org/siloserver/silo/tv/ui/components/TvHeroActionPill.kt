@@ -36,10 +36,10 @@ import androidx.tv.material3.Glow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.DarkOnPrimary
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
@@ -121,7 +121,7 @@ fun TvHeroActionPill(
         TvPillVariant.Hollow -> 28.dp
         TvPillVariant.Ghost -> 16.dp
     }
-    val focusedBorderColor = FocusAccent
+    val focusedBorder = FocusOutline
     val focusedBorderWidth = focusedBorderWidthOverride ?: 2.2.dp
 
     Surface(
@@ -151,7 +151,7 @@ fun TvHeroActionPill(
                 shape = pillShape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(focusedBorderWidth, focusedBorderColor),
+                border = BorderStroke(focusedBorderWidth, focusedBorder),
                 shape = pillShape,
             ),
         ),
@@ -166,7 +166,7 @@ fun TvHeroActionPill(
                 if (isFocused) {
                     Modifier.border(
                         width = focusedBorderWidth,
-                        color = FocusAccent,
+                        brush = focusedBorder,
                         shape = pillShape,
                     )
                 } else {

@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import org.siloserver.silo.common.ui.BkProgressBar
+import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.common.ui.LocalDescribedAsWhole
 
 /** Bar heights for the two apps' cards. */
@@ -84,7 +84,7 @@ fun BoxScope.WatchProgressBar(
                 }
                 val keyline = Stroke(width = 1.dp.toPx())
                 val hairline = Stroke(width = 0.5.dp.toPx())
-                val fill = BkProgressBar.brush(size.width * clamped) ?: SolidColor(FillColor)
+                val fill = BkRainbow.bar(size.width * clamped) ?: SolidColor(FillColor)
                 onDrawBehind {
                     // The bar is symmetric apart from the fill, so mirroring the
                     // whole drawing starts the fill at the right edge in RTL.

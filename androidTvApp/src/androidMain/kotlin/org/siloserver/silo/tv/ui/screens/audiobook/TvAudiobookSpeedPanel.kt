@@ -34,7 +34,7 @@ import kotlin.math.abs
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
 import org.siloserver.silo.common.i18n.LocaleFormat
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.LeftToRight
 
 private val SPEED_PRESETS = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f)
@@ -110,7 +110,7 @@ private fun SpeedFineAdjustRow(
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(bg)
-            .then(if (isFocused) Modifier.border(2.dp, FocusAccent, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(8.dp)) else Modifier)
             .focusRequester(focusRequester)
             .focusable(interactionSource = interactionSource)
             .onPreviewKeyEvent { event ->

@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
@@ -50,7 +51,7 @@ import org.siloserver.silo.common.ui.components.rememberNoticeCountdownFill
 import org.siloserver.silo.domain.player.IntroAutoSkipController
 import org.siloserver.silo.domain.player.IntroAutoSkipState
 import org.siloserver.silo.tv.ui.focus.rememberTvContentInitialFocus
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
  * TV variant of the phone's `IntroAutoSkipBanner` — a skip pill. It draws the
@@ -209,7 +210,7 @@ private fun TvIntroPromptPill(
     )
 
     val shape = RoundedCornerShape(percent = 50)
-    val borderColor = if (isFocused) FocusAccent else Color.White.copy(alpha = 0.25f)
+    val outline = if (isFocused) FocusOutline else SolidColor(Color.White.copy(alpha = 0.25f))
     Column(horizontalAlignment = Alignment.End) {
         if (caption != null) {
             Text(
@@ -235,7 +236,7 @@ private fun TvIntroPromptPill(
                 .shadow(if (isFocused) 9.dp else 5.dp, shape, clip = false)
                 .clip(shape)
                 .background(Color.Black.copy(alpha = 0.65f), shape)
-                .border(BorderStroke(if (isFocused) 1.5.dp else 1.dp, borderColor), shape)
+                .border(BorderStroke(if (isFocused) 1.5.dp else 1.dp, outline), shape)
                 .focusRequester(focusRequester)
                 // With the controls up, Left/Right reach the focused pill rather
                 // than the player's remote bridge. Seek as they do with the

@@ -32,7 +32,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +50,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -70,18 +70,23 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
-import org.siloserver.silo.common.ui.BkProgressBar
+import org.siloserver.silo.common.ui.BkRainbow
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 import org.siloserver.silo.tv.ui.focus.TvFocusAcquisitionBudgetMillis
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
 import org.siloserver.silo.tv.ui.components.tvDialogSurface
 import org.siloserver.silo.tv.ui.theme.AccentPreset
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.OpenTabOutline
+import org.siloserver.silo.tv.ui.theme.OpenTabWidth
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.SelectedStroke
+import org.siloserver.silo.tv.ui.theme.TopBarFocusWidth
 import org.siloserver.silo.tv.ui.theme.TvAccent
 import org.siloserver.silo.tv.ui.theme.TvSelected
 import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
@@ -272,7 +277,7 @@ private fun ThemeTitleRow(glassFocus: FocusRequester, looksFocus: FocusRequester
             modifier = Modifier.weight(1f),
         )
         val toLooks = Modifier.focusProperties { down = looksFocus }
-        ThemeSwitchTile("Rainbow Progress Bar", BkProgressBar.rainbow, BkProgressBar::toggleRainbow, toLooks) // i18n-ignore
+        ThemeSwitchTile("Rainbow", BkRainbow.on, BkRainbow::toggle, toLooks) // i18n-ignore
         ThemeSwitchTile(
             label = "Glass", // i18n-ignore
             on = TvSelected.glass,
@@ -408,7 +413,7 @@ private fun themeItemColors(current: Boolean) = ClickableSurfaceDefaults.colors(
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun themeItemBorder(shape: RoundedCornerShape) = ClickableSurfaceDefaults.border(
-    focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = shape),
+    focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
 )
 
 @Composable
@@ -558,18 +563,18 @@ private fun PreviewTab(label: String, state: PreviewTabState, compact: Boolean =
         PreviewTabState.Focused -> FocusedContent
         PreviewTabState.Idle -> Color.White.copy(alpha = 0.62f)
     }
-    val borderColor = when (state) {
-        PreviewTabState.Selected -> SelectedStroke.copy(alpha = 0.55f)
-        PreviewTabState.Focused -> FocusAccent
-        PreviewTabState.Idle -> Color.Transparent
+    val outline = when (state) {
+        PreviewTabState.Selected -> OpenTabOutline
+        PreviewTabState.Focused -> FocusOutline
+        PreviewTabState.Idle -> SolidColor(Color.Transparent)
     }
-    val borderWidth = if (state == PreviewTabState.Focused) 2.dp else 1.dp
+    val outlineWidth = if (state == PreviewTabState.Focused) TopBarFocusWidth else OpenTabWidth
     Box(
         modifier = Modifier
             .height(if (compact) 22.dp else 28.dp)
             .background(fill, shape)
             .glassSheen(shape, visible = state == PreviewTabState.Selected)
-            .border(borderWidth, borderColor, shape)
+            .border(outlineWidth, outline, shape)
             .padding(horizontal = if (compact) 9.dp else 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -608,7 +613,7 @@ private fun PreviewSeasonChip(label: String, selected: Boolean) {
 @Composable
 private fun PreviewProgressBar(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier.height(5.dp)) {
-        BkProgressBar.brush(size.width)?.let { drawRoundRect(it, cornerRadius = CornerRadius(size.height / 2f)) }
+        BkRainbow.bar(size.width)?.let { drawRoundRect(it, cornerRadius = CornerRadius(size.height / 2f)) }
     }
 }
 
@@ -642,7 +647,7 @@ private fun ThemePreview() {
                 modifier = Modifier
                     .size(width = 30.dp, height = 42.dp)
                     .background(Color.White.copy(alpha = 0.08f), posterShape)
-                    .border(2.dp, FocusAccent, posterShape),
+                    .border(2.dp, FocusOutline, posterShape),
             )
             PreviewSeasonChip("Season 1", selected = true)
             PreviewSeasonChip("Season 2", selected = false)
@@ -654,8 +659,7 @@ private fun ThemePreview() {
                 color = Color.White.copy(alpha = 0.55f),
                 maxLines = 1,
             )
-            CircularProgressIndicator(
-                color = FocusAccent,
+            TvAccentSpinner(
                 strokeWidth = 2.dp,
                 modifier = Modifier.size(22.dp),
             )

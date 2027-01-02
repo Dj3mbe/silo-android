@@ -55,7 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.R as CommonR
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
  * One focus requester per transport control, kept by the overlay so a closing
@@ -267,7 +267,7 @@ internal fun TvPlayerButton(
             )
             .then(
                 if (isFocused) {
-                    Modifier.border(2.dp, FocusAccent, shape)
+                    Modifier.border(2.dp, FocusOutline, shape)
                 } else Modifier.border(0.75.dp, if (isProminent) Color.White.copy(alpha = 0.6f) else TvPlayerChrome.ButtonRing, shape),
             )
             .focusRequester(focus.requester(target))

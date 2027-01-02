@@ -176,7 +176,7 @@ import org.siloserver.silo.tv.ui.screens.player.TvSubtitleAppearanceOptions
 import org.siloserver.silo.tv.ui.screens.player.tvLabelResources
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvDiagnosticsSettingsPane
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvDiagnosticsViewModel
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.Spacing
@@ -732,7 +732,7 @@ private fun SettingsRailCategoryRow(
             } else {
                 Border.None
             },
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = RowShape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RowShape),
             pressedBorder = Border.None,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f),
@@ -3732,7 +3732,7 @@ private fun invertedRowColors() = ClickableSurfaceDefaults.colors(
 @Composable
 private fun invertedRowBorder() = ClickableSurfaceDefaults.border(
     border = Border(BorderStroke(1.dp, TheatreGlassColors.GlassBorder), shape = RowShape),
-    focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = RowShape),
+    focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RowShape),
     pressedBorder = Border.None,
 )
 

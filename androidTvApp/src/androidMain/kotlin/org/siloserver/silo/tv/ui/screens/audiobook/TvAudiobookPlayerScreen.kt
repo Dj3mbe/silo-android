@@ -45,7 +45,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -102,6 +101,7 @@ import org.siloserver.silo.common.ui.components.DefaultArtworkKind
 import org.siloserver.silo.common.player.AudiobookPlayerViewModel
 import org.siloserver.silo.common.player.SiloPlaybackService
 import org.siloserver.silo.model.catalog.VersionChapter
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 import org.siloserver.silo.tv.ui.components.TvErrorScreen
 import org.siloserver.silo.tv.ui.components.TvPoster
 import org.siloserver.silo.tv.ui.focus.TvFocusAcquisitionBudgetMillis
@@ -118,7 +118,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import org.siloserver.silo.common.player.errorText
 import org.siloserver.silo.common.player.skipIntervalErrorText
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.LeftToRight
 import org.siloserver.silo.tv.ui.theme.inLayout
 
@@ -404,7 +404,7 @@ fun TvAudiobookPlayerScreen(
             )
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = FocusAccent)
+                    TvAccentSpinner()
                 }
                 hasStopped -> TvErrorScreen(
                     message = state.errorText().orEmpty(),
@@ -1043,7 +1043,7 @@ private fun TvAudiobookMoreRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(bg)
-            .then(if (isFocused) Modifier.border(2.dp, FocusAccent, RoundedCornerShape(14.dp)) else Modifier)
+            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(14.dp)) else Modifier)
             .let { mod -> if (focusRequester != null) mod.focusRequester(focusRequester) else mod }
             .focusable(interactionSource = interactionSource)
             .onPreviewKeyEvent { e ->

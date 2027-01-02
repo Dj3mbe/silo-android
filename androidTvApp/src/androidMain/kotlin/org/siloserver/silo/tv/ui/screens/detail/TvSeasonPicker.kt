@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -19,7 +20,7 @@ import org.siloserver.silo.common.episodegaps.seasonPickerDate
 import org.siloserver.silo.common.episodegaps.seasonPickerOutline
 import org.siloserver.silo.common.episodegaps.seasonRunText
 import org.siloserver.silo.model.catalog.SeasonPickerEntry
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.SelectedStroke
@@ -469,7 +470,7 @@ private fun Modifier.seriesModeFocusRing(visible: Boolean): Modifier = drawWithC
     val inset = 1.5.dp.toPx()
     val stroke = 2.dp.toPx()
     drawRoundRect(
-        color = FocusAccent,
+        brush = FocusOutline,
         topLeft = Offset(-inset, -inset),
         size = Size(size.width + inset * 2f, size.height + inset * 2f),
         cornerRadius = CornerRadius((size.height + inset * 2f) / 2f),
@@ -511,9 +512,9 @@ private fun TvSeasonChip(
     )
     val borderWidth = if (isFocused) 2.dp else 1.5.dp
     val borderColor = when {
-        isFocused -> FocusAccent
-        isSelected -> SelectedStroke
-        else -> Color.White.copy(alpha = 0.25f)
+        isFocused -> FocusOutline
+        isSelected -> SolidColor(SelectedStroke)
+        else -> SolidColor(Color.White.copy(alpha = 0.25f))
     }
     val scale by animateFloatAsState(
         // Apple: focused 1.04, pressed base * 0.97.

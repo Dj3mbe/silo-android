@@ -231,7 +231,7 @@ import org.siloserver.silo.model.settings.SubtitleAppearance
 import org.siloserver.silo.model.settings.SubtitleDynamicRange
 import org.siloserver.silo.model.settings.SubtitlePositionPreset
 import org.siloserver.silo.model.watchtogether.RoomSnapshot
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 import org.siloserver.silo.watchtogether.RoomTransportIntent
 import org.siloserver.silo.watchtogether.roomTransportAuthorized
 import org.siloserver.silo.player.formatSubtitleTrackDisplayLabel
@@ -5381,9 +5381,7 @@ private fun TvPlayerOverlays(
 @Composable
 private fun TvPlayerLoadingSpinner() {
     val loading = stringResource(CommonR.string.common_loading)
-    CircularProgressIndicator(
-        color = FocusAccent,
-        strokeWidth = 4.dp,
+    TvAccentSpinner(
         modifier = Modifier
             .size(64.dp)
             .semantics { contentDescription = loading },

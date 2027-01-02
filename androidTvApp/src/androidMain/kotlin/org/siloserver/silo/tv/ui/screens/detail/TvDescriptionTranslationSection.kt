@@ -10,14 +10,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import androidx.compose.material3.CircularProgressIndicator
 import org.siloserver.silo.common.ui.components.MachineTranslatedLabel
 import org.siloserver.silo.metadata.DescriptionTranslationPhase
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 
 /**
  * TV description-translation affordance (Apple tvOS parity): a focusable
@@ -66,10 +65,9 @@ internal fun TvTranslatingDescriptionLabel(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CircularProgressIndicator(
+        TvAccentSpinner(
             modifier = Modifier.size(16.dp),
             strokeWidth = 2.dp,
-            color = FocusAccent,
         )
         Text(
             text = stringResource(CommonR.string.detail_translation_translatingDescription),

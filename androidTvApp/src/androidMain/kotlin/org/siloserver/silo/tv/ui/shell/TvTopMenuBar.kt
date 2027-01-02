@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -87,14 +88,16 @@ import org.siloserver.silo.tv.R
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
 import org.siloserver.silo.common.ui.components.profileAvatarDisplayText
 import org.siloserver.silo.common.ui.components.rememberProfileAvatarImage
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenTabOutline
+import org.siloserver.silo.tv.ui.theme.OpenTabWidth
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.ChromeSelectedBorder
 import org.siloserver.silo.tv.ui.theme.ChromePillFill
 import org.siloserver.silo.tv.ui.theme.SelectedFill
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.TopBarFocusWidth
 import org.siloserver.silo.tv.ui.theme.TvSkyline
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.mirrored
@@ -850,8 +853,8 @@ private fun TvTopMenuClock(
             .background(Color.Black.copy(alpha = 0.72f), shape)
             .background(ChromePillFill, shape)
             .border(
-                if (isProfileFocused) 2.dp else 1.dp,
-                if (isProfileFocused) FocusAccent else Color.White.copy(alpha = 0.40f),
+                if (isProfileFocused) TopBarFocusWidth else 1.dp,
+                if (isProfileFocused) FocusOutline else SolidColor(Color.White.copy(alpha = 0.40f)),
                 shape,
             )
             .padding(start = 10.dp, end = 3.dp),
@@ -883,8 +886,8 @@ private fun TvSiloWordmark(
             .background(Color.Black.copy(alpha = 0.72f), shape)
             .background(ChromePillFill, shape)
             .border(
-                if (isFocused) 2.dp else 1.dp,
-                if (isFocused) FocusAccent else Color.White.copy(alpha = 0.40f),
+                if (isFocused) TopBarFocusWidth else 1.dp,
+                if (isFocused) FocusOutline else SolidColor(Color.White.copy(alpha = 0.40f)),
                 shape,
             )
             .padding(start = 6.dp, end = 3.dp, top = 1.dp, bottom = 1.dp),
@@ -943,11 +946,11 @@ private fun TvTopMenuTab(
             else -> Color.Transparent
         },
         border = when {
-            isFocused -> FocusAccent
-            isSelected -> ChromeSelectedBorder
-            else -> Color.Transparent
+            isFocused -> FocusOutline
+            isSelected -> OpenTabOutline
+            else -> null
         },
-        borderWidth = if (isFocused) 2.dp else 1.dp,
+        borderWidth = if (isFocused) TopBarFocusWidth else OpenTabWidth,
         sheen = isSelected && !isFocused,
     ) {
         Text(
@@ -998,8 +1001,8 @@ private fun TvTopMenuIconButton(
         onClick = onClick,
         modifier = Modifier.size(if (inPill) TvClockAvatarSize else TvSkyline.barIconSize),
         fill = if (isFocused && fillWhenFocused) SiloOnSurface else Color.Transparent,
-        border = if (isFocused && fillWhenFocused) FocusAccent else Color.Transparent,
-        borderWidth = 2.dp,
+        border = if (isFocused && fillWhenFocused) FocusOutline else null,
+        borderWidth = TopBarFocusWidth,
     ) {
         Icon(
             imageVector = icon,
@@ -1057,7 +1060,7 @@ private fun TvTopMenuButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     fill: Color = Color.Transparent,
-    border: Color = Color.Transparent,
+    border: Brush? = null,
     borderWidth: Dp = 1.dp,
     sheen: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
@@ -1087,7 +1090,7 @@ private fun TvTopMenuButton(
                 val stroke = Stroke(width = borderWidth.toPx())
                 onDrawBehind {
                     drawOutline(outline, fill)
-                    drawOutline(outline, border, style = stroke)
+                    if (border != null) drawOutline(outline, border, style = stroke)
                 }
             }
             .glassSheen(shape, visible = sheen),

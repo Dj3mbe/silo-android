@@ -120,8 +120,8 @@ import org.siloserver.silo.tv.ui.focus.rememberTvRowPlace
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.resolveTvReturnTarget
 import org.siloserver.silo.tv.ui.shell.TvTopMenuLayout
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.FocusedContainer
 import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
@@ -772,7 +772,7 @@ private fun FilterSegment(
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
             border = Border.None,
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = shape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
         ),
         modifier = Modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -895,7 +895,7 @@ private fun ChevronButton(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.06f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = shape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
         ),
         modifier = Modifier
             .onFocusChanged { if (it.isFocused) onFocused() }
@@ -933,7 +933,7 @@ private fun TodayButton(onClick: () -> Unit, onFocused: () -> Unit) {
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = shape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
         ),
         modifier = Modifier.onFocusChanged { if (it.isFocused) onFocused() },
     ) {
@@ -998,7 +998,7 @@ private fun DayCell(
                 ),
                 shape = shape,
             ),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = shape),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
         ),
         modifier = Modifier
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
@@ -1799,7 +1799,7 @@ private fun CalendarMessage(
                         ),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.05f),
                         border = ClickableSurfaceDefaults.border(
-                            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = RoundedCornerShape(100.dp)),
+                            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RoundedCornerShape(100.dp)),
                         ),
                         modifier = Modifier.onFocusChanged { if (it.isFocused) onActionFocused() },
                     ) {

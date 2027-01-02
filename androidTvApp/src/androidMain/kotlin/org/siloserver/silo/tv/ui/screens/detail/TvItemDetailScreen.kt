@@ -67,7 +67,6 @@ import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.VideoLibrary
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -168,6 +167,7 @@ import org.siloserver.silo.model.metadata.MetadataAiOnView
 import org.siloserver.silo.model.section.SectionItem
 import org.siloserver.silo.model.settings.EpisodeSpoilerPrefs
 import org.siloserver.silo.model.settings.EpisodeSpoilers
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 import org.siloserver.silo.tv.ui.navigation.TvSubtitleLaunchSelection
 import org.siloserver.silo.tv.ui.navigation.explicitTvSubtitleLaunchSelection
 import org.siloserver.silo.tv.ui.components.TvDialogOption
@@ -193,6 +193,7 @@ import org.siloserver.silo.tv.ui.screens.watchparty.rememberTvWatchPartyDetailOp
 import org.siloserver.silo.tv.ui.screens.watchparty.rememberTvWatchPartyPlayGuard
 import org.siloserver.silo.tv.ui.screens.watchparty.tvWatchPartyItem
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.watchtogether.WatchPartyDestination
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
@@ -3158,7 +3159,7 @@ private fun EpisodesSection(
                             .padding(horizontal = TvDetailHorizontalInset, vertical = 24.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
-                        CircularProgressIndicator(color = FocusAccent)
+                        TvAccentSpinner()
                     }
                 }
                 // A season that legitimately has zero episodes: keep the section and
@@ -3525,7 +3526,7 @@ private fun TvAudiobookDetailActionRow(
                 shape = RoundedCornerShape(8.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = RoundedCornerShape(8.dp),
             ),
         ),

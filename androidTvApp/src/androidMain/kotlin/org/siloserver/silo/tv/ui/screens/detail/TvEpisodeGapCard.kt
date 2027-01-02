@@ -178,7 +178,7 @@ internal fun TvEpisodeGapCard(
         // The episode cards' focus look: lift, shadow and outline.
         val focusLook = Modifier
             .shadow(if (isFocused) CardOutline.shadowElevation else 0.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
-            .then(if (isFocused) Modifier.border(CardOutline.width, CardOutline.color, shape) else Modifier)
+            .then(if (isFocused) Modifier.border(CardOutline.width, CardOutline.brush, shape) else Modifier)
         val stillModifier = Modifier
             .width(cardWidth)
             .height(stillHeight)
@@ -304,7 +304,7 @@ internal fun TvSeasonGapCard(
     ) {
         val focusLook = Modifier
             .shadow(if (isFocused) CardOutline.shadowElevation else 0.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
-            .then(if (isFocused) Modifier.border(CardOutline.width, CardOutline.color, shape) else Modifier)
+            .then(if (isFocused) Modifier.border(CardOutline.width, CardOutline.brush, shape) else Modifier)
         Column(Modifier.width(cardWidth).scale(scale)) {
             EpisodeGapStill(
                 gap = gap,

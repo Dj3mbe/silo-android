@@ -2,6 +2,7 @@ package org.siloserver.silo.tv.ui.screens.library
 
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.platform.LocalLayoutDirection
 import org.siloserver.silo.common.i18n.uppercaseForUi
 import org.siloserver.silo.common.i18n.errorText
@@ -46,6 +47,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.material3.OutlinedTextField
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
+import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.repository.CatalogRepository
 import org.siloserver.silo.network.ApiResult
 import androidx.compose.runtime.LaunchedEffect
@@ -60,6 +62,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import org.siloserver.silo.tv.ui.components.rainbowFieldOutline
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
@@ -95,6 +98,7 @@ import org.siloserver.silo.tv.ui.components.tvSkylinePanelChrome
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.currentNumberLocale
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.fromLayoutStart
 import org.siloserver.silo.tv.ui.theme.inLayout
 
@@ -300,7 +304,7 @@ internal fun BrowseControlPill(
                 shape = RoundedCornerShape(999.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = RoundedCornerShape(999.dp),
             ),
         ),
@@ -747,8 +751,8 @@ private fun FacetValuesScreen(
                 androidx.compose.material3.Text(stringResource(CommonR.string.filters_searchFacet, stringResource(facet.titleRes)))
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, showKeyboardOnFocus = false),
-            modifier = Modifier.fillMaxWidth().tvShowImeOnSelect(),
-            colors = tvOutlinedTextFieldColors())
+            modifier = Modifier.fillMaxWidth().tvShowImeOnSelect().rainbowFieldOutline(OutlinedTextFieldDefaults.shape),
+            colors = tvOutlinedTextFieldColors(focusedBorderColor = if (BkRainbow.on) Color.Transparent else FocusAccent))
         Text(
             note?.text() ?: if (scope == null) {
                 stringResource(CommonR.string.filters_limitedList)
@@ -914,7 +918,7 @@ private fun BrowsePanelRow(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = RoundedCornerShape(8.dp)),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RoundedCornerShape(8.dp)),
         ),
         modifier = Modifier
             .fillMaxWidth()

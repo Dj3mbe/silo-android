@@ -45,7 +45,7 @@ import androidx.tv.material3.Text
 import org.siloserver.silo.model.audiobook.AudiobookBookmark
 import androidx.compose.ui.res.stringResource
 import org.siloserver.silo.common.R as CommonR
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
  * TV audiobook Bookmarks overlay. Mirrors the phone's bookmarks sheet over the
@@ -138,7 +138,7 @@ private fun BookmarkActionRow(
             .padding(vertical = 4.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(if (isFocused) Color.White else Color.White.copy(alpha = 0.12f))
-            .then(if (isFocused) Modifier.border(2.dp, FocusAccent, RoundedCornerShape(8.dp)) else Modifier)
+            .then(if (isFocused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(8.dp)) else Modifier)
             .focusRequester(focusRequester)
             .focusable(interactionSource = interactionSource)
             .combinedClickable(
@@ -187,7 +187,7 @@ private fun BookmarkRow(
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
         border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusAccent), shape = RoundedCornerShape(8.dp)),
+            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RoundedCornerShape(8.dp)),
         ),
         modifier = Modifier
             .fillMaxWidth()

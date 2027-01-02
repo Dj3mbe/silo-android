@@ -29,7 +29,7 @@ import androidx.tv.material3.Text
 import org.siloserver.silo.common.ui.BkConfig
 import org.siloserver.silo.tv.R
 import org.siloserver.silo.tv.ui.screens.auth.QrCodePanel
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
  * BK: the support link as a QR code for a phone, at the top of Diagnostics.
@@ -53,7 +53,7 @@ internal fun TvBkSupportGroup(focusRequester: FocusRequester?) {
                     .onFocusChanged { codeFocused = it.isFocused }
                     .focusable()
                     .background(Color.White, shape)
-                    .border(if (codeFocused) 3.dp else 0.dp, FocusAccent, shape)
+                    .border(if (codeFocused) 3.dp else 0.dp, FocusOutline, shape)
                     .padding(6.dp),
             ) {
                 QrCodePanel(

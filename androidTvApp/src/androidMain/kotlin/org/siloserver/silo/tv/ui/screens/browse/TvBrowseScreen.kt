@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import org.siloserver.silo.catalog.sort.CatalogSortField
 import org.siloserver.silo.common.catalog.labelRes
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
 import org.siloserver.silo.tv.ui.focus.TvObservedFocusResult
@@ -59,7 +59,7 @@ import org.siloserver.silo.tv.ui.components.TvCatalogGrid
 import org.siloserver.silo.tv.ui.components.TvErrorScreen
 import org.siloserver.silo.tv.ui.components.TvFilterSheet
 import org.siloserver.silo.tv.ui.shell.TvTopMenuLayout
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.tvPresetGridColumns
 import org.koin.compose.viewmodel.koinViewModel
@@ -448,7 +448,7 @@ private fun FilterEntryButton(
                 shape = RoundedCornerShape(12.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = RoundedCornerShape(12.dp),
             ),
         ),
@@ -548,7 +548,7 @@ private fun FilterChoiceChip(
                 shape = RoundedCornerShape(12.dp),
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = RoundedCornerShape(12.dp),
             ),
         ),
@@ -577,7 +577,7 @@ private fun InlineLoadingState(verticalPadding: androidx.compose.ui.unit.Dp = 48
             .padding(vertical = verticalPadding),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(color = FocusAccent)
+        TvAccentSpinner()
     }
 }
 

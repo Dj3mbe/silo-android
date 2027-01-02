@@ -91,7 +91,7 @@ import org.siloserver.silo.tv.ui.components.TvHeroActionPill
 import org.siloserver.silo.tv.ui.components.TvPillVariant
 import org.siloserver.silo.tv.ui.components.TvTextInputDialog
 import org.siloserver.silo.tv.ui.focus.claimFocusOrReport
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.viewmodel.AllowancesEntry
 
 private val ProfileEditorHeaderPadding = 80.dp
@@ -719,7 +719,7 @@ internal fun TvProfileTextEntryField(
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -778,7 +778,7 @@ internal fun TvChoiceChip(
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = shape,
             ),
         ),
@@ -894,7 +894,7 @@ internal fun TvSwitchRow(
                 shape = shape,
             ),
             focusedBorder = Border(
-                border = BorderStroke(2.dp, FocusAccent),
+                border = BorderStroke(2.dp, FocusOutline),
                 shape = shape,
             ),
         ),

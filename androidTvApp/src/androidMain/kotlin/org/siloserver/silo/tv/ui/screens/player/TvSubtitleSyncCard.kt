@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Warning
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Surface
@@ -34,7 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.siloserver.silo.playback.SubtitleSyncNotice
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 
 private val SyncSuccessColor = Color(0xFF6EE7B7)
 private val SyncInfoColor = Color(0xFF7DD3FC)
@@ -81,8 +80,7 @@ private fun TvSubtitleSyncCardContent(notice: SubtitleSyncNotice) {
         ) {
             val iconModifier = Modifier.padding(top = 2.dp).size(22.dp)
             when (notice.tone) {
-                SubtitleSyncNotice.Tone.Progress -> CircularProgressIndicator(
-                    color = FocusAccent,
+                SubtitleSyncNotice.Tone.Progress -> TvAccentSpinner(
                     trackColor = Color.White.copy(alpha = 0.25f),
                     strokeWidth = 2.5.dp,
                     modifier = iconModifier,

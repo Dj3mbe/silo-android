@@ -1,12 +1,23 @@
 package org.siloserver.silo.tv.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.MaterialTheme
+import org.siloserver.silo.common.ui.BkRainbow
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
  * Canonical control metrics for the TV auth/onboarding forms (server setup,
@@ -56,3 +67,13 @@ fun tvOutlinedTextFieldColors(
     disabledContainerColor = unfocusedContainerColor.copy(alpha = 0.55f),
     errorContainerColor = focusedContainerColor,
 )
+
+/**
+ * The rainbow outline of a text field without a label. Material draws a field's
+ * own outline in one colour only, so give the field none while the rainbow is on.
+ */
+internal fun Modifier.rainbowFieldOutline(shape: Shape): Modifier = composed {
+    var focused by remember { mutableStateOf(false) }
+    onFocusChanged { focused = it.hasFocus }
+        .then(if (focused && BkRainbow.on) Modifier.border(2.dp, FocusOutline, shape) else Modifier)
+}

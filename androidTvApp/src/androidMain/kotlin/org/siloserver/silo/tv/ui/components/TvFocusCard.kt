@@ -229,7 +229,7 @@ private fun Modifier.cardFace(
         } else {
             drawContent()
         }
-        if (focused || outlined) drawOutline(outline, CardOutline.color, style = stroke)
+        if (focused || outlined) drawOutline(outline, CardOutline.brush, style = stroke)
     }
 }
 

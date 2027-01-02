@@ -120,7 +120,7 @@ import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.tv.ui.screens.player.LiveRed
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerTypeStyles
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.viewmodel.GuideFilter
 
 private val RowShape = RoundedCornerShape(9.dp)
@@ -164,7 +164,7 @@ private fun ListRow(
             }
             .fillMaxWidth()
             .background(if (focused) Color.White else resting, RowShape)
-            .then(if (focused) Modifier.border(2.dp, FocusAccent, RowShape) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, FocusOutline, RowShape) else Modifier)
             .clickable(interactionSource = presses, indication = null, role = Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { selected = current }
             .padding(padding),

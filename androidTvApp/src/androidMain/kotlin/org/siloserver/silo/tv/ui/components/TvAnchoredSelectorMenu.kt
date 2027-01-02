@@ -71,7 +71,7 @@ import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.common.i18n.displayUppercase
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
@@ -612,7 +612,7 @@ private fun SelectorMenuRow(
             .clip(shape)
             .background(visual.container)
             .glassSheen(shape, visible = option.selected && option.enabled && !focused)
-            .then(if (focused) Modifier.border(2.dp, FocusAccent, shape) else Modifier)
+            .then(if (focused) Modifier.border(2.dp, FocusOutline, shape) else Modifier)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,

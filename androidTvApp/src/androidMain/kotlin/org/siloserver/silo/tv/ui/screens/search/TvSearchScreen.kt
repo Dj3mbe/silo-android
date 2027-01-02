@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Icon as M3Icon
 import androidx.compose.runtime.Composable
@@ -45,6 +44,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshotFlow
 import org.siloserver.silo.common.requests.rememberRequestRouter
+import org.siloserver.silo.common.ui.BkRainbow
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
+import org.siloserver.silo.tv.ui.components.rainbowFieldOutline
 import org.siloserver.silo.tv.ui.focus.TvReturnTarget
 import org.siloserver.silo.tv.ui.focus.TvReturnTargetSaver
 import org.siloserver.silo.tv.ui.focus.TvReturnRelocation
@@ -1082,7 +1084,7 @@ private fun RequestSearchFeedbackRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (showProgress) {
-            CircularProgressIndicator(color = FocusAccent, modifier = Modifier.size(22.dp))
+            TvAccentSpinner(modifier = Modifier.size(22.dp))
         } else {
             M3Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(18.dp))
         }
@@ -1280,11 +1282,12 @@ private fun SearchStage(
                             else -> false
                         }
                     }
-                    .focusProperties { down = firstFilterChipFocusRequester },
+                    .focusProperties { down = firstFilterChipFocusRequester }
+                    .rainbowFieldOutline(fieldShape),
                 colors = tvOutlinedTextFieldColors(
                     focusedContainerColor = TheatreGlassColors.PillSelected,
                     unfocusedContainerColor = TheatreGlassColors.GlassPressed,
-                    focusedBorderColor = FocusAccent,
+                    focusedBorderColor = if (BkRainbow.on) Color.Transparent else FocusAccent,
                     unfocusedBorderColor = TvPlayerChrome.GlassStroke,
                 ),
             )

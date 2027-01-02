@@ -48,6 +48,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -89,9 +90,9 @@ import org.siloserver.silo.tv.ui.screens.player.LiveRed
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerChrome
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerMetrics
 import org.siloserver.silo.tv.ui.screens.player.TvPlayerType
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.screens.player.givesWay
 import org.siloserver.silo.tv.ui.screens.player.playerCard
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 /**
  * OK for a short press, and [onHold] after half a second of it. [onHeldReleased] ends such a press.
@@ -415,7 +416,7 @@ private fun PanelButton(label: String, icon: ImageVector, enabled: Boolean, lit:
         modifier
             .height(TvPlayerMetrics.ButtonHeight)
             .background(if (focused) Color.White else TvPlayerChrome.ButtonRest, CircleShape)
-            .border(if (focused) 2.dp else 0.75.dp, if (focused) FocusAccent else TvPlayerChrome.ButtonRing, CircleShape)
+            .border(if (focused) 2.dp else 0.75.dp, if (focused) FocusOutline else SolidColor(TvPlayerChrome.ButtonRing), CircleShape)
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,

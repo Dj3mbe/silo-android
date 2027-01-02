@@ -1,5 +1,6 @@
 package org.siloserver.silo.tv.ui.screens.library
 
+import org.siloserver.silo.tv.ui.components.TvAccentSpinner
 import org.siloserver.silo.viewmodel.DetailSeeds
 import org.siloserver.silo.common.i18n.LocaleFormat
 import org.siloserver.silo.common.i18n.text
@@ -33,7 +34,6 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Headphones
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -89,7 +89,6 @@ import org.siloserver.silo.tv.ui.components.TvSkylineSectionFeed
 import org.siloserver.silo.tv.ui.components.tvCardPlayKey
 import org.siloserver.silo.tv.ui.screens.home.tvSectionCardActions
 import org.siloserver.silo.tv.ui.shell.TvTopMenuLayout
-import org.siloserver.silo.tv.ui.theme.FocusAccent
 import org.siloserver.silo.tv.ui.theme.Spacing
 import org.siloserver.silo.tv.ui.theme.SubtleSurface
 import org.siloserver.silo.tv.ui.theme.rememberTvGridBringIntoViewSpec
@@ -1379,7 +1378,7 @@ private fun InlineLoadingState(verticalPadding: androidx.compose.ui.unit.Dp = 48
             .padding(vertical = verticalPadding),
         contentAlignment = Alignment.Center,
     ) {
-        CircularProgressIndicator(color = FocusAccent)
+        TvAccentSpinner()
     }
 }
 

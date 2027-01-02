@@ -1,5 +1,6 @@
 package org.siloserver.silo.tv.ui.screens.player
 
+import androidx.compose.ui.graphics.SolidColor
 import org.siloserver.silo.common.player.sections
 import org.siloserver.silo.common.player.audioFormatShortName
 import org.siloserver.silo.common.player.playMethodLabel
@@ -153,7 +154,7 @@ import org.siloserver.silo.tv.ui.focus.rememberTvContentInitialFocus
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
 import org.siloserver.silo.common.i18n.text
 import org.siloserver.silo.common.i18n.currentNumberLocale
-import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.glassSheen
@@ -2425,7 +2426,7 @@ private fun StyleColorSwatch(
             .size(32.dp)
             .border(
                 width = 2.dp,
-                color = if (isFocused) FocusAccent else Color.Transparent,
+                brush = if (isFocused) FocusOutline else SolidColor(Color.Transparent),
                 shape = CircleShape,
             )
             .padding(4.dp)
@@ -2620,7 +2621,7 @@ private fun Modifier.hudRow(background: Color, focused: Boolean = false, current
         .clip(RoundedCornerShape(HudRowCorner))
         .background(background)
         .glassSheen(RoundedCornerShape(HudRowCorner), visible = current && !focused)
-        .then(if (focused) Modifier.border(2.dp, FocusAccent, RoundedCornerShape(HudRowCorner)) else Modifier)
+        .then(if (focused) Modifier.border(2.dp, FocusOutline, RoundedCornerShape(HudRowCorner)) else Modifier)
 
 /** The leading column, kept so labels line up; the current row is marked by its fill. */
 @Composable
