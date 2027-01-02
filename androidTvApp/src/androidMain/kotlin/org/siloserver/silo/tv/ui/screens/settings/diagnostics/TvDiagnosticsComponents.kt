@@ -1,5 +1,6 @@
 package org.siloserver.silo.tv.ui.screens.settings.diagnostics
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -22,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
@@ -30,8 +33,11 @@ import androidx.tv.material3.Text
 import java.text.DateFormat
 import java.util.Date
 import org.siloserver.silo.tv.ui.screens.settings.SettingsBackground
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 /**
  * Chrome shared by the standalone diagnostics screens — the pending-report
@@ -70,6 +76,8 @@ internal fun TvDiagnosticsSection(title: String, content: @Composable () -> Unit
     }
 }
 
+private val ActionShape = RoundedCornerShape(8.dp)
+
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 internal fun TvDiagnosticsAction(
@@ -83,27 +91,31 @@ internal fun TvDiagnosticsAction(
     val focused by interaction.collectIsFocusedAsState()
     // A disabled TV Surface still takes focus, so a dead row that paints its
     // label at full white reads as live. Say so in the color.
-    val labelColor = (if (focused) FocusedContent else Color.White)
+    val labelColor = (if (focused) FocusGlassContent else Color.White)
         .copy(alpha = if (enabled) 1f else 0.45f)
-    val valueColor = (if (focused) FocusedContent else MaterialTheme.colorScheme.onSurfaceVariant)
+    val valueColor = (if (focused) FocusGlassContent else MaterialTheme.colorScheme.onSurfaceVariant)
         .copy(alpha = if (enabled) 1f else 0.45f)
     Surface(
         onClick = onClick,
         enabled = enabled,
         interactionSource = interaction,
+        shape = ClickableSurfaceDefaults.shape(shape = ActionShape),
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.06f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = ActionShape),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
         modifier = modifier.fillMaxWidth().height(52.dp),
     ) {
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 18.dp),
+            Modifier.focusGlass(ActionShape, visible = focused).fillMaxSize().padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(label, modifier = Modifier.weight(1f), color = labelColor)

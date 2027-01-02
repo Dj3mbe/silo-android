@@ -88,9 +88,10 @@ import org.siloserver.silo.tv.ui.components.TvOptionDialog
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
 import org.siloserver.silo.tv.ui.focus.TvFrameRelocationMaxAttempts
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
 import org.siloserver.silo.tv.ui.util.visibleOnTv
 import org.siloserver.silo.viewmodel.HomeSectionsEditorViewModel
 import org.siloserver.silo.viewmodel.HomeSwitch
@@ -217,10 +218,13 @@ private fun SectionPageButton(label: String, active: Boolean, modifier: Modifier
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = if (active) 0.18f else 0.05f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
         ),
         shape = ClickableSurfaceDefaults.shape(shape = RoundedCornerShape(8.dp)),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RoundedCornerShape(8.dp)),
+        ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.02f),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 13.dp),
@@ -727,16 +731,16 @@ internal fun HomeSectionsControlButton(
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.09f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
-            pressedContainerColor = FocusedContainer,
-            pressedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+            pressedContainerColor = FocusGlassFill,
+            pressedContentColor = FocusGlassContent,
             disabledContainerColor = Color.White.copy(alpha = 0.04f),
             disabledContentColor = Color.White.copy(alpha = 0.28f),
         ),
         border = ClickableSurfaceDefaults.border(
             border = Border(BorderStroke(1.dp, Color.White.copy(alpha = 0.10f)), shape = shape),
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
             pressedBorder = Border.None,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),

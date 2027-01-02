@@ -46,12 +46,6 @@ val ElevatedSurface = DarkSurfaceElevated.copy(alpha = 0.80f)
 
 val HeroIndicatorInactive = Color.White.copy(alpha = 0.32f)
 
-// Skyline top-bar capsule chrome — mirrors `siloChromeSelectedFill` /
-// `siloChromeSelectedBorder` in iOS `Theme/Colors.swift`. The focused
-// capsule inverts to a solid `SiloOnSurface` fill (white-on-background);
-// a selected-but-unfocused tab carries only this low-alpha chrome.
-val ChromeSelectedBorder: Color get() = SelectedStroke.copy(alpha = 0.55f)
-
 // Resting fill of the crown/search and clock/profile pills. They are chrome,
 // not a selection, so they keep the neutral capsule fill.
 val ChromePillFill = Color.White.copy(alpha = 0.14f)

@@ -10,8 +10,6 @@ import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.SweepGradientShader
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import org.siloserver.silo.common.ui.BkRainbow
 import kotlin.math.floor
 
@@ -44,11 +42,3 @@ private object RainbowRing : ShaderBrush() {
 /** The accent's outline, around what has focus: [FocusAccent], or the rainbow while it is on. */
 val FocusOutline: Brush
     get() = if (BkRainbow.on) RainbowRing else SolidColor(FocusAccent)
-
-/** The outline of the top bar's open tab. */
-val OpenTabOutline: Brush
-    get() = if (BkRainbow.on) RainbowRing else SolidColor(ChromeSelectedBorder)
-
-// The open tab is a rainbow too, so focus on the bar shows as a thicker one.
-val OpenTabWidth: Dp get() = if (BkRainbow.on) 1.5.dp else 1.dp
-val TopBarFocusWidth: Dp get() = if (BkRainbow.on) 3.dp else 2.dp

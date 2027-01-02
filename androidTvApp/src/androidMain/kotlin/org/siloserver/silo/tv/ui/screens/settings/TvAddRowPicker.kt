@@ -1,6 +1,7 @@
 package org.siloserver.silo.tv.ui.screens.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.Icon
@@ -73,8 +75,10 @@ import org.siloserver.silo.repository.RowSource
 import org.siloserver.silo.repository.RowSources
 import org.siloserver.silo.tv.ui.focus.TvContentInitialFocusMaxAttempts
 import org.siloserver.silo.tv.ui.focus.requestFocusUntilObserved
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
+import org.siloserver.silo.tv.ui.theme.FocusOutline
 
 private enum class AddRowTab(val title: Int) {
     Rows(CommonR.string.home_addRow_sectionRows),
@@ -254,8 +258,11 @@ private fun AddRowTabButton(label: String, active: Boolean, modifier: Modifier, 
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = if (active) 0.18f else 0.05f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RoundedCornerShape(50)),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.04f),
     ) {
@@ -274,8 +281,11 @@ private fun AddRowCard(title: String, subtitle: String, addedLabel: String?, onA
         colors = ClickableSurfaceDefaults.colors(
             containerColor = Color.White.copy(alpha = 0.07f),
             contentColor = Color.White,
-            focusedContainerColor = FocusedContainer,
-            focusedContentColor = FocusedContent,
+            focusedContainerColor = FocusGlassFill,
+            focusedContentColor = FocusGlassContent,
+        ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RoundedCornerShape(10.dp)),
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.03f),
     ) {

@@ -50,7 +50,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -78,21 +77,20 @@ import org.siloserver.silo.tv.ui.components.rememberTvDialogInitialFocus
 import org.siloserver.silo.tv.ui.components.tvDialogSurface
 import org.siloserver.silo.tv.ui.theme.AccentPreset
 import org.siloserver.silo.tv.ui.theme.FocusAccent
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.FocusedContainer
-import org.siloserver.silo.tv.ui.theme.FocusedContent
-import org.siloserver.silo.tv.ui.theme.OpenTabOutline
-import org.siloserver.silo.tv.ui.theme.OpenTabWidth
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.SelectedFill
-import org.siloserver.silo.tv.ui.theme.SelectedStroke
-import org.siloserver.silo.tv.ui.theme.TopBarFocusWidth
 import org.siloserver.silo.tv.ui.theme.TvAccent
 import org.siloserver.silo.tv.ui.theme.TvSelected
 import org.siloserver.silo.tv.ui.theme.TvSmoothBringIntoViewSpec
 import org.siloserver.silo.tv.ui.theme.TvThemeLook
 import org.siloserver.silo.tv.ui.theme.TvThemeLooks
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
+import org.siloserver.silo.tv.ui.theme.openItemMark
 
 /** Which of the two lists in the panel a pick or a custom grid belongs to. */
 private enum class ThemeColumn { Accent, Selected }
@@ -335,6 +333,7 @@ private fun ThemeSwitchTile(label: String, on: Boolean, onToggle: () -> Unit, mo
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .height(35.dp)
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -343,7 +342,7 @@ private fun ThemeSwitchTile(label: String, on: Boolean, onToggle: () -> Unit, mo
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                color = if (isFocused) FocusedContent else Color.White,
+                color = if (isFocused) FocusGlassContent else Color.White,
                 maxLines = 1,
             )
             TvGreenSwitch(checked = on, isFocused = isFocused)
@@ -370,6 +369,7 @@ private fun ThemeLookTile(look: TvThemeLook, modifier: Modifier = Modifier) {
     ) {
         Column(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .widthIn(min = 86.dp)
                 .height(46.dp)
                 .padding(horizontal = 10.dp),
@@ -383,7 +383,7 @@ private fun ThemeLookTile(look: TvThemeLook, modifier: Modifier = Modifier) {
             Text(
                 text = look.label,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 18.sp),
-                color = if (isFocused) FocusedContent else Color.White,
+                color = if (isFocused) FocusGlassContent else Color.White,
                 maxLines = 1,
             )
         }
@@ -406,16 +406,16 @@ private fun LookDot(color: Color) {
 private fun themeItemColors(current: Boolean) = ClickableSurfaceDefaults.colors(
     containerColor = Color.White.copy(alpha = if (current) 0.12f else 0.05f),
     contentColor = Color.White,
-    focusedContainerColor = FocusedContainer,
-    focusedContentColor = FocusedContent,
-    pressedContainerColor = FocusedContainer,
-    pressedContentColor = FocusedContent,
+    focusedContainerColor = FocusGlassFill,
+    focusedContentColor = FocusGlassContent,
+    pressedContainerColor = FocusGlassFill,
+    pressedContentColor = FocusGlassContent,
 )
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
 private fun themeItemBorder(shape: RoundedCornerShape) = ClickableSurfaceDefaults.border(
-    focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = shape),
+    focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = shape),
 )
 
 @Composable
@@ -486,7 +486,7 @@ private fun ThemeColorRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(8.dp)
-    val foreground = if (isFocused) FocusedContent else Color.White
+    val foreground = if (isFocused) FocusGlassContent else Color.White
 
     Surface(
         onClick = onClick,
@@ -501,6 +501,7 @@ private fun ThemeColorRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(shape, visible = isFocused)
                 .fillMaxWidth()
                 .height(30.dp)
                 .padding(horizontal = 10.dp),
@@ -556,27 +557,23 @@ private val PreviewGround = Color(0xFF0B0C10)
 private fun PreviewTab(label: String, state: PreviewTabState, compact: Boolean = false) {
     val shape = CircleShape
     val fill = when (state) {
-        PreviewTabState.Selected -> SelectedFill
-        PreviewTabState.Focused -> Color.White
+        PreviewTabState.Selected -> OpenItemFill
+        PreviewTabState.Focused -> FocusGlassFill
         PreviewTabState.Idle -> Color.Transparent
     }
     val textColor = when (state) {
         PreviewTabState.Selected -> SelectedContent
-        PreviewTabState.Focused -> FocusedContent
+        PreviewTabState.Focused -> FocusGlassContent
         PreviewTabState.Idle -> Color.White.copy(alpha = 0.62f)
     }
-    val outline = when (state) {
-        PreviewTabState.Selected -> OpenTabOutline
-        PreviewTabState.Focused -> FocusOutline
-        PreviewTabState.Idle -> SolidColor(Color.Transparent)
-    }
-    val outlineWidth = if (state == PreviewTabState.Focused) TopBarFocusWidth else OpenTabWidth
     Box(
         modifier = Modifier
             .height(if (compact) 22.dp else 28.dp)
             .background(fill, shape)
+            .focusGlass(shape, visible = state == PreviewTabState.Focused)
             .glassSheen(shape, visible = state == PreviewTabState.Selected)
-            .border(outlineWidth, outline, shape)
+            .openItemMark(visible = state == PreviewTabState.Selected)
+            .then(if (state == PreviewTabState.Focused) Modifier.border(FocusGlassRing, FocusOutline, shape) else Modifier)
             .padding(horizontal = if (compact) 9.dp else 14.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -596,9 +593,10 @@ private fun PreviewSeasonChip(label: String, selected: Boolean) {
     Box(
         modifier = Modifier
             .height(28.dp)
-            .background(if (selected) SelectedFill else Color.Transparent, shape)
+            .background(if (selected) OpenItemFill else Color.Transparent, shape)
             .glassSheen(shape, visible = selected)
-            .border(1.dp, if (selected) SelectedStroke else Color.White.copy(alpha = 0.25f), shape)
+            .openItemMark(visible = selected)
+            .border(1.dp, if (selected) Color.Transparent else Color.White.copy(alpha = 0.25f), shape)
             .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {

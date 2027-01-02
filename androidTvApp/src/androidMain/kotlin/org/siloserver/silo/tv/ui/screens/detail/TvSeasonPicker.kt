@@ -20,10 +20,13 @@ import org.siloserver.silo.common.episodegaps.seasonPickerDate
 import org.siloserver.silo.common.episodegaps.seasonPickerOutline
 import org.siloserver.silo.common.episodegaps.seasonRunText
 import org.siloserver.silo.model.catalog.SeasonPickerEntry
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
-import org.siloserver.silo.tv.ui.theme.SelectedFill
-import org.siloserver.silo.tv.ui.theme.SelectedStroke
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.common.i18n.localizedResources
 import androidx.compose.animation.animateColorAsState
@@ -83,6 +86,7 @@ import androidx.tv.material3.Text
 import org.siloserver.silo.model.catalog.Season
 import org.siloserver.silo.common.ui.seasonLabel
 import org.siloserver.silo.tv.ui.theme.TvControlCorner
+import org.siloserver.silo.tv.ui.theme.openItemMark
 import android.content.res.Resources
 
 /**
@@ -305,7 +309,7 @@ fun TvSeriesModePicker(
                             Modifier
                         },
                     ),
-            ) { labelColor, focused ->
+            ) { labelColor, _ ->
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
@@ -315,7 +319,7 @@ fun TvSeriesModePicker(
                         Icon(
                             imageVector = icon,
                             contentDescription = null,
-                            tint = entry.iconTint(onLight = focused),
+                            tint = entry.iconTint(onLight = false),
                             modifier = Modifier.size(14.dp),
                         )
                     }
@@ -347,7 +351,7 @@ fun TvSeriesModePicker(
 data class TvSeasonPickerFocus(val key: String, val revision: Int)
 
 /**
- * The Series mode tab's pill: white when focused, a soft fill when selected.
+ * The Series mode tab's pill: smoked glass when focused, a soft fill and an accent line when selected.
  * With [selectsOnFocus] moving focus onto it activates it, as tvOS does for
  * seasons; otherwise only Select does.
  */
@@ -370,8 +374,8 @@ internal fun TvModeTab(
     var longPressFired by remember { mutableStateOf(false) }
     val fill by animateColorAsState(
         targetValue = when {
-            isFocused -> Color.White
-            isSelected -> SelectedFill
+            isFocused -> FocusGlassFill
+            isSelected -> OpenItemFill
             else -> Color.White.copy(alpha = 0.05f)
         },
         animationSpec = spring(dampingRatio = 0.78f, stiffness = 420f),
@@ -379,7 +383,7 @@ internal fun TvModeTab(
     )
     val labelColor by animateColorAsState(
         targetValue = when {
-            isFocused -> Color.Black
+            isFocused -> FocusGlassContent
             isSelected -> SelectedContent
             else -> Color.White
         },
@@ -387,16 +391,7 @@ internal fun TvModeTab(
         label = "seriesModeLabel",
     )
     val ownOutline = entry != null && entry !is SeasonPickerEntry.Library
-    val borderWidth = when {
-        isFocused -> 0.75.dp
-        isSelected -> 1.dp
-        else -> 0.75.dp
-    }
-    val borderColor = if (isFocused) {
-        Color.Black.copy(alpha = 0.12f)
-    } else {
-        if (isSelected) SelectedStroke else Color.White.copy(alpha = 0.30f)
-    }
+    val borderColor = if (isFocused || isSelected) Color.Transparent else Color.White.copy(alpha = 0.30f)
 
     Box(
         modifier = modifier
@@ -435,15 +430,17 @@ internal fun TvModeTab(
                     Modifier
                 },
             )
-            // Same outward white focus outline as Play and the selector
+            // Same outward focus outline as Play and the selector
             // controls, without changing this row's stable measurements.
             .seriesModeFocusRing(visible = isFocused)
             .background(fill, CircleShape)
+            .focusGlass(CircleShape, visible = isFocused)
             .glassSheen(CircleShape, visible = isSelected && !isFocused)
+            .openItemMark(visible = isSelected && !isFocused)
             // A season the library has none of draws only its own outline:
             // a 0.dp border would still paint a hairline under the dashes.
-            .then(if (ownOutline) Modifier else Modifier.border(borderWidth, borderColor, CircleShape))
-            .then(if (entry != null) Modifier.seasonPickerOutline(entry, cornerRadius = { it.height / 2 }, onLight = isFocused) else Modifier)
+            .then(if (ownOutline) Modifier else Modifier.border(0.75.dp, borderColor, CircleShape))
+            .then(if (entry != null) Modifier.seasonPickerOutline(entry, cornerRadius = { it.height / 2 }, onLight = false) else Modifier)
             // tvOS treats each season as a focus-driven mode: moving
             // laterally updates the page immediately, without an extra Select.
             // The ViewModel ignores the already-selected season and generation-
@@ -467,8 +464,8 @@ internal fun TvModeTab(
 private fun Modifier.seriesModeFocusRing(visible: Boolean): Modifier = drawWithContent {
     drawContent()
     if (!visible) return@drawWithContent
-    val inset = 1.5.dp.toPx()
-    val stroke = 2.dp.toPx()
+    val inset = 1.25.dp.toPx()
+    val stroke = FocusGlassRing.toPx()
     drawRoundRect(
         brush = FocusOutline,
         topLeft = Offset(-inset, -inset),
@@ -481,7 +478,7 @@ private fun Modifier.seriesModeFocusRing(visible: Boolean): Modifier = drawWithC
 /**
  * Squared season chip — mirrors `TVSeasonChip` on tvOS. Owns its own focus
  * visuals (no Surface halo). 22sp label; idle transparent + white@0.25 1.5dp
- * outline; focus white@0.18 fill + scale 1.04; selected blue fill / white label.
+ * outline; focus smoked glass + scale 1.04; selected fill with an accent line.
  */
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -498,22 +495,22 @@ private fun TvSeasonChip(
 
     val fill by animateColorAsState(
         targetValue = when {
-            isSelected -> SelectedFill
-            isFocused -> Color.White.copy(alpha = 0.18f)
+            isFocused -> FocusGlassFill
+            isSelected -> OpenItemFill
             else -> Color.Transparent
         },
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 380f),
         label = "chipFill",
     )
     val labelColor by animateColorAsState(
-        targetValue = if (isSelected && !isFocused) SelectedContent else Color.White,
+        targetValue = if (isSelected && !isFocused) SelectedContent else FocusGlassContent,
         animationSpec = spring(dampingRatio = 0.72f, stiffness = 380f),
         label = "chipLabel",
     )
-    val borderWidth = if (isFocused) 2.dp else 1.5.dp
+    val borderWidth = if (isFocused) FocusGlassRing else 1.5.dp
     val borderColor = when {
         isFocused -> FocusOutline
-        isSelected -> SolidColor(SelectedStroke)
+        isSelected -> SolidColor(Color.Transparent)
         else -> SolidColor(Color.White.copy(alpha = 0.25f))
     }
     val scale by animateFloatAsState(
@@ -530,7 +527,9 @@ private fun TvSeasonChip(
                 scaleY = scale
             }
             .background(fill, shape)
+            .focusGlass(shape, visible = isFocused)
             .glassSheen(shape, visible = isSelected && !isFocused)
+            .openItemMark(visible = isSelected && !isFocused)
             .border(borderWidth, borderColor, shape)
             .onFocusChanged { isFocused = it.isFocused }
             .clickable(

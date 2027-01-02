@@ -88,20 +88,21 @@ import org.siloserver.silo.tv.R
 import org.siloserver.silo.common.ui.components.ProfileAvatarRef
 import org.siloserver.silo.common.ui.components.profileAvatarDisplayText
 import org.siloserver.silo.common.ui.components.rememberProfileAvatarImage
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
-import org.siloserver.silo.tv.ui.theme.OpenTabOutline
-import org.siloserver.silo.tv.ui.theme.OpenTabWidth
+import org.siloserver.silo.tv.ui.theme.OpenItemFill
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.ChromePillFill
-import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
-import org.siloserver.silo.tv.ui.theme.DarkBackground
 import org.siloserver.silo.tv.ui.theme.Spacing
-import org.siloserver.silo.tv.ui.theme.TopBarFocusWidth
 import org.siloserver.silo.tv.ui.theme.TvSkyline
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.mirrored
 import org.siloserver.silo.tv.ui.theme.navRailLabel
+import org.siloserver.silo.tv.ui.theme.openItemMark
 
 // tvOS `TVTopMenuBar` (silo-apple #1195): 120 ms before the first preview,
 // and a showing menu swaps at once when focus reaches a neighbouring menu tab.
@@ -853,7 +854,7 @@ private fun TvTopMenuClock(
             .background(Color.Black.copy(alpha = 0.72f), shape)
             .background(ChromePillFill, shape)
             .border(
-                if (isProfileFocused) TopBarFocusWidth else 1.dp,
+                if (isProfileFocused) FocusGlassRing else 1.dp,
                 if (isProfileFocused) FocusOutline else SolidColor(Color.White.copy(alpha = 0.40f)),
                 shape,
             )
@@ -886,7 +887,7 @@ private fun TvSiloWordmark(
             .background(Color.Black.copy(alpha = 0.72f), shape)
             .background(ChromePillFill, shape)
             .border(
-                if (isFocused) TopBarFocusWidth else 1.dp,
+                if (isFocused) FocusGlassRing else 1.dp,
                 if (isFocused) FocusOutline else SolidColor(Color.White.copy(alpha = 0.40f)),
                 shape,
             )
@@ -917,9 +918,9 @@ private fun TvSiloWordmark(
 private const val TvCrownPillImageAspect = 704f / 600f
 
 /**
- * A center-cluster type tab with inverted-capsule chrome (§5.1):
- * - focused → solid `SiloOnSurface` capsule, text in the background color;
- * - selected (not focused) → low-alpha [SelectedFill] capsule;
+ * A center-cluster type tab with capsule chrome (§5.1):
+ * - focused → [FocusGlassFill] capsule in the focus outline;
+ * - selected (not focused) → [OpenItemFill] capsule with an accent line;
  * - resting → bare label at reduced opacity.
  */
 @Composable
@@ -941,17 +942,13 @@ private fun TvTopMenuTab(
         onClick = onClick,
         modifier = modifier.heightIn(min = TvSkyline.tabPillHeight),
         fill = when {
-            isFocused -> SiloOnSurface
-            isSelected -> SelectedFill
+            isFocused -> FocusGlassFill
+            isSelected -> OpenItemFill
             else -> Color.Transparent
         },
-        border = when {
-            isFocused -> FocusOutline
-            isSelected -> OpenTabOutline
-            else -> null
-        },
-        borderWidth = if (isFocused) TopBarFocusWidth else OpenTabWidth,
-        sheen = isSelected && !isFocused,
+        border = if (isFocused) FocusOutline else null,
+        focused = isFocused,
+        open = isSelected && !isFocused,
     ) {
         Text(
             text = label,
@@ -964,7 +961,7 @@ private fun TvTopMenuTab(
             lineHeight = TabLineHeight,
             fontWeight = if (isSelected || isFocused) FontWeight.SemiBold else FontWeight.Medium,
             color = when {
-                isFocused -> DarkBackground
+                isFocused -> FocusGlassContent
                 isSelected -> SelectedContent
                 else -> SiloOnSurface.copy(alpha = 0.62f)
             },
@@ -975,9 +972,8 @@ private fun TvTopMenuTab(
 }
 
 /**
- * Search icon (center cluster, left of Home). Mirrors the tab capsule's inverted focus chrome: a
- * solid `SiloOnSurface` circle with a background-colored glyph while
- * focused, bare otherwise.
+ * Search icon (center cluster, left of Home). Mirrors the tab capsule's focus chrome:
+ * a [FocusGlassFill] circle while focused, bare otherwise.
  */
 @Composable
 private fun TvTopMenuIconButton(
@@ -991,7 +987,7 @@ private fun TvTopMenuIconButton(
     inPill: Boolean = false,
 ) {
     // BK: inside the crown pill the focus cue is the pill outline, so the
-    // button itself never fills white.
+    // button itself never fills.
     val fillWhenFocused = !inPill
     TvTopMenuButton(
         shape = CircleShape,
@@ -1000,15 +996,15 @@ private fun TvTopMenuIconButton(
         onFocusChanged = onFocusChanged,
         onClick = onClick,
         modifier = Modifier.size(if (inPill) TvClockAvatarSize else TvSkyline.barIconSize),
-        fill = if (isFocused && fillWhenFocused) SiloOnSurface else Color.Transparent,
+        fill = if (isFocused && fillWhenFocused) FocusGlassFill else Color.Transparent,
         border = if (isFocused && fillWhenFocused) FocusOutline else null,
-        borderWidth = TopBarFocusWidth,
+        focused = isFocused && fillWhenFocused,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = when {
-                isFocused && fillWhenFocused -> DarkBackground
+                isFocused && fillWhenFocused -> FocusGlassContent
                 isFocused -> SiloOnSurface
                 else -> SiloOnSurface.copy(alpha = 0.62f)
             },
@@ -1061,8 +1057,9 @@ private fun TvTopMenuButton(
     modifier: Modifier = Modifier,
     fill: Color = Color.Transparent,
     border: Brush? = null,
-    borderWidth: Dp = 1.dp,
-    sheen: Boolean = false,
+    focused: Boolean = false,
+    /** The open tab while focus is elsewhere. */
+    open: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -1087,13 +1084,16 @@ private fun TvTopMenuButton(
             }
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
-                val stroke = Stroke(width = borderWidth.toPx())
-                onDrawBehind {
+                val stroke = Stroke(width = FocusGlassRing.toPx())
+                onDrawWithContent {
                     drawOutline(outline, fill)
+                    drawContent()
                     if (border != null) drawOutline(outline, border, style = stroke)
                 }
             }
-            .glassSheen(shape, visible = sheen),
+            .focusGlass(shape, visible = focused)
+            .glassSheen(shape, visible = open)
+            .openItemMark(visible = open),
         contentAlignment = Alignment.Center,
         content = content,
     )

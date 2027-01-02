@@ -49,8 +49,8 @@ object TheatreGlassColors {
     /** Neutral dark switch track when OFF on dark glass. */
     val SwitchOff = Color.White.copy(alpha = 0.16f)
 
-    /** Neutral dark switch track when OFF on a focused white TV platter. */
-    val SwitchOffOnFocusedPlatter = Color(0xFF060608).copy(alpha = 0.24f)
+    /** Neutral switch track when OFF on a focused TV row. */
+    val SwitchOffOnFocusedPlatter = Color.White.copy(alpha = 0.28f)
 
     /** Destructive / danger action color (`#FF453A`). */
     val Danger = Color(0xFFFF453A)
@@ -70,11 +70,11 @@ object TheatreGlassColors {
     /** Android TV single-layer resting row glass fill. */
     val TvRowResting = Color.White.copy(alpha = 0.036f)
 
-    /** Android TV focused row platter (`#F4F4F7`). */
-    val TvRowFocused = Color(0xFFF4F4F7)
+    /** Android TV focused row: smoked glass (`#484851`). */
+    val TvRowFocused = Color(0xFF484851)
 
-    /** Text color on the focused Android TV platter. */
-    val TvRowFocusedContent = Color(0xFF060608)
+    /** Text color on the focused Android TV row. */
+    val TvRowFocusedContent = Color.White
 
     /** Selected left-rail category surface (Tablet & TV). */
     val RailSelected = Color.White.copy(alpha = 0.10f)

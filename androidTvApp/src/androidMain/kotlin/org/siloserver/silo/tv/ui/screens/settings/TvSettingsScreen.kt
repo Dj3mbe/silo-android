@@ -180,10 +180,12 @@ import org.siloserver.silo.tv.ui.screens.player.tvLabelResources
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvDiagnosticsSettingsPane
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.TvDiagnosticsViewModel
 import org.siloserver.silo.tv.ui.screens.settings.diagnostics.dimWhenDisabled
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SelectedContent
 import org.siloserver.silo.tv.ui.theme.SelectedFill
 import org.siloserver.silo.tv.ui.theme.Spacing
+import org.siloserver.silo.tv.ui.theme.focusGlass
 import org.siloserver.silo.tv.ui.theme.glassSheen
 import org.siloserver.silo.tv.ui.theme.endTextAlign
 import org.siloserver.silo.tv.ui.theme.inLayout
@@ -739,7 +741,7 @@ private fun SettingsRailCategoryRow(
             } else {
                 Border.None
             },
-            focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RowShape),
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RowShape),
             pressedBorder = Border.None,
         ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f),
@@ -751,6 +753,7 @@ private fun SettingsRailCategoryRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -795,7 +798,7 @@ private fun SettingsRailActionRow(
     val interactionSource = remember { MutableInteractionSource() }
     val isFocused by interactionSource.collectIsFocusedAsState()
     val foreground = when {
-        isFocused && destructive -> DestructiveRedOnPlatter
+        isFocused && destructive -> FocusedDanger
         isFocused -> TheatreGlassColors.TvRowFocusedContent
         destructive -> TheatreGlassColors.Danger
         else -> TheatreGlassColors.PrimaryText
@@ -812,6 +815,9 @@ private fun SettingsRailActionRow(
             pressedContainerColor = TheatreGlassColors.TvRowFocused,
             pressedContentColor = TheatreGlassColors.TvRowFocusedContent,
         ),
+        border = ClickableSurfaceDefaults.border(
+            focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RowShape),
+        ),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.0f),
         modifier = Modifier
             .fillMaxWidth()
@@ -820,6 +826,7 @@ private fun SettingsRailActionRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -2975,6 +2982,7 @@ private fun TvSettingsPickerOptionRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .glassSheen(RowShape, visible = selected && !isFocused)
                 .fillMaxWidth()
                 .heightIn(min = RowHeight)
@@ -3095,7 +3103,7 @@ private fun TvSettingsCustomBadge(isFocused: Boolean) {
 
 /**
  * Green `#30D158` pill switch for Android TV rows (unified across Phone,
- * Tablet, and TV — stays `#30D158` when ON even on the `#F4F4F7` focused platter).
+ * Tablet, and TV — stays `#30D158` when ON even on the focused row).
  */
 @Composable
 internal fun TvGreenSwitch(
@@ -3152,7 +3160,8 @@ private val RailRowHeight = 48.dp
 /** Unified Theatre Glass deep cinema canvas (`#060608`). */
 internal val SettingsBackground = TheatreGlassColors.Canvas
 
-private val DestructiveRedOnPlatter = Color(0xFFB00020)
+/** Lighter than [TheatreGlassColors.Danger], to read on the focused row. */
+private val FocusedDanger = Color(0xFFFF8A80)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
@@ -3186,6 +3195,7 @@ private fun SettingsAccountRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -3295,6 +3305,7 @@ internal fun SettingsValueRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxWidth()
                 .heightIn(min = RowHeight)
                 .padding(horizontal = 12.dp, vertical = if (supportingText == null) 0.dp else 7.dp),
@@ -3388,6 +3399,7 @@ internal fun SettingsActionRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -3396,7 +3408,7 @@ internal fun SettingsActionRow(
                 text = label,
                 style = SettingsRowTextStyle(),
                 color = when {
-                    isFocused && destructive -> DestructiveRedOnPlatter
+                    isFocused && destructive -> FocusedDanger
                     isFocused -> TheatreGlassColors.TvRowFocusedContent
                     destructive -> TheatreGlassColors.Danger
                     else -> TheatreGlassColors.PrimaryText
@@ -3457,6 +3469,7 @@ internal fun SettingsToggleRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -3543,6 +3556,7 @@ private fun <T> TvSettingsSegmentedRow(
         ) {
             Row(
                 modifier = Modifier
+                    .focusGlass(RowShape, visible = isFocused)
                     .fillMaxWidth()
                     .heightIn(min = RowHeight)
                     .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -3689,6 +3703,7 @@ private fun TvSettingsColorSwatchRow(
     ) {
         Row(
             modifier = Modifier
+                .focusGlass(RowShape, visible = isFocused)
                 .fillMaxSize()
                 .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -3791,7 +3806,7 @@ private fun invertedRowColors() = ClickableSurfaceDefaults.colors(
 @Composable
 private fun invertedRowBorder() = ClickableSurfaceDefaults.border(
     border = Border(BorderStroke(1.dp, TheatreGlassColors.GlassBorder), shape = RowShape),
-    focusedBorder = Border(border = BorderStroke(2.dp, FocusOutline), shape = RowShape),
+    focusedBorder = Border(border = BorderStroke(FocusGlassRing, FocusOutline), shape = RowShape),
     pressedBorder = Border.None,
 )
 

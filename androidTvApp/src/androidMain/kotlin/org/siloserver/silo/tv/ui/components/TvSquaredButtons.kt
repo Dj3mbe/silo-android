@@ -60,9 +60,13 @@ import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import org.siloserver.silo.common.episodegaps.GapSpinner
 import org.siloserver.silo.common.ui.resumeFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassContent
+import org.siloserver.silo.tv.ui.theme.FocusGlassFill
+import org.siloserver.silo.tv.ui.theme.FocusGlassRing
 import org.siloserver.silo.tv.ui.theme.FocusOutline
 import org.siloserver.silo.tv.ui.theme.SiloOnSurface
 import org.siloserver.silo.tv.ui.theme.TvControlCorner
+import org.siloserver.silo.tv.ui.theme.focusGlass
 
 // ---------------------------------------------------------------------------
 // Squared control kit — Compose-for-TV port of the silo-apple tvOS
@@ -122,7 +126,7 @@ internal enum class PillKind { Primary, Secondary }
  * focusTreatment: .compact)`.
  *
  * Padding 54h/26v, radius [TvControlCorner], black foreground, fill white@0.76 →
- * focus white, inner border white@0.12/0.8dp → black@0.18/1.8dp.
+ * focus smoked glass with a light foreground, inner border white@0.12/0.8dp.
  */
 @Composable
 fun TvPrimaryPillButton(
@@ -158,8 +162,8 @@ fun TvPrimaryPillButton(
  * Mirrors `TVSecondaryPillButton` + `TVPillButtonStyle(kind: .secondary,
  * focusTreatment: .compact)`.
  *
- * Padding 40h/22v, foreground white → focus black, fill black@0.52 → focus white,
- * inner border white@0.24/1.2dp → black@0.12/1.5dp.
+ * Padding 40h/22v, foreground white, fill black@0.52 → focus smoked glass,
+ * inner border white@0.24/1.2dp.
  */
 @Composable
 fun TvSecondaryPillButton(
@@ -279,33 +283,32 @@ internal fun SquaredPillSurface(
 
     // --- Body visuals (per kind) ---
     val foreground by animateColorAsState(
-        targetValue = if (stableHero) {
-            if (isFocused) Color.Black else Color.White
-        } else when (kind) {
+        targetValue = when {
+            isFocused -> FocusGlassContent
+            stableHero -> Color.White
             // The Play pill remains the bright primary action at rest. Making
             // it use the same translucent treatment as the circular utility
             // buttons erased the hierarchy and made the whole action cluster
             // look malformed whenever focus moved down to the selector.
-            PillKind.Primary -> Color.Black
-            PillKind.Secondary -> if (isFocused) Color.Black else Color.White
+            kind == PillKind.Primary -> Color.Black
+            else -> Color.White
         },
         animationSpec = focusSpring(),
         label = "pillForeground",
     )
     val fill by animateColorAsState(
-        targetValue = if (stableHero) {
-            if (isFocused) Color.White else Color.White.copy(alpha = 0.10f)
-        } else when (kind) {
-            PillKind.Primary -> if (isFocused) Color.White else Color.White.copy(alpha = 0.76f)
-            PillKind.Secondary -> if (isFocused) Color.White else Color.Black.copy(alpha = 0.52f)
+        targetValue = when {
+            isFocused -> FocusGlassFill
+            stableHero -> Color.White.copy(alpha = 0.10f)
+            kind == PillKind.Primary -> Color.White.copy(alpha = 0.76f)
+            else -> Color.Black.copy(alpha = 0.52f)
         },
         animationSpec = focusSpring(),
         label = "pillFill",
     )
     val innerBorderColor by animateColorAsState(
         targetValue = when {
-            isFocused && primary -> Color.Black.copy(alpha = 0.18f)
-            isFocused -> Color.Black.copy(alpha = 0.12f)
+            isFocused -> Color.Transparent
             primary -> Color.White.copy(alpha = 0.12f)
             else -> Color.White.copy(alpha = 0.24f)
         },
@@ -380,16 +383,17 @@ internal fun SquaredPillSurface(
             .focusRing(
                 visible = isFocused,
                 brush = focusOutline,
-                width = if (stableHero) 2.5.dp else 2.dp,
+                width = FocusGlassRing,
                 // Hero buttons draw the ring inside their edge so a clipping parent can't cut it.
                 inset = if (stableHero) (-1.25).dp else 1.5.dp,
                 corner = if (capsule) 50.dp else TvControlCorner + 2.dp,
             )
             .background(fill, shape)
+            .focusGlass(shape, visible = isFocused)
             .then(if (stableHero) Modifier else Modifier.border(innerBorderWidth, innerBorderColor, shape))
             .then(
                 if (progress == null) Modifier
-                else Modifier.clip(shape).resumeFill(progress, darkBackground = stableHero && !isFocused),
+                else Modifier.clip(shape).resumeFill(progress, darkBackground = stableHero || isFocused),
             )
             .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
             .onFocusChanged { isFocused = it.isFocused }
@@ -454,17 +458,17 @@ fun TvSquareToggleButton(
     val shape = CircleShape
 
     val fill by animateColorAsState(
-        targetValue = if (isFocused) Color.White else Color.White.copy(alpha = 0.10f),
+        targetValue = if (isFocused) FocusGlassFill else Color.White.copy(alpha = 0.10f),
         animationSpec = focusSpring(),
         label = "toggleFill",
     )
     val foreground by animateColorAsState(
-        targetValue = if (isFocused) Color.Black else Color.White,
+        targetValue = if (isFocused) FocusGlassContent else Color.White,
         animationSpec = focusSpring(),
         label = "toggleForeground",
     )
     val innerBorderColor by animateColorAsState(
-        targetValue = if (isFocused) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.34f),
+        targetValue = if (isFocused) Color.Transparent else Color.White.copy(alpha = 0.34f),
         animationSpec = focusSpring(),
         label = "toggleInnerBorder",
     )
@@ -521,11 +525,12 @@ fun TvSquareToggleButton(
             .focusRing(
                 visible = isFocused,
                 brush = FocusOutline,
-                width = if (titleOnFocus == null) 2.dp else 2.5.dp,
+                width = FocusGlassRing,
                 inset = if (titleOnFocus == null) 2.5.dp else (-1.25).dp,
                 corner = if (titleOnFocus == null) 22.dp else 50.dp,
             )
             .background(fill, shape)
+            .focusGlass(shape, visible = isFocused)
             .then(if (titleOnFocus != null) Modifier.clip(shape) else Modifier)
             .then(if (titleOnFocus == null) Modifier.border(innerBorderWidth, innerBorderColor, shape) else Modifier)
             .then(focusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
