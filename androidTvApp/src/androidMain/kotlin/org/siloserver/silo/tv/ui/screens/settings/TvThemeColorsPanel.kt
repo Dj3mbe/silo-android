@@ -277,7 +277,9 @@ private fun ThemeTitleRow(glassFocus: FocusRequester, looksFocus: FocusRequester
             modifier = Modifier.weight(1f),
         )
         val toLooks = Modifier.focusProperties { down = looksFocus }
-        ThemeSwitchTile("Rainbow", BkRainbow.on, BkRainbow::toggle, toLooks) // i18n-ignore
+        if (BkRainbow.IsOffered) {
+            ThemeSwitchTile("Rainbow", BkRainbow.on, BkRainbow::toggle, toLooks) // i18n-ignore
+        }
         ThemeSwitchTile(
             label = "Glass", // i18n-ignore
             on = TvSelected.glass,

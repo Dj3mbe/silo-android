@@ -17,6 +17,9 @@ import kotlin.math.ceil
  * stays as it is. The phone app never loads it and keeps Silo's own colours.
  */
 object BkRainbow {
+    /** Whether viewers can turn it on. Off until the focus highlight suits a rainbow outline. */
+    const val IsOffered = false
+
     val Colors = listOf(
         Color(0xFFFF3B30),
         Color(0xFFFF9500),
@@ -42,7 +45,7 @@ object BkRainbow {
         val stored = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs = stored
         this.accent = accent
-        on = stored.getBoolean(KeyOn, false)
+        on = IsOffered && stored.getBoolean(KeyOn, false)
     }
 
     fun toggle() {
