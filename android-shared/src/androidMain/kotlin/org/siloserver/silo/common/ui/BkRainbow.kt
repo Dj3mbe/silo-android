@@ -42,7 +42,7 @@ object BkRainbow {
         val stored = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
         prefs = stored
         this.accent = accent
-        on = stored.getBoolean(KeyOn, false)
+        on = stored.getBoolean(KeyOn, true)
     }
 
     fun toggle() {
